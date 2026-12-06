@@ -1,2 +1,40 @@
-# WhipSub-
-A Nigerian mobile digital service website and app
+# WhipSub — deployable website and backend foundation
+
+## Read this first
+This is real source code, not a screenshot or a fake checkout. The responsive customer website is deployable as a static website. Supabase authentication/database code is included but requires your own Supabase project configuration. Live vending, payment collection, OTP delivery, airtime-to-cash and bank payouts are **not activated** because no approved supplier/payment/SMS credentials were supplied. Checkout intentionally remains unavailable. Do not collect customer funds until the relevant integrations are implemented and end-to-end tested.
+
+## Website deployment
+The website is in `public/`. A GitHub Actions workflow in `.github/workflows/deploy.yml` deploys that folder to GitHub Pages whenever code is pushed to `main`.
+
+1. Commit the project files to the repository's `main` branch.
+2. Open repository **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Open the **Actions** tab and wait for `Deploy WhipSub website to GitHub Pages` to finish with a green check.
+5. Open the published URL shown in the workflow deployment summary.
+
+No `npm install` or `npm run build` is required for this static HTML/CSS/JavaScript frontend. Running npm in the repository root will fail because this package intentionally has no `package.json`.
+
+## Supabase setup
+1. Create a Supabase project through an eligible account holder; an adult/guardian must handle age-restricted accounts and agreements.
+2. In Supabase SQL Editor, run `supabase/migrations/202612050001_whipsub_core.sql`.
+3. Copy `public/config.example.js` to `public/config.js`, then fill in the Supabase project URL and anon/public key.
+4. Commit the configured `public/config.js` only if you understand it contains the public anon key (never service-role keys). Better use GitHub Actions secrets and a build step for production if you want to avoid committing configuration.
+5. In Supabase Authentication, enable email/password and set the published GitHub Pages URL as an allowed redirect URL.
+6. Test account registration and sign-in.
+
+## Before live vending
+A real VTU aggregator and approved payment provider must be selected. Add supplier/payment calls only in server-side Edge Functions. Validate webhook signatures, use idempotency keys, verify payments before fulfilment, reconcile supplier status, implement refunds and fraud controls, and test in sandbox. TV/electricity require supported provider products. Airtime-to-cash and bank payouts require separate provider approval and risk checks. Phone OTP requires an SMS provider. Never put service-role keys or provider secrets in browser code.
+
+## Current feature status
+- Website layout and responsive navigation: implemented.
+- PWA manifest and service worker: included; PWA behaviour depends on HTTPS hosting and browser support.
+- Supabase auth client: implemented but requires configuration and testing.
+- Database schema/RLS: supplied; must be run and reviewed in a Supabase project.
+- Wallet balance/ledger: schema only; no funding/withdrawal logic activated.
+- Airtime/data/TV/electricity: catalogue schema and UI descriptions only; supplier integration not activated.
+- Airtime-to-cash and bank payout: schema only; provider integration not activated.
+- Referral programme: schema only; eligibility/crediting logic not activated.
+- Admin portal: not included as a finished admin interface.
+- OTP via SMS: not included; email verification can be configured through Supabase.
+
+See `DEPLOYMENT_CHECKLIST.md` before launch.

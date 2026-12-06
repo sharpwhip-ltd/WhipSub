@@ -1,0 +1,23 @@
+# WhipSub deployment checklist
+
+## Current package status
+- [x] Responsive frontend foundation
+- [x] PWA manifest and service worker
+- [x] Supabase auth client integration (requires project config)
+- [x] Core database schema and RLS
+- [x] Safe server-side endpoints that fail closed
+- [ ] Supabase project created and migration executed
+- [ ] Email verification and password reset configured and tested
+- [ ] Production hosting configured with HTTPS
+- [ ] Approved payment provider integrated and sandbox-tested
+- [ ] VTU aggregator integrated for airtime/data
+- [ ] TV/electricity providers integrated and tested
+- [ ] Airtime-to-cash and bank payout provider approved and integrated
+- [ ] OTP/SMS provider configured if phone OTP is required
+- [ ] Admin role assignment and audit workflow tested
+- [ ] Fraud controls, limits, reconciliation and support processes tested
+- [ ] Legal/compliance and provider terms reviewed by eligible adult account holder
+- [ ] Production launch approval
+
+## Launch rule
+Do not enable payments or accept customer funds until all relevant provider integrations are complete and end-to-end tested.
