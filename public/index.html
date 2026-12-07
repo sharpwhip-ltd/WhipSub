@@ -1,9 +1,10 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0b0d">
+  <meta name="theme-color" content="#0b0d12">
   <meta name="description" content="WhipSub — your everyday digital services in one place.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -11,172 +12,227 @@
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">W</span>
-      <span>WHIP<b>SUB</b></span>
-    </a>
-    <nav class="main-nav">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#services">Services</a>
-      <a href="#activity">Activity</a>
-      <a href="#account">Account</a>
-    </nav>
-    <button class="btn btn-outline" id="authOpen">Sign in</button>
-  </header>
 
-  <main class="app-shell">
+<header class="topbar">
+  <a class="brand" href="#dashboard">
+    <span class="brand-mark">W</span>
+    <span>WHIP<span class="brand-gold">SUB</span></span>
+  </a>
+  <nav class="top-links">
+    <a href="#dashboard">Home</a>
+    <a href="#services">Services</a>
+    <a href="#activity">Transactions</a>
+  </nav>
+  <div class="top-actions">
+    <a class="help-link" href="#support">Help & support</a>
+    <button class="btn btn-gold" id="authOpen">Sign in</button>
+  </div>
+</header>
+
+<main class="app-shell">
+
+  <aside class="sidebar">
+    <p class="side-label">WORKSPACE</p>
+    <a class="side-link active" href="#dashboard"><span>⌂</span> Dashboard</a>
+    <a class="side-link" href="#services"><span>▦</span> All services</a>
+    <a class="side-link" href="#activity"><span>◷</span> Transactions</a>
+    <a class="side-link" href="#account"><span>○</span> My account</a>
+    <div class="sidebar-divider"></div>
+    <p class="side-label">HELP CENTRE</p>
+    <a class="side-link" href="#support"><span>?</span> Help & support</a>
+    <div class="sidebar-note">
+      <span class="sidebar-note-icon">✦</span>
+      <strong>WhipSub</strong>
+      <p>Your everyday digital connections, made simpler.</p>
+    </div>
+  </aside>
+
+  <div class="main-content">
+
     <section class="welcome-row" id="dashboard">
       <div>
-        <p class="eyebrow">WELCOME TO WHIPSUB</p>
-        <h1>Your digital life,<br><em>made simpler.</em></h1>
-        <p class="hero-text">Manage essential digital services from one clear and convenient place.</p>
+        <p class="eyebrow">YOUR DIGITAL SERVICES HUB</p>
+        <h1>Everything connected.<br><em>Life made simpler.</em></h1>
+        <p class="welcome-text">Welcome to WhipSub. Manage your essential digital services from one convenient place.</p>
       </div>
-      <div class="welcome-actions">
-        <button class="btn btn-gold" id="heroAuth">Create account</button>
-        <span class="status-note"><span class="dot"></span> Platform setup in progress</span>
+      <div class="welcome-buttons">
+        <button class="btn btn-gold" id="heroAuth">Create account <span>↗</span></button>
+        <span class="platform-status"><i></i> Platform setup in progress</span>
       </div>
     </section>
 
-    <section class="dashboard-grid">
+    <section class="overview-grid">
       <article class="wallet-card">
-        <div class="card-top">
-          <span>YOUR WHIPSUB WALLET</span>
-          <span class="wallet-symbol">₦</span>
+        <div class="wallet-heading">
+          <div>
+            <span class="wallet-kicker">WHIPSUB WALLET</span>
+            <p class="wallet-title">Your balance</p>
+          </div>
+          <span class="wallet-icon">₦</span>
         </div>
-        <p class="wallet-label">Available balance</p>
-        <strong class="wallet-value" id="walletBalance">Sign in to view</strong>
-        <div class="wallet-bottom">
-          <span>Wallet funding is not active yet.</span>
-          <span class="wallet-lock">● Not activated</span>
+        <strong class="wallet-amount" id="walletBalance">Sign in to view</strong>
+        <div class="wallet-footer">
+          <span>Wallet funding is not activated yet.</span>
+          <span class="wallet-status">● Not activated</span>
         </div>
       </article>
 
-      <article class="account-summary">
-        <p class="eyebrow">ACCOUNT OVERVIEW</p>
-        <h2>Your account</h2>
+      <article class="profile-card" id="account">
+        <div class="profile-heading">
+          <div class="profile-avatar">W</div>
+          <div>
+            <span class="wallet-kicker">ACCOUNT OVERVIEW</span>
+            <h2>My account</h2>
+          </div>
+        </div>
         <p id="accountState">You are not signed in.</p>
         <div class="account-actions">
           <button class="btn btn-gold" id="accountSignIn">Sign in / Register</button>
           <button class="btn btn-outline" id="signOut" hidden>Sign out</button>
         </div>
-        <p id="accountMessage" class="small-note">Your wallet and order features will appear here when activated.</p>
+        <p class="small-note" id="accountMessage">Your account information will appear here.</p>
       </article>
     </section>
 
-    <section class="section" id="services">
+    <section class="quick-section">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">WHIPSUB SERVICES</p>
-          <h2>What do you need today?</h2>
+          <span class="eyebrow">QUICK ACCESS</span>
+          <h2>What would you like to do?</h2>
         </div>
-        <p>Services will become available as approved providers are connected.</p>
+      </div>
+      <div class="quick-grid">
+        <a href="#services" class="quick-item"><span class="quick-icon">↗</span><span>Airtime</span></a>
+        <a href="#services" class="quick-item"><span class="quick-icon">▤</span><span>Buy data</span></a>
+        <a href="#services" class="quick-item"><span class="quick-icon">▣</span><span>Pay TV</span></a>
+        <a href="#services" class="quick-item"><span class="quick-icon">ϟ</span><span>Electricity</span></a>
+        <a href="#services" class="quick-item"><span class="quick-icon">⇄</span><span>Airtime to cash</span></a>
+      </div>
+      <p class="availability-note">These are shortcuts to service information. Purchases are not active yet.</p>
+    </section>
+
+    <section class="services-section" id="services">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">EXPLORE WHIPSUB</span>
+          <h2>Our services</h2>
+        </div>
+        <span class="section-caption">Your essentials, in one place</span>
       </div>
 
       <div class="service-grid">
         <article class="service-card">
           <span class="service-icon">↗</span>
-          <div><h3>Airtime</h3><p>Top up supported Nigerian networks.</p></div>
+          <h3>Airtime</h3>
+          <p>Top up supported Nigerian mobile networks.</p>
           <span class="tag">Coming soon</span>
         </article>
         <article class="service-card">
           <span class="service-icon">▤</span>
-          <div><h3>Data bundles</h3><p>Find data plans for supported networks.</p></div>
+          <h3>Data bundles</h3>
+          <p>Explore data plans from supported networks.</p>
           <span class="tag">Coming soon</span>
         </article>
         <article class="service-card">
           <span class="service-icon">▣</span>
-          <div><h3>TV subscriptions</h3><p>Manage supported TV subscriptions.</p></div>
+          <h3>TV subscriptions</h3>
+          <p>Manage supported television subscriptions.</p>
           <span class="tag">Coming soon</span>
         </article>
         <article class="service-card">
           <span class="service-icon">ϟ</span>
-          <div><h3>Electricity</h3><p>Pay supported prepaid and postpaid bills.</p></div>
+          <h3>Electricity bills</h3>
+          <p>Prepaid and postpaid services where supported.</p>
           <span class="tag">Coming soon</span>
         </article>
         <article class="service-card">
           <span class="service-icon">⇄</span>
-          <div><h3>Airtime to cash</h3><p>Request conversion and eligible bank payouts.</p></div>
+          <h3>Airtime to cash</h3>
+          <p>Request conversion and eligible bank payouts.</p>
           <span class="tag">Not activated</span>
         </article>
         <article class="service-card">
           <span class="service-icon">◷</span>
-          <div><h3>Wallet & records</h3><p>View your balance and transaction history.</p></div>
+          <h3>Wallet & records</h3>
+          <p>View wallet activity and transaction records.</p>
           <span class="tag">Not activated</span>
         </article>
       </div>
     </section>
 
-    <section class="section activity-section" id="activity">
+    <section class="activity-section" id="activity">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">YOUR RECORDS</p>
-          <h2>Recent activity</h2>
+          <span class="eyebrow">ACCOUNT ACTIVITY</span>
+          <h2>Recent transactions</h2>
         </div>
         <span class="tag">Not available yet</span>
       </div>
       <div class="empty-state">
         <span class="empty-icon">◷</span>
-        <h3>No transactions to show</h3>
-        <p>Your confirmed orders and receipts will appear here when transaction services are activated.</p>
+        <h3>Your activity will appear here</h3>
+        <p>Confirmed orders, payments and receipts will be displayed here when transaction services are activated.</p>
       </div>
     </section>
 
-    <section class="how section" id="how">
-      <p class="eyebrow">HOW WHIPSUB WORKS</p>
-      <h2>Simple from start to finish.</h2>
-      <div class="steps">
-        <div><b>01</b><h3>Create an account</h3><p>Register and verify your email address.</p></div>
+    <section class="steps-section">
+      <span class="eyebrow">SIMPLE AND STRAIGHTFORWARD</span>
+      <h2>How WhipSub works</h2>
+      <div class="steps-grid">
+        <div><b>01</b><h3>Create your account</h3><p>Register securely and verify your email.</p></div>
         <div><b>02</b><h3>Choose a service</h3><p>Select from services that are available.</p></div>
-        <div><b>03</b><h3>Review your order</h3><p>Check the details and final price.</p></div>
+        <div><b>03</b><h3>Confirm your details</h3><p>Review the details and final price.</p></div>
         <div><b>04</b><h3>Track your order</h3><p>Follow confirmed status and keep your receipt.</p></div>
       </div>
     </section>
 
-    <section class="support-strip">
+    <section class="support-section" id="support">
       <div>
-        <p class="eyebrow">HERE TO HELP</p>
-        <h2>Clear service. Clear records.</h2>
-        <p>Customer support and order assistance will be available as the platform is completed.</p>
+        <span class="eyebrow">WE'RE BUILDING FOR YOU</span>
+        <h2>Need a hand?</h2>
+        <p>Customer support and order assistance will be provided as the platform is completed.</p>
       </div>
-      <span class="support-mark">W</span>
+      <span class="support-symbol">W</span>
     </section>
-  </main>
 
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <a href="#dashboard"><span>⌂</span>Home</a>
-    <a href="#services"><span>▦</span>Services</a>
-    <a href="#activity"><span>◷</span>Activity</a>
-    <a href="#account"><span>○</span>Account</a>
-  </nav>
+    <footer class="page-footer">
+      <a class="brand" href="#dashboard"><span class="brand-mark">W</span><span>WHIP<span class="brand-gold">SUB</span></span></a>
+      <p>© <span id="year"></span> WhipSub. All rights reserved.</p>
+      <p class="footer-note">Only use services that are explicitly enabled and verified.</p>
+    </footer>
 
-  <footer>
-    <a class="brand" href="#"><span class="brand-mark">W</span><span>WHIP<b>SUB</b></span></a>
-    <p>© <span id="year"></span> WhipSub. All rights reserved.</p>
-    <p class="footer-note">Never send money for a service unless it is explicitly enabled and verified.</p>
-  </footer>
+  </div>
+</main>
 
-  <dialog id="authDialog">
-    <form method="dialog" class="dialog-head">
-      <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
-      <button class="close" aria-label="Close">×</button>
-    </form>
-    <div class="auth-tabs">
-      <button class="tab active" id="tabLogin" type="button">Sign in</button>
-      <button class="tab" id="tabRegister" type="button">Create account</button>
-    </div>
-    <form id="authForm">
-      <label>Email address<input type="email" id="email" autocomplete="email" required></label>
-      <label>Password<input type="password" id="password" minlength="8" autocomplete="current-password" required></label>
-      <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
-      <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
-      <p id="authMessage" class="small-note" aria-live="polite"></p>
-    </form>
-    <p class="small-note">Email verification and password reset depend on your account settings.</p>
-  </dialog>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <a href="#dashboard"><span>⌂</span>Home</a>
+  <a href="#services"><span>▦</span>Services</a>
+  <a href="#activity"><span>◷</span>Activity</a>
+  <a href="#account"><span>○</span>Account</a>
+</nav>
 
-  <script src="./config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./app.js"></script>
+<dialog id="authDialog">
+  <form method="dialog" class="dialog-head">
+    <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
+    <button class="close" aria-label="Close">×</button>
+  </form>
+  <div class="auth-tabs">
+    <button class="tab active" id="tabLogin" type="button">Sign in</button>
+    <button class="tab" id="tabRegister" type="button">Create account</button>
+  </div>
+  <form id="authForm">
+    <label>Email address<input type="email" id="email" autocomplete="email" required></label>
+    <label>Password<input type="password" id="password" minlength="8" autocomplete="current-password" required></label>
+    <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
+    <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
+    <p id="authMessage" class="small-note" aria-live="polite"></p>
+  </form>
+  <p class="small-note">Email verification and password reset depend on your authentication settings.</p>
+</dialog>
+
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./app.js"></script>
+
 </body>
-  </html>
+</html>
