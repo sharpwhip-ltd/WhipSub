@@ -4,6 +4,8 @@
 - [x] Responsive frontend foundation
 - [x] Premium hero treatment, sticky glass navigation, refined service cards and responsive catalogue controls
 - [x] Customer-facing launch FAQ explains disabled purchases, verified delivery receipts, wallet status, service availability and safe support expectations
+- [x] Wallet card now states Not activated and clearly says funding and withdrawals are disabled
+- [x] Footer navigation links to services, transactions, FAQs and support
 - [x] Open Graph title, description, type and image metadata added
 - [x] Client-side service search and category filters; catalogue remains informational and does not activate purchases
 - [x] Dashboard style compatibility layer
