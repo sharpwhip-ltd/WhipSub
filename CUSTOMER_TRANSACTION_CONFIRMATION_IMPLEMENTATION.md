@@ -8,6 +8,10 @@ Migration 013 adds `verified_at` to private challenges and the `consume_customer
 
 This function does **not** perform Argon2id PIN verification, WebAuthn signature verification, or payment. It must only be called after a maintained server-side cryptographic verifier succeeds. Never expose the service-role key or grant this function to browser roles.
 
+## Runtime compatibility review (2026-12-09)
+
+A compatibility review is recorded in `TRANSACTION_AUTH_RUNTIME_REVIEW.md`. Supabase documents Deno-based Edge Functions and per-function dependency manifests, but the current project configuration does not pin or report the hosted Deno compatibility level. The current CI database job explicitly excludes `edge-runtime`, so it does not compile or execute Edge Functions. The SimpleWebAuthn server package currently documents Deno 2.4.x or newer; that requirement has not been proven against this project's hosted runtime. No Argon2id package has yet passed a pinned-version compatibility and runtime test in this repository. Therefore no cryptographic dependency or verification endpoint is being enabled yet.
+
 ## Remaining required implementation
 
 - Add maintained, pinned Argon2id and WebAuthn server libraries compatible with the deployed Supabase Edge Runtime.
