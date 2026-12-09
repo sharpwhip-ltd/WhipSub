@@ -260,7 +260,7 @@ with balances as (
 )
 select
   coalesce(sum(balance_kobo) filter (where code = 'service_revenue'), 0) as gross_service_revenue_kobo,
-  coalesce(sum(balance_kobo) filter (where code = 'sales_refunds'), 0) as refunds_and_reversals_kobo,
+  greatest(0, -coalesce(sum(balance_kobo) filter (where code = 'sales_refunds'), 0)) as refunds_and_reversals_kobo,
   coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0) as operating_and_supplier_costs_kobo,
   coalesce(sum(balance_kobo) filter (where account_class = 'income'), 0) as net_income_kobo,
   coalesce(sum(balance_kobo) filter (where code = 'cash_provider_clearing'), 0) as provider_clearing_kobo,
@@ -280,3 +280,23 @@ grant select on public.financial_account_balances, public.owner_financial_summar
 -- IMPORTANT: the available-cash figure is an accounting estimate from posted
 -- entries, not a bank/provider live balance. Reconcile against verified statements
 -- and provider settlement records before authorising any withdrawal.
+
+-- Daily posted activity for owner/finance reporting. Unposted estimates and
+-- unverified provider events never appear in these totals.
+create or replace view public.owner_financial_daily_summary
+with (security_invoker = true)
+as
+select
+  (e.posted_at at time zone 'Africa/Lagos')::date as business_date,
+  coalesce(sum(case when a.code = 'service_revenue' and l.side = 'credit' then l.amount_kobo
+                    when a.code = 'service_revenue' and l.side = 'debit' then -l.amount_kobo else 0 end), 0)::numeric as service_revenue_kobo,
+  greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
+                                when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))::numeric as refunds_kobo,
+  coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
+                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo
+from public.financial_journal_entries e
+join public.financial_journal_lines l on l.journal_entry_id = e.id
+join public.financial_accounts a on a.code = l.account_code
+group by (e.posted_at at time zone 'Africa/Lagos')::date;
+
+grant select on public.owner_financial_daily_summary to authenticated;
