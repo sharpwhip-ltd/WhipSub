@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(39);
 
 select ok(
   to_regprocedure('public.create_customer_receipt(uuid)') is not null,
@@ -90,6 +90,54 @@ select ok(
   and not has_function_privilege('authenticated', 'public.confirm_finance_operation_settlement(uuid,uuid,uuid)', 'EXECUTE'),
   'customers cannot directly mutate finance operations'
 );
+
+
+-- Owner dashboard and sensitive financial tables: RLS must be enabled.
+select ok((select relrowsecurity from pg_class where oid='public.owner_notifications'::regclass),
+  'owner notifications enforce row-level security');
+select ok((select relrowsecurity from pg_class where oid='public.provider_event_receipts'::regclass),
+  'provider event receipts enforce row-level security');
+select ok((select relrowsecurity from pg_class where oid='public.finance_operations'::regclass),
+  'finance operations enforce row-level security');
+select ok((select relrowsecurity from pg_class where oid='public.financial_accounts'::regclass),
+  'financial accounts enforce row-level security');
+select ok((select relrowsecurity from pg_class where oid='public.financial_journal_entries'::regclass),
+  'journal entries enforce row-level security');
+select ok((select relrowsecurity from pg_class where oid='public.financial_journal_lines'::regclass),
+  'journal lines enforce row-level security');
+
+-- Authenticated staff may read only through RLS; no client can write these records.
+select ok(has_table_privilege('authenticated','public.owner_notifications','SELECT'),
+  'authenticated role has notification read grant subject to RLS');
+select ok(not has_table_privilege('anon','public.owner_notifications','SELECT'),
+  'anonymous role cannot read owner notifications');
+select ok(not has_table_privilege('authenticated','public.owner_notifications','INSERT'),
+  'authenticated role cannot insert owner notifications');
+select ok(not has_table_privilege('authenticated','public.provider_event_receipts','INSERT'),
+  'authenticated role cannot insert provider event receipts');
+select ok(has_table_privilege('authenticated','public.finance_operations','SELECT'),
+  'authenticated role has finance-operation read grant subject to RLS');
+select ok(not has_table_privilege('authenticated','public.finance_operations','INSERT'),
+  'authenticated role cannot insert finance operations');
+select ok(not has_table_privilege('authenticated','public.financial_journal_entries','INSERT'),
+  'authenticated role cannot write journal entries');
+
+select ok(exists(select 1 from pg_policies where schemaname='public'
+  and tablename='owner_notifications' and policyname='staff reads notifications for their role'),
+  'notifications have role-isolated read policy');
+select ok(exists(select 1 from pg_policies where schemaname='public'
+  and tablename='provider_event_receipts' and policyname='owner finance reads provider event receipts'),
+  'provider events have owner/finance read policy');
+select ok(exists(select 1 from pg_policies where schemaname='public'
+  and tablename='finance_operations' and policyname='owner finance reads finance operations'),
+  'finance operations have owner/finance read policy');
+select ok(coalesce((select reloptions @> array['security_invoker=true'] from pg_class
+  where oid='public.owner_financial_event_reconciliation'::regclass), false),
+  'event reconciliation view respects invoker permissions');
+select ok(coalesce((select reloptions @> array['security_invoker=true'] from pg_class
+  where oid='public.owner_financial_summary'::regclass), false),
+  'owner financial summary respects invoker permissions');
+
 
 -- Seed a controlled double-entry example as the trusted database role.
 -- 10,000 kobo enters the bank; 2,000 is transferred to the separate reserve
