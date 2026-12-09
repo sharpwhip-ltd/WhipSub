@@ -25,6 +25,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate frontend files
+        run: |
+          test -s public/index.html
+          test -s public/whipsub-compat.css
+          node --check public/app.js
+          node --check public/sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
