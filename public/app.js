@@ -134,6 +134,7 @@
       $("transactionStatus").textContent = "Allow pop-ups to print or save this receipt as PDF.";
       return;
     }
+    printWindow.opener = null;
     printWindow.addEventListener("load", () => {
       printWindow.focus();
       printWindow.print();
