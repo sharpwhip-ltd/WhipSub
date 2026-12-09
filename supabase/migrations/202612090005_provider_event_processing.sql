@@ -18,9 +18,9 @@ create table public.provider_event_receipts (
   outcome_code text,
   unique(provider, event_id),
   constraint provider_event_completion_state_check check (
-    (processing_status = 'processing' and completed_at is null)
+    (processing_status = 'processing' and completed_at is null and outcome_code is null)
     or
-    (processing_status in ('processed','rejected') and completed_at is not null)
+    (processing_status in ('processed','rejected') and completed_at is not null and outcome_code is not null)
   )
 );
 
