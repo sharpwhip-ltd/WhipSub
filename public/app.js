@@ -284,7 +284,8 @@
           const figures = document.createElement("span");
           figures.textContent = "Revenue " + formatKobo(day.service_revenue_kobo) +
             " · Refunds " + formatKobo(day.refunds_kobo) +
-            " · Expenses " + formatKobo(day.expenses_kobo);
+            " · Expenses " + formatKobo(day.expenses_kobo) +
+            " · Net profit " + formatKobo(day.net_profit_kobo);
           row.append(date, figures);
           dailyList.append(row);
         });
@@ -310,7 +311,8 @@
           const figures = document.createElement("span");
           figures.textContent = "Revenue " + formatKobo(month.service_revenue_kobo) +
             " · Refunds " + formatKobo(month.refunds_kobo) +
-            " · Expenses " + formatKobo(month.expenses_kobo);
+            " · Expenses " + formatKobo(month.expenses_kobo) +
+            " · Net profit " + formatKobo(month.net_profit_kobo);
           row.append(date, figures);
           monthlyList.append(row);
         });
