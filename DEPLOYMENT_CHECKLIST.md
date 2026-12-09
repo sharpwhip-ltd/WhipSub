@@ -8,7 +8,7 @@
 - [x] Supabase auth client integration (requires project config)
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
-- [ ] Supabase project created and core migration executed
+- [x] Existing Supabase project connected; original core migration applied once (do not rerun)
 - [ ] New customer receipt migration reviewed and applied once
 - [ ] Owner access/notification migration reviewed and applied once
 - [ ] Double-entry financial ledger migration reviewed and applied once
