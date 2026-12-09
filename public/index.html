@@ -13,13 +13,14 @@
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header class="topbar">
   <a class="brand" href="#dashboard">
     <span class="brand-mark">W</span>
     <span>WHIP<span class="brand-gold">SUB</span></span>
   </a>
-  <nav class="top-links">
+  <nav class="top-links" aria-label="Primary navigation">
     <a href="#dashboard">Home</a>
     <a href="#services">Services</a>
     <a href="#activity">Transactions</a>
@@ -30,7 +31,7 @@
   </div>
 </header>
 
-<main class="app-shell">
+<main class="app-shell" id="mainContent" tabindex="-1">
 
   <aside class="sidebar">
     <p class="side-label">WORKSPACE</p>
@@ -130,7 +131,7 @@
     </div>
     <div class="owner-notifications">
       <h3>Private notifications</h3>
-      <p class="small-note" id="ownerNotificationStatus" role="status" aria-live="polite" aria-atomic="true" aria-live="polite">Loading notifications…</p>
+      <p class="small-note" id="ownerNotificationStatus" role="status" aria-atomic="true" aria-live="polite">Loading notifications…</p>
       <div id="ownerNotificationList" class="owner-notification-list"></div>
     </div>
   </section>
@@ -219,7 +220,7 @@
         </div>
         <span class="tag">Not available yet</span>
       </div>
-      <p class="small-note" id="transactionStatus" role="status" aria-live="polite" aria-atomic="true" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
+      <p class="small-note" id="transactionStatus" role="status" aria-atomic="true" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
       <div id="transactionEmpty" class="empty-state">
         <span class="empty-icon">◷</span>
         <h3>Your activity will appear here</h3>
