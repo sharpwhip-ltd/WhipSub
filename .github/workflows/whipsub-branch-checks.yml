@@ -474,6 +474,44 @@ jobs:
               !app.includes('$("walletBalance").textContent = "Not activated"')) {
             throw new Error('Wallet must remain clearly disabled and the footer navigation must be present');
           }
+          for (const required of [
+            'id="accountEmail"',
+            'id="accountVerification"',
+            'id="accountResendVerification"',
+            'id="resendSignupVerification"',
+            'id="refreshReceipts"',
+            'href="./support.html"'
+          ]) {
+            if (!html.includes(required)) throw new Error('Customer account/support control is missing: ' + required);
+          }
+          for (const required of [
+            'async function resendVerificationEmail(email)',
+            'client.auth.resend({ type: "signup", email: normalizedEmail })',
+            'email_confirmed_at',
+            'async function refreshSession()',
+            'loadReceipts(session)',
+            'addEventListener("click", async () => {'
+          ]) {
+            if (!app.includes(required)) throw new Error('Customer account or receipt-history behaviour is missing: ' + required);
+          }
+          for (const page of ['support.html', 'privacy.html', 'terms.html', 'refunds.html']) {
+            const source = fs.readFileSync('public/' + page, 'utf8');
+            if (!source.includes('<main') || !source.includes('WhipSub')) {
+              throw new Error('Customer support/legal page is incomplete: ' + page);
+            }
+          }
+          for (const page of ['privacy.html', 'terms.html', 'refunds.html']) {
+            const source = fs.readFileSync('public/' + page, 'utf8');
+            if (!/Draft only|Not approved and not effective/i.test(source)) {
+              throw new Error('Legal template must remain visibly marked as an unapproved draft: ' + page);
+            }
+          }
+          if (!compatibilityStyles.includes('.account-verification') ||
+              !compatibilityStyles.includes('.transaction-actions') ||
+              !compatibilityStyles.includes('.auth-links')) {
+            throw new Error('Responsive customer account and transaction controls need styling');
+          }
+
           const browserConfig = fs.readFileSync('public/config.js', 'utf8');
           if (!browserConfig.includes('sb_publishable_') || /service_role|secret_key|private_key/i.test(browserConfig)) {
             throw new Error('Browser config must contain only a public Supabase publishable key, never a privileged secret');
