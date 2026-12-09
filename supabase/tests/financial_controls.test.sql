@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(13);
 
 select ok(
   to_regprocedure('public.create_customer_receipt(uuid)') is not null,
