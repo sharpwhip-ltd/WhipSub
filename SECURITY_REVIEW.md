@@ -51,3 +51,5 @@ Passing GitHub Actions demonstrates the checks encoded in this repository only. 
 
 
 - A dedicated CI contract checks the public browser configuration for HTTPS and a publishable Supabase key, rejects privileged credential/token patterns, and validates key CSP restrictions and explicit Supabase API/realtime origins.
+
+- CI now asserts that the unconfigured order, payment-webhook and admin-order Edge Functions remain fail-closed; order creation requires POST and a valid user session, and placeholder endpoints cannot silently begin provider calls or database mutations.

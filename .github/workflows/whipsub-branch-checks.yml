@@ -66,5 +66,8 @@ jobs:
       - name: Check browser configuration and CSP contract
         run: node scripts/check-browser-security-contract.mjs
 
+      - name: Check Edge Function fail-closed controls
+        run: node scripts/check-edge-function-contract.mjs
+
       - name: Check protected database and dashboard wiring
         run: |

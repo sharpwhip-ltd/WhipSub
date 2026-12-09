@@ -107,3 +107,7 @@ The development-branch CI verifies unique element IDs, JavaScript-to-DOM lookups
 
 ## Browser configuration security checks
 Development CI verifies that the browser configuration uses HTTPS and a Supabase publishable key only, rejects privileged-key/token patterns, and checks the main-page Content Security Policy for same-origin defaults, blocked objects, restricted forms/base URLs, no wildcard or unsafe-eval scripts, and explicit Supabase API/realtime origins. The Supabase client remains loaded from the explicitly allowlisted jsDelivr package path; production browser QA and response-header configuration are still required.
+
+
+## Edge Function release guard
+CI checks that order creation requires POST and a valid authenticated session, and that order creation, payment webhooks and admin order mutation remain explicit HTTP 503 fail-closed placeholders. The checks also reject provider/network calls and database mutation methods in these unconfigured endpoint scaffolds. Replace these guards only alongside approved providers, server-side signature verification, role authorization, audit logging and sandbox/end-to-end tests.
