@@ -31,10 +31,9 @@ function resolveLocalTarget(sourcePath, rawValue) {
   const rel = relative(resolve("public"), target);
   assert.ok(rel !== ".." && !rel.startsWith(".." + sep) && !rel.startsWith(sep),
     sourcePath + " must not link outside the public directory: " + rawValue);
-  const normalized = target.endsWith(sep) ? target + "index.html" : target;
-  const finalPath = normalized === resolve("public") ? resolve("public/index.html") : normalized;
+  const finalPath = target === resolve("public") ? resolve("public/index.html") : target;
   assert.ok(existsSync(finalPath), sourcePath + " links to a missing local file: " + rawValue);
-  return { path: finalPath, fragment: url.hash.slice(1) };
+  return { path: finalPath, fragment: decodeURIComponent(url.hash.slice(1)) };
 }
 
 let checked = 0;
@@ -47,9 +46,12 @@ for (const [sourcePath, html] of htmlByPath) {
     checked += 1;
     if (target.fragment && target.path.endsWith(".html")) {
       const targetHtml = readFileSync(target.path, "utf8");
-      const escaped = target.fragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      assert.match(targetHtml, new RegExp('(?:id|name)=["\\']' + escaped + '["\\']'),
-        sourcePath + " links to a missing page anchor: " + raw);
+      const anchor = target.fragment;
+      const hasAnchor = ["id", "name"].some(attribute =>
+        targetHtml.includes(attribute + '="' + anchor + '"') ||
+        targetHtml.includes(attribute + "='" + anchor + "'")
+      );
+      assert.ok(hasAnchor, sourcePath + " links to a missing page anchor: " + raw);
     }
   }
 }
