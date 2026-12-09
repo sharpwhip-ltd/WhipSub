@@ -17,8 +17,10 @@
 
 ## Cryptographic compatibility findings
 
-- The current `@simplewebauthn/server` release listing (14.2.0) states that it supports Deno v2.4.x and higher. The local Deno 2.1.4 runtime is below that declared minimum, so do not install this version in the current function runtime. See the [package's published requirements](https://www.npmjs.com/package/@simplewebauthn/server).
+- The current `@simplewebauthn/server` 14.2.x documentation explicitly requires Deno v2.4.x or higher. The local Deno 2.1.4 runtime is below that declared minimum, so do not install this version in the current function runtime. See the [package's published requirements](https://simplewebauthn.dev/docs/packages/server).
 - Deno's built-in Argon2id WebCrypto support was added in Deno 2.9 according to the [Deno Web Platform API documentation](https://docs.deno.com/runtime/reference/web_platform_apis/). It is not available in Deno 2.1.4.
+- Deno 2.1 introduced direct WebAssembly imports, so a WASM-based implementation is technically possible at the runtime-feature level. That does **not** establish that any particular Argon2id package is maintained, secure, compatible with Supabase Edge Runtime permissions, or suitable for production. No package is approved until pinned-version source review and known-answer tests pass.
+- Supabase documents npm compatibility broadly, but that is not a substitute for a package's declared minimum Deno version or an Edge Runtime integration test. Do not infer compatibility from the fact that a package installs in Deno.
 - Third-party Argon2 candidates surfaced during research either rely on Deno FFI/native downloads or have not yet passed a pinned-version compatibility, maintenance, memory-budget and known-answer test review. None has been approved for WhipSub.
 - Hosted runtime version must be confirmed from the actual project's Edge Function logs (`served_by`) by an authorised adult project owner. Do not assume hosted and local versions match.
 
