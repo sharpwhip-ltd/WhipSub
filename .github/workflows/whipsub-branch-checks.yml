@@ -114,6 +114,11 @@ jobs:
           if (app.includes('share.target = "_blank"') && !app.includes('share.rel = "noopener noreferrer"')) {
             throw new Error('Programmatically created new-tab receipt links must isolate the opener');
           }
+          if (!app.includes('printWindow.opener = null') || !app.includes('function escapeHtml(value)') ||
+              !app.includes('${escapeHtml(receipt.customer_reference)}') ||
+              !app.includes('${escapeHtml(receipt.supplier_reference)}')) {
+            throw new Error('Receipt print windows must isolate their opener and escape all displayed references');
+          }
           const deploymentChecklist = fs.readFileSync('DEPLOYMENT_CHECKLIST.md', 'utf8');
           const localSupabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
 
