@@ -17,6 +17,42 @@
     airtime_cash: "Airtime to cash"
   };
 
+  // Catalogue browsing only: every listed service remains unavailable until verified and enabled.
+  const serviceSearch = $("serviceSearch");
+  const serviceCards = [...document.querySelectorAll(".service-card[data-category]")];
+  const serviceFilters = [...document.querySelectorAll("[data-service-filter]")];
+  const serviceCount = $("serviceCount");
+  const serviceEmpty = $("serviceEmpty");
+  let activeServiceFilter = "all";
+
+  function filterServices() {
+    const query = serviceSearch.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    serviceCards.forEach(card => {
+      const matchesCategory = activeServiceFilter === "all" || card.dataset.category === activeServiceFilter;
+      const matchesSearch = !query || card.textContent.toLocaleLowerCase().includes(query);
+      const show = matchesCategory && matchesSearch;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    serviceCount.textContent = visible === serviceCards.length
+      ? `Showing all ${visible} services`
+      : `Showing ${visible} of ${serviceCards.length} services`;
+    serviceEmpty.hidden = visible !== 0;
+  }
+
+  serviceSearch.addEventListener("input", filterServices);
+  serviceFilters.forEach(button => button.addEventListener("click", () => {
+    activeServiceFilter = button.dataset.serviceFilter;
+    serviceFilters.forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    filterServices();
+  }));
+  filterServices();
+
   function message(text, error=false) {
     $("authMessage").textContent = text;
     $("authMessage").style.color = error ? "#ff9a9a" : "#d8b56d";
