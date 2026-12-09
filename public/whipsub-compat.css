@@ -215,3 +215,17 @@
 .footer-nav a{color:var(--muted);font-size:10px}
 .footer-nav a:hover{color:var(--gold-light)}
 @media(max-width:680px){.page-footer{gap:13px}.footer-nav{order:3;width:100%;justify-content:flex-start;gap:18px}.page-footer .footer-note{max-width:100%}}
+
+/* Customer account verification and receipt-history controls. */
+.account-email{margin:8px 0 4px;color:var(--text);font-size:12px;overflow-wrap:anywhere}
+.account-verification{margin:4px 0;color:var(--muted);font-size:11px;line-height:1.6}
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.transaction-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.transaction-actions .btn{font-size:11px;padding:9px 12px}
+.account-actions{display:flex;gap:9px;flex-wrap:wrap}
+#accountResendVerification{padding:0;text-align:left}
+#resendSignupVerification{padding:0}
+@media(max-width:680px){
+  .transaction-actions{width:100%}
+  .auth-links{flex-direction:column;align-items:flex-start;gap:8px}
+}
