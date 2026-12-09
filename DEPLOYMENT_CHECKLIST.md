@@ -139,3 +139,12 @@ Do not enable payments or accept customer funds until all relevant provider inte
 
 
 - [x] DOM contract checks verify all JavaScript ID lookups exist, HTML IDs are unique, and buttons declare explicit types.
+
+
+## DOM and semantic accessibility regression coverage
+- [x] CI checks declared document language and mobile viewport metadata.
+- [x] CI checks the main landmark/skip-link target and named primary navigation.
+- [x] CI checks the authentication dialog references an existing accessible title.
+- [x] CI checks ARIA labelled-by, described-by and controls references resolve to existing IDs.
+- [x] CI checks explicit form-label targets resolve to existing IDs.
+- [ ] Manually verify labels, landmarks and dialog announcements with keyboard and screen-reader testing on supported browsers.

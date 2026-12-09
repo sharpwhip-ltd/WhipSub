@@ -99,3 +99,7 @@ The public stylesheet keeps visible keyboard focus indicators and honours the op
 
 ### DOM wiring and form safety
 Every JavaScript ID lookup is checked against the page markup, duplicate HTML IDs are rejected, and every button declares an explicit type so controls cannot accidentally submit a surrounding form. These contracts run in CI.
+
+
+## Accessibility and DOM regression checks
+The development-branch CI verifies unique element IDs, JavaScript-to-DOM lookups, explicit button types, document language and mobile viewport metadata, main and primary-navigation landmarks, the authentication dialog's accessible title, and the integrity of ARIA and explicit label references. These source-level checks complement, but do not replace, keyboard, screen-reader and real-device testing.
