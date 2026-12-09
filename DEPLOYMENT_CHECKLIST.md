@@ -165,3 +165,12 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] CI verifies automatic and manual Pages deployment are restricted to the main branch.
 - [x] Deployment catalogue validation locates the service grid even when accessibility/DOM attributes are added to its opening tag.
 - [ ] Run the Pages deployment workflow from main only after adult owner approval and completion of the production release checklist.
+
+
+## Customer-facing trust and availability safeguards
+- [x] CI verifies every proposed catalogue card remains visibly marked Coming soon or Not activated.
+- [x] CI verifies wallet funding and withdrawals remain disabled until approved financial integrations exist.
+- [x] CI verifies privacy, terms and refund documents remain draft-only and retain required legal/business completion placeholders.
+- [x] CI verifies the Help Centre does not claim to accept tickets or publish unverified email/phone contacts.
+- [ ] Adult business owner and qualified Nigerian counsel complete and approve customer-facing policies before collecting live customer data or accepting orders.
+- [ ] Publish and monitor verified customer-support channels before inviting customer support requests.

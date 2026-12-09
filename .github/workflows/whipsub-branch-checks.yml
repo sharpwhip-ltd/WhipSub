@@ -81,5 +81,8 @@ jobs:
       - name: Check production release boundary
         run: node scripts/check-production-readiness.mjs
 
+      - name: Check customer-facing trust and availability
+        run: node scripts/check-customer-trust-contract.mjs
+
       - name: Check protected database and dashboard wiring
         run: |
