@@ -47,7 +47,7 @@ jobs:
               throw new Error('Owner security migration is missing: ' + fragment);
             }
           }
-          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(migration)) {
+          if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(migration)) {
             throw new Error('Client write policy detected in owner security migration');
           }
           const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
