@@ -104,7 +104,7 @@
           <button class="btn btn-gold" id="accountSignIn">Sign in / Register</button>
           <button class="btn btn-outline" id="signOut" hidden>Sign out</button>
         </div>
-        <p class="small-note" id="accountMessage">Your account information will appear here. Keep your password private and never share one-time codes.</p>
+        <p class="small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
       </article>
     </section>
 
@@ -342,13 +342,13 @@
     <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
     <button class="close" aria-label="Close">×</button>
   </form>
-  <div class="auth-tabs">
+  <div class="auth-tabs" role="group" aria-label="Choose account access mode">
     <button class="tab active" id="tabLogin" type="button">Sign in</button>
     <button class="tab" id="tabRegister" type="button">Create account</button>
   </div>
   <form id="authForm">
-    <label>Email address<input type="email" id="email" autocomplete="email" required></label>
-    <label id="passwordWrap">Password<input type="password" id="password" minlength="8" autocomplete="current-password" required></label>
+    <label>Email address<input type="email" id="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="authMessage" required></label>
+    <label id="passwordWrap">Password<input type="password" id="password" minlength="8" autocomplete="current-password" aria-describedby="authMessage" required></label>
     <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password"></label>
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>

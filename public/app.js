@@ -57,6 +57,17 @@
   function message(text, error=false) {
     $("authMessage").textContent = text;
     $("authMessage").style.color = error ? "#ff9a9a" : "#d8b56d";
+    $("authMessage").setAttribute("role", error ? "alert" : "status");
+  }
+  function authErrorMessage(error, fallback="Authentication could not be completed. Please try again.") {
+    const code = String(error?.code || "").toLowerCase();
+    const details = String(error?.message || "").toLowerCase();
+    if (code === "invalid_credentials" || details.includes("invalid login credentials")) return "The email address or password is incorrect.";
+    if (code === "email_not_confirmed" || details.includes("email not confirmed")) return "Please verify your email address before signing in.";
+    if (code === "user_already_exists" || details.includes("user already registered")) return "An account may already exist for this email. Try signing in or resetting your password.";
+    if (code === "weak_password" || details.includes("password should be")) return "Choose a stronger password with at least 8 characters.";
+    if (Number(error?.status) === 429 || /rate.?limit|too many requests/.test(details)) return "Too many attempts. Please wait a little before trying again.";
+    return fallback;
   }
   function setMode(next) {
     mode = next;
@@ -413,8 +424,16 @@
     const { data: { session }, error } = await client.auth.getSession();
     if (requestId !== sessionRequest) return;
     if (error) {
-      $("accountState").textContent = "Could not check your sign-in status.";
-      $("accountMessage").textContent = "Please try refreshing the page.";
+      $("accountState").textContent = "Sign-in status unavailable.";
+      $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
+      $("accountVerification").textContent = "Refresh the page before using account features.";
+      $("accountResendVerification").hidden = true;
+      $("signOut").hidden = true;
+      $("accountSignIn").hidden = true;
+      $("walletBalance").textContent = "Unavailable";
+      $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
+      await loadReceipts(null);
+      await loadOwnerDashboard(null);
       return;
     }
     if (session) {
@@ -469,7 +488,7 @@
       message("If this address has an unverified account, a new verification email will be sent. Check your inbox.");
       $("accountVerification").textContent = "Verification email requested. Check your inbox.";
     } catch (err) {
-      message(err.message || "Could not request a verification email.", true);
+      message(authErrorMessage(err, "Could not request a verification email. Please try again later."), true);
     } finally {
       $("resendSignupVerification").disabled = false;
       $("accountResendVerification").disabled = false;
@@ -485,6 +504,7 @@
     const email = $("email").value.trim();
     const password = $("password").value;
     $("authSubmit").disabled = true;
+    $("authForm").setAttribute("aria-busy", "true");
     message("Please wait…");
     try {
       if (mode === "forgot") {
@@ -516,17 +536,25 @@
       }
       await refreshSession();
     } catch (err) {
-      message(err.message || "Authentication failed.", true);
+      message(authErrorMessage(err), true);
     } finally {
       $("authSubmit").disabled = false;
+      $("authForm").removeAttribute("aria-busy");
     }
   });
 
   $("signOut").addEventListener("click", async () => {
     if (!client) return;
-    const { error } = await client.auth.signOut();
-    if (error) $("accountState").textContent = error.message;
-    await refreshSession();
+    $("signOut").disabled = true;
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      await refreshSession();
+    } catch (error) {
+      $("accountMessage").textContent = authErrorMessage(error, "Could not sign out. Please try again.");
+    } finally {
+      $("signOut").disabled = false;
+    }
   });
 
   $("forgotPassword").addEventListener("click", () => setMode("forgot"));

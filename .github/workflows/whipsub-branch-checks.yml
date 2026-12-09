@@ -48,6 +48,9 @@ jobs:
           node --check public/sw.js
           node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
 
+      - name: Check customer authentication safety contract
+        run: node scripts/check-auth-contract.mjs
+
       - name: Check protected database and dashboard wiring
         run: |
           node <<'NODE'
