@@ -12,6 +12,7 @@
 - [x] Dashboard style compatibility layer
 - [x] Proposed extended service catalogue (all items disabled pending verification)
 - [x] PWA manifest and service worker
+- [x] CI validates PWA install scope, icon assets, and service-worker request/cache isolation
 - [x] Supabase auth client integration (requires project config)
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed

@@ -114,3 +114,6 @@ CI checks that order creation requires POST and a valid authenticated session, a
 
 
 CI also verifies that local links, assets and in-page anchors used by the static HTML pages resolve to files and targets inside the public website directory.
+
+
+- PWA release checks validate the relative install scope, standalone display mode, same-origin icon assets, icon metadata and main-page manifest wiring. Service-worker tests also verify that POST requests and cross-origin requests bypass the app cache, stale WhipSub caches are removed, and unrelated caches are preserved.

@@ -42,6 +42,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check PWA manifest and icon contract
+        run: node scripts/check-pwa-manifest.mjs
+
       - name: Check frontend syntax and manifest
         run: |
           node --check public/app.js

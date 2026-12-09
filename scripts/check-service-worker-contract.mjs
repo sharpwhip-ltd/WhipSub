@@ -5,6 +5,7 @@ import vm from "node:vm";
 const source = readFileSync("public/sw.js", "utf8");
 const listeners = new Map();
 const entries = new Map();
+const deletedCaches = [];
 let cacheWrites = 0;
 let networkFails = false;
 
@@ -24,7 +25,7 @@ const cache = {
 const cachesMock = {
   async open() { return cache; },
   async keys() { return ["whipsub-shell-v8", "unrelated-cache"]; },
-  async delete(name) { return name === "whipsub-shell-v8"; },
+  async delete(name) { deletedCaches.push(name); return name === "whipsub-shell-v8"; },
   async match(request) { return cache.match(request); }
 };
 const selfMock = {
@@ -53,8 +54,24 @@ assert.ok(entries.has("https://whipsub.test/"), "install must precache the publi
 let activatePromise;
 listeners.get("activate")({ waitUntil(promise) { activatePromise = promise; } });
 await activatePromise;
+assert.ok(deletedCaches.includes("whipsub-shell-v8"), "activation must remove outdated WhipSub shell caches");
+assert.ok(!deletedCaches.includes("unrelated-cache"), "activation must preserve caches owned by other applications");
 
 const writesBeforePrivateRequest = cacheWrites;
+let interceptedPost = false;
+listeners.get("fetch")({
+  request: { method: "POST", url: "https://whipsub.test/api/order", mode: "same-origin" },
+  respondWith() { interceptedPost = true; }
+});
+assert.equal(interceptedPost, false, "non-GET requests must bypass service-worker caching and interception");
+
+let interceptedCrossOrigin = false;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://payments.example.test/session", mode: "cors" },
+  respondWith() { interceptedCrossOrigin = true; }
+});
+assert.equal(interceptedCrossOrigin, false, "cross-origin requests must bypass the same-origin app cache");
+
 let privateResponse;
 listeners.get("fetch")({
   request: { method: "GET", url: "https://whipsub.test/api/private-profile", mode: "same-origin" },
