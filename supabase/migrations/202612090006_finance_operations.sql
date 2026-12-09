@@ -102,6 +102,8 @@ as $$
 declare
   actor_role text;
   linked_order public.orders%rowtype;
+  existing public.finance_operations%rowtype;
+  v_refund_total numeric := 0;
   new_id uuid;
 begin
   if p_operation_type not in ('refund','expense') or p_amount_kobo is null or p_amount_kobo <= 0
@@ -115,12 +117,17 @@ begin
   select role into actor_role from public.admin_users where user_id = p_actor_user_id;
   if p_operation_type = 'refund' then
     if p_related_order_id is null then raise exception 'Refund requests require an order'; end if;
-    select * into linked_order from public.orders where id = p_related_order_id;
+    select * into linked_order from public.orders where id = p_related_order_id for update;
     if not found or linked_order.user_id <> p_actor_user_id or linked_order.status <> 'successful' then
       raise exception 'Refund request must relate to the requester's successful order';
     end if;
-    if p_amount_kobo > linked_order.amount_kobo then
-      raise exception 'Refund request cannot exceed the original order amount';
+    select coalesce(sum(amount_kobo),0) into v_refund_total
+    from public.finance_operations
+    where related_order_id = p_related_order_id
+      and operation_type = 'refund'
+      and status in ('requested','approved','settled');
+    if v_refund_total + p_amount_kobo > linked_order.amount_kobo then
+      raise exception 'Combined refund requests cannot exceed the original order amount';
     end if;
   elsif actor_role is null or actor_role not in ('owner','admin','finance') then
     raise exception 'Only authorised business staff can request an expense';
@@ -134,8 +141,17 @@ begin
   returning id into new_id;
 
   if new_id is null then
-    select id into new_id from public.finance_operations where idempotency_key = trim(p_idempotency_key);
-    if not found then raise exception 'Finance request idempotency conflict'; end if;
+    select * into existing from public.finance_operations where idempotency_key = trim(p_idempotency_key);
+    if not found
+       or existing.operation_type is distinct from p_operation_type
+       or existing.amount_kobo is distinct from p_amount_kobo
+       or existing.related_order_id is distinct from p_related_order_id
+       or existing.payee_label is distinct from trim(p_payee_label)
+       or existing.reason is distinct from trim(p_reason)
+       or existing.requested_by is distinct from p_actor_user_id then
+      raise exception 'Finance idempotency key was reused with different request data';
+    end if;
+    return existing.id;
   end if;
 
   insert into public.audit_logs(actor_user_id,action,entity_type,entity_id,details)
