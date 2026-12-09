@@ -17,10 +17,14 @@
 - [ ] Daily/monthly revenue, supplier costs, fees, refunds, expenses and reserves reconciled
 - [ ] Available cash independently reconciled before any payout decision
 - [ ] First owner role provisioned securely by eligible adult through trusted admin process
+- [ ] Private owner dashboard verified to appear only for authorised roles
+- [ ] Owner/finance financial cards and daily reports tested against RLS
+- [ ] Admin/support notification-only access tested against RLS
 - [ ] Admin role policies tested with owner, finance, support and ordinary customer accounts
 - [ ] Owner notifications tested with verified source events and role isolation
 - [ ] Payout account storage replaced with real encryption before any owner withdrawal dashboard access
 - [ ] Customer receipt history tested with RLS using two separate customer accounts
+- [ ] Service catalogue layout and all 16 proposed cards tested on mobile and desktop
 - [ ] Receipt creation tested only after verified payment and supplier delivery
 - [ ] Print/save PDF and WhatsApp receipt sharing tested
 - [ ] Email verification and password reset configured and tested
