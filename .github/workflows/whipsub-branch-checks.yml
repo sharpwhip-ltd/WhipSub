@@ -64,6 +64,13 @@ jobs:
           const createOrder = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
+          const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
+          if (!csp || !csp[1].includes("default-src 'self'") || !csp[1].includes("object-src 'none'") || !csp[1].includes("base-uri 'self'") || !csp[1].includes("https://cdn.jsdelivr.net") || !csp[1].includes("https://kymzqwnhviwouggtuilc.supabase.co")) {
+            throw new Error('Frontend must declare a restrictive Content Security Policy for its documented runtime dependencies');
+          }
+          if (!html.includes('name="referrer" content="strict-origin-when-cross-origin"')) {
+            throw new Error('Frontend referrer policy is missing');
+          }
           const deploymentChecklist = fs.readFileSync('DEPLOYMENT_CHECKLIST.md', 'utf8');
           const app = fs.readFileSync('public/app.js', 'utf8');
           const localSupabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
