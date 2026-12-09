@@ -10,9 +10,10 @@
 - [x] Safe server-side endpoints that fail closed
 - [x] Existing Supabase project connected; original core migration applied once (do not rerun)
 - [ ] New customer receipt migration reviewed and applied once
+- [ ] Trusted receipt-creation migration (008) reviewed and applied once, after order guards and provider-event prerequisites
 - [ ] Owner access/notification migration reviewed and applied once
 - [ ] Double-entry financial ledger migration reviewed and applied once
-- [ ] Apply new migrations in order: 001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation
+- [ ] Apply new migrations in order: 001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation, 008 trusted receipt creation
 - [ ] Order verification guard migration reviewed and applied once
 - [ ] Provider event processing migration reviewed and applied once
 - [ ] Refund/expense workflow migration reviewed and applied once
