@@ -29,6 +29,10 @@ assert.match(tests, /select plan\(12\)/, "owner RLS test plan must include MFA d
 assert.match(tests, /"aal":"aal1"/, "RLS tests must include an AAL1 staff identity");
 assert.match(tests, /AAL claim is missing/, "RLS tests must include an absent-assurance-claim case");
 assert.match(tests, /"aal":"aal2"/, "RLS tests must use AAL2 for permitted staff access");
+assert.match(tests, /admin can read only admin notifications/,
+  "RLS tests must prove admin notifications are role-isolated");
+assert.match(tests, /admin cannot read financial account definitions/,
+  "RLS tests must prove admin roles cannot read owner/finance-only accounts");
 assert.match(tests, /owner role does not grant privileged access without verified AAL2/,
   "RLS tests must prove AAL1 staff access is denied");
 assert.match(onboarding, /assurance level AAL2/i, "adult owner onboarding must explain the MFA requirement");
