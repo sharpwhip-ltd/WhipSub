@@ -341,9 +341,29 @@
     }
     if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) return;
 
+    let assuranceResult;
+    try {
+      assuranceResult = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    } catch {
+      if (requestId !== ownerRequest) return;
+      assuranceResult = { error: true };
+    }
+    if (requestId !== ownerRequest) return;
+    if (assuranceResult?.error || assuranceResult?.data?.currentLevel !== "aal2") {
+      panel.hidden = false;
+      nav.hidden = false;
+      $("ownerDashboardStatus").textContent = assuranceResult?.error
+        ? "Multi-factor authentication status could not be verified. Private workspace data remains hidden."
+        : "Verified multi-factor authentication (AAL2) is required for staff access. Complete authenticator verification, then sign in again.";
+      $("ownerNotificationStatus").textContent = "Private notifications are hidden until multi-factor authentication is verified.";
+      $("ownerNotificationList").replaceChildren();
+      return;
+    }
+
     panel.hidden = false;
     nav.hidden = false;
-    $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access.";
+    $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access and verified multi-factor authentication.";
+
     if (roleRow.role === "owner" || roleRow.role === "finance") {
       $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
       let summaryResult, dailyResult, monthlyResult;

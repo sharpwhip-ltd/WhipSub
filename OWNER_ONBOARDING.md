@@ -7,7 +7,7 @@ This guide is for the eligible adult who legally owns and administers the WhipSu
 - [ ] Confirm the adult account holder is authorised to represent the business and has reviewed the provider's age, identity, business, and local compliance requirements.
 - [ ] Use the adult's own accurate identity and business details with Supabase, payment providers, suppliers, and the business bank. Never share passwords, OTPs, BVN/NIN details, API keys, or recovery codes in chat or source code.
 - [ ] Create a dedicated owner email address controlled by the adult account holder.
-- [ ] Enable multifactor authentication where supported, use a unique password, and store recovery codes securely offline.
+- [ ] Enrol and verify an authenticator factor with Supabase Auth, confirm the session reaches assurance level AAL2, use a unique password, and store recovery codes securely offline. The owner dashboard and staff-role RLS policies deny AAL1-only sessions.
 - [ ] Configure the exact HTTPS production URL and approved password-reset redirect URL in Supabase Auth. Test email verification, password recovery, sign-out, and session expiry before launch.
 - [ ] Keep Supabase service-role keys and all provider secrets in server-side secrets only. The browser may contain only the public publishable/anon key.
 - [ ] Confirm the production database schema and RLS policies have been reviewed and approved before provisioning roles.
@@ -19,6 +19,7 @@ This guide is for the eligible adult who legally owns and administers the WhipSu
 - [ ] Record who authorised the role, when it was granted, and the business reason in a restricted audit trail.
 - [ ] Create separate named staff accounts for finance and support; do not share the owner's login.
 - [ ] Verify role isolation with separate test identities: owner, finance, support, and ordinary customer.
+- [ ] Verify an owner session at AAL1 cannot read privileged financial tables, then repeat at AAL2 after authenticator verification.
 - [ ] Confirm support cannot read financial account definitions or financial reports; finance can read only finance-authorised records; customers can read only their own receipts and customer data.
 - [ ] Remove access promptly when a staff member leaves or no longer needs it, and review privileged access regularly.
 
@@ -33,4 +34,4 @@ This guide is for the eligible adult who legally owns and administers the WhipSu
 
 ## Current status
 
-Owner role provisioning, production MFA, provider approvals, payout encryption, webhook signature verification, production migrations, and live withdrawals are **not complete**. The development branch contains database access controls and local RLS tests only. No production deployment or live financial operation is authorised by this guide.
+Owner role provisioning, production MFA enrollment/verification, provider approvals, payout encryption, webhook signature verification, production migrations, and live withdrawals are **not complete**. The development branch contains database access controls and local RLS tests only. No production deployment or live financial operation is authorised by this guide.

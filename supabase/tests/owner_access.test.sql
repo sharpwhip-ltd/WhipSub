@@ -2,7 +2,7 @@
 -- All fixtures are created inside this transaction and rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(10);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -29,6 +29,16 @@ values
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}',true);
+select is(public.has_admin_role(array['owner']),false,
+  'owner role does not grant privileged access without verified AAL2');
+select is((select count(*)::integer from public.financial_accounts),0,
+  'owner cannot read financial accounts with AAL1 only');
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}',true);
 select is((select count(*)::integer from public.owner_notifications),4,
   'owner can read notifications across staff roles');
 select is((select count(*)::integer from public.financial_accounts),16,
@@ -37,6 +47,7 @@ reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 select is((select count(*)::integer from public.owner_notifications),1,
   'finance can read only finance notifications');
 select is((select count(*)::integer from public.financial_accounts),16,
@@ -45,6 +56,7 @@ reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}',true);
 select is((select count(*)::integer from public.owner_notifications),1,
   'support can read only support notifications');
 select is((select count(*)::integer from public.financial_accounts),0,
@@ -53,6 +65,7 @@ reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000005',true);
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000005","role":"authenticated","aal":"aal2"}',true);
 select is((select count(*)::integer from public.owner_notifications),0,
   'ordinary customer cannot read staff notifications');
 select is((select count(*)::integer from public.financial_accounts),0,

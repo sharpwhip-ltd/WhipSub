@@ -17,13 +17,13 @@
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
 - [x] Existing Supabase project connected; original core migration applied once (do not rerun)
-- [x] All eight new migrations replayed successfully in an isolated local Supabase CI database; 50 pgTAP assertions passed
+- [x] All nine new migrations replayed successfully in an isolated local Supabase CI database; 52 pgTAP assertions passed
 - [ ] Apply reviewed migrations to the intended production project only after eligible-adult approval, backup, project/history confirmation and production-specific review
 - [ ] New customer receipt migration reviewed and applied once
 - [ ] Trusted receipt-creation migration (008) reviewed and applied once, after order guards and provider-event prerequisites
 - [ ] Owner access/notification migration reviewed and applied once
 - [ ] Double-entry financial ledger migration reviewed and applied once
-- [ ] Apply new migrations in order: 001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation, 008 trusted receipt creation
+- [ ] Apply new migrations in order: 001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation, 008 trusted receipt creation, 009 staff MFA enforcement
 - [ ] Order verification guard migration reviewed and applied once
 - [ ] Provider event processing migration reviewed and applied once
 - [ ] Refund/expense workflow migration reviewed and applied once
@@ -71,8 +71,8 @@
 
 
 ## Local CI validation completed on 2026-12-09 — not production approval
-- [x] Fresh disposable local Supabase database replayed the core migration and all eight new migrations in timestamp order. This is not an application to the connected production database.
-- [x] pgTAP suite passed: 39 financial/permission assertions, 8 runtime role-isolation assertions and 3 customer-receipt ownership/write-denial assertions (50 total).
+- [x] Fresh disposable local Supabase database replayed the core migration and all nine new migrations in timestamp order. This is not an application to the connected production database.
+- [x] pgTAP suite passed: 39 financial/permission assertions, 10 runtime role/MFA-isolation assertions and 3 customer-receipt ownership/write-denial assertions (52 total).
 - [x] Owner, finance, support and ordinary-customer notification visibility tested using disposable local identities.
 - [x] Owner/finance access to financial-account definitions and support/customer denial tested under authenticated RLS.
 - [x] Frontend syntax, protected dashboard wiring and migration-presence checks passed in GitHub Actions.
@@ -174,3 +174,11 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] CI verifies the Help Centre does not claim to accept tickets or publish unverified email/phone contacts.
 - [ ] Adult business owner and qualified Nigerian counsel complete and approve customer-facing policies before collecting live customer data or accepting orders.
 - [ ] Publish and monitor verified customer-support channels before inviting customer support requests.
+
+
+## Privileged staff MFA enforcement
+- [x] Staff role-based RLS helper requires the signed-in JWT assurance claim `aal2`.
+- [x] Owner dashboard checks Supabase Auth MFA assurance before requesting any financial reports or staff notifications.
+- [x] CI tests that an owner with AAL1 cannot access financial account definitions; role visibility tests use AAL2 identities.
+- [ ] Eligible adult owner and each privileged staff member enrol and verify an authenticator factor in production, then test sign-in at AAL2.
+- [ ] Confirm production Auth MFA policy, factor recovery and staff offboarding procedures before enabling owner access.

@@ -6,9 +6,9 @@
 
 - Responsive, mobile-first customer website and proposed 16-service catalogue.
 - Customer email/password, verification and password-recovery UI.
-- Private owner dashboard wiring and role-specific notification/finance access controls.
-- Eight database migrations replay successfully from scratch in an isolated local Supabase environment.
-- 50 pgTAP assertions pass: 39 financial/permission checks, 8 role-isolation checks and 3 receipt ownership/client-write checks.
+- Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
+- Nine database migrations replay successfully from scratch in an isolated local Supabase environment.
+- 52 pgTAP assertions pass: 39 financial/permission checks, 10 runtime role/MFA-isolation checks and 3 receipt ownership/client-write checks.
 - CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 
@@ -23,8 +23,8 @@
 | Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
 | Payout account security | BLOCKED | Replace the current text placeholder with reviewed authenticated encryption, managed keys, rotation and tightly restricted server-side decryption. |
 | Webhook processing | DISABLED | Implement provider-specific signature verification, timestamp/replay controls, schema validation, idempotent processing and reconciliation. |
-| Owner role | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity and provisions the first owner role through a trusted audited process. |
-| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–008 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
+| Owner role and MFA | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity, enrols/verifies an authenticator to reach AAL2, and provisions the first owner role through a trusted audited process. AAL1 staff sessions are denied by RLS. |
+| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–009 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
 | Email delivery | NOT VERIFIED | Configure approved production redirect URLs and reliable email delivery; test signup, verification, resend, reset, sign-out and session expiry. |
 | Hosting/security headers | NOT VERIFIED | Adult owner approves deployment; verify HTTPS and response headers including HSTS, nosniff, frame-ancestors and least-privilege Permissions-Policy. |
 | Customer policies/support | DRAFTS ONLY | Adult owner and qualified Nigerian counsel approve privacy, terms, refund, data-retention and support procedures/contact channels. |
