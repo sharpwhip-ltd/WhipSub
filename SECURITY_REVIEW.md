@@ -16,6 +16,7 @@ Scope: repository code and automated checks on the development branch. This is a
 - Closing the customer authentication dialog clears password, confirmation-password and registration-name fields so dismissed forms do not retain those values in hidden inputs.
 - The browser contains only the Supabase publishable key. Privileged database and provider credentials must remain server-side.
 - Database migrations enforce row-level access for receipts, owner notifications, finance operations and financial records; local CI exercises these policies.
+- Direct browser access to payout-account records is revoked. Only trusted server-side service-role code can access the bank-account table; this reduces exposure but does not encrypt the stored account-number field.
 - Order creation and payment webhooks deliberately return HTTP 503 until approved provider integrations and trusted verification are implemented.
 
 ## Important limitations
@@ -24,7 +25,7 @@ Scope: repository code and automated checks on the development branch. This is a
 - The current CSP permits inline styles because the existing interface updates a small number of style properties at runtime. Do not add inline scripts or `unsafe-eval`.
 - The Supabase JavaScript library is loaded from jsDelivr. Browser QA must confirm CDN availability and CSP compatibility; a future hardening pass may pin and self-host a reviewed library build.
 - Production hosting must add and verify HTTP response headers, including HSTS, `X-Content-Type-Options: nosniff`, a restrictive `frame-ancestors` policy (or equivalent clickjacking protection), and a least-privilege `Permissions-Policy`.
-- The payout-account schema currently stores an encrypted-value-named field as text; actual encryption and key management are not implemented. Withdrawals remain blocked.
+- The payout-account schema still stores an encrypted-value-named field as text; actual authenticated encryption and managed key rotation are not implemented. Direct browser table access is disabled, and withdrawals remain blocked.
 - Webhook signature verification, provider settlement reconciliation, bank verification, and live payment/payout flows are not active.
 
 ## Required before production
