@@ -32,10 +32,12 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 - Supabase auth client: implemented but requires configuration and testing.
 - Database schema/RLS: supplied; must be run and reviewed in a Supabase project.
 - Wallet balance/ledger: schema only; no funding/withdrawal logic activated.
+- Customer receipt history UI: prepared to read protected receipt records, print/save through the browser's PDF dialog, and share a receipt summary through WhatsApp. Requires the new receipt migration and a trusted delivery-confirmation function.
 - Airtime/data/TV/electricity: catalogue schema and UI descriptions only; supplier integration not activated.
 - Airtime-to-cash and bank payout: schema only; provider integration not activated.
 - Referral programme: schema only; eligibility/crediting logic not activated.
 - Admin portal: not included as a finished admin interface.
+- Receipt database migration: `supabase/migrations/202612090001_customer_receipts.sql` is new and has not been applied. It allows customers to read only their own receipts; client-side inserts are denied. A trusted server function must create a receipt only after a successful order and confirmed supplier delivery.
 - OTP via SMS: not included; email verification can be configured through Supabase.
 
 The GitHub Pages workflow now grants `actions: read` so the deploy action can query the uploaded `github-pages` artifact. The earlier failed run successfully uploaded the artifact but the deploy step could not see it through the Actions API. Re-run after merging the workflow fix to verify.
