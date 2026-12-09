@@ -275,12 +275,14 @@
   </div>
   <form id="authForm">
     <label>Email address<input type="email" id="email" autocomplete="email" required></label>
-    <label>Password<input type="password" id="password" minlength="8" autocomplete="current-password" required></label>
+    <label id="passwordWrap">Password<input type="password" id="password" minlength="8" autocomplete="current-password" required></label>
+    <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password"></label>
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
+    <button class="auth-link" id="forgotPassword" type="button">Forgot password?</button>
     <p id="authMessage" class="small-note" aria-live="polite"></p>
   </form>
-  <p class="small-note">Email verification and password reset depend on your authentication settings.</p>
+  <p class="small-note">Password reset uses a secure email link. Configure the approved redirect URL in Supabase Auth before launch.</p>
 </dialog>
 
 <script src="./config.js"></script>
