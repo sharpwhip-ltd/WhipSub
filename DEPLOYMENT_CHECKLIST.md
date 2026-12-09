@@ -2,6 +2,8 @@
 
 ## Current package status
 - [x] Responsive frontend foundation
+- [x] Dashboard style compatibility layer
+- [x] Proposed extended service catalogue (all items disabled pending verification)
 - [x] PWA manifest and service worker
 - [x] Supabase auth client integration (requires project config)
 - [x] Core database schema and RLS
@@ -9,6 +11,7 @@
 - [ ] Supabase project created and migration executed
 - [ ] Email verification and password reset configured and tested
 - [ ] Production hosting configured with HTTPS
+- [ ] GitHub Pages deployment re-run after adding Actions artifact read permission
 - [ ] Approved payment provider integrated and sandbox-tested
 - [ ] VTU aggregator integrated for airtime/data
 - [ ] TV/electricity providers integrated and tested
