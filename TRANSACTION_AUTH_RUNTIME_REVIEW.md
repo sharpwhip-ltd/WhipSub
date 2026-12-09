@@ -8,7 +8,7 @@
 - Successful local CI run #48388170826 used Supabase Edge Runtime image `public.ecr.aws/supabase/edge-runtime:v1.80.0`.
 - The official Edge Runtime v1.80.0 source declares its embedded Deno package version as **2.1.4** in [deno/Cargo.toml](https://github.com/supabase/edge-runtime/blob/v1.80.0/deno/Cargo.toml).
 - The next checked release, Edge Runtime v1.81.0, also declares Deno 2.1.4 in its [source manifest](https://github.com/supabase/edge-runtime/blob/v1.81.0/deno/Cargo.toml).
-- This identifies the local image's embedded Deno version from the tagged source; it does not establish the actual hosted project's runtime version.
+- This identifies the local image's embedded Deno version from the tagged source; it does not establish the actual hosted project's runtime version. The official Deno release schedule lists the Deno 2.1 LTS maintenance end as **April 30, 2025**, so this local runtime line is no longer supported for security updates. See [Deno's release schedule](https://docs.deno.com/runtime/fundamentals/stability_and_releases/).
 - CI runs `supabase functions serve --no-verify-jwt` and smoke-tests the current fail-closed functions:
   - `payment-webhook` returns HTTP 503 with `WEBHOOK_NOT_CONFIGURED`;
   - unauthenticated `create-order` returns HTTP 401;
@@ -17,7 +17,7 @@
 
 ## Cryptographic compatibility findings
 
-- The current `@simplewebauthn/server` 14.2.x documentation explicitly requires Deno v2.4.x or higher. The local Deno 2.1.4 runtime is below that declared minimum, so do not install this version in the current function runtime. See the [package's published requirements](https://simplewebauthn.dev/docs/packages/server).
+- The current `@simplewebauthn/server` 14.2.x documentation explicitly requires Deno v2.4.x or higher. The local Deno 2.1.4 runtime is below that declared minimum, so do not install this version in the current function runtime. See the [package's published requirements](https://simplewebauthn.dev/docs/packages/server). Although earlier SimpleWebAuthn 13.x releases may declare lower minimums, pinning an older library would not solve the unsupported Deno 2.1 runtime; do not trade runtime security updates for compatibility.
 - Deno's built-in Argon2id WebCrypto support was added in Deno 2.9 according to the [Deno Web Platform API documentation](https://docs.deno.com/runtime/reference/web_platform_apis/). It is not available in Deno 2.1.4.
 - Deno 2.1 introduced direct WebAssembly imports, so a WASM-based implementation is technically possible at the runtime-feature level. That does **not** establish that any particular Argon2id package is maintained, secure, compatible with Supabase Edge Runtime permissions, or suitable for production. No package is approved until pinned-version source review and known-answer tests pass.
 - Supabase documents npm compatibility broadly, but that is not a substitute for a package's declared minimum Deno version or an Edge Runtime integration test. Do not infer compatibility from the fact that a package installs in Deno.
