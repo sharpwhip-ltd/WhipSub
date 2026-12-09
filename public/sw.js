@@ -24,7 +24,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   const isNavigation = request.mode === "navigate";
-  const isApplicationAsset = /\\.(?:js|css|webmanifest)$/.test(url.pathname);
+  const isApplicationAsset = /\.(?:js|css|webmanifest)$/.test(url.pathname);
 
   if (isNavigation || isApplicationAsset) {
     // Prefer current app code and pages; fall back to the cached shell when offline.
