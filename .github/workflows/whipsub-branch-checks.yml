@@ -1,0 +1,91 @@
+name: WhipSub development branch checks
+
+on:
+  push:
+    branches:
+      - codex/whipsub-coordinated-upgrade-2026-12-09
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check frontend syntax and manifest
+        run: |
+          node --check public/app.js
+          node --check public/sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
+
+      - name: Check protected database and dashboard wiring
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const owner = fs.readFileSync('supabase/migrations/202612090002_owner_access_notifications.sql', 'utf8');
+          const ledger = fs.readFileSync('supabase/migrations/202612090003_financial_ledger.sql', 'utf8');
+          const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
+          const html = fs.readFileSync('public/index.html', 'utf8');
+          const app = fs.readFileSync('public/app.js', 'utf8');
+          const ownerChecks = [
+            'security definer',
+            'set search_path = pg_catalog, public, auth',
+            'revoke all on function public.has_admin_role(text[]) from public, anon',
+            'alter table public.owner_notifications enable row level security'
+          ];
+          const ledgerChecks = [
+            'create table public.financial_journal_entries',
+            'create table public.financial_journal_lines',
+            'v_debits <> v_credits',
+            'Idempotency key was already used with different journal data',
+            'Financial ledger records are immutable',
+            'estimated_available_bank_cash_kobo',
+            'owner_financial_daily_summary'
+          ];
+          for (const [label, source, checks] of [
+            ['owner access', owner, ownerChecks],
+            ['financial ledger', ledger, ledgerChecks]
+          ]) {
+            for (const check of checks) {
+              if (!source.toLowerCase().includes(check.toLowerCase())) {
+                throw new Error(label + ' migration missing: ' + check);
+              }
+            }
+          }
+          if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
+            throw new Error('Receipt validation is not restricted to service_role');
+          }
+          for (const source of [owner, ledger]) {
+            if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
+              throw new Error('Client write policy detected in privileged migration');
+            }
+          }
+          const requiredUi = [
+            'id="ownerDashboard"',
+            'id="ownerAvailableCash"',
+            'id="ownerNotificationList"'
+          ];
+          for (const item of requiredUi) {
+            if (!html.includes(item)) throw new Error('Owner dashboard missing: ' + item);
+          }
+          for (const query of [
+            '.from("admin_users")',
+            '.from("owner_financial_summary")',
+            '.from("owner_financial_daily_summary")',
+            '.from("owner_notifications")'
+          ]) {
+            if (!app.includes(query)) throw new Error('Owner dashboard query missing: ' + query);
+          }
+          const start = html.indexOf('<div class="service-grid">');
+          const end = html.indexOf('</section>', start);
+          const cards = (html.slice(start, end).match(/class="service-card"/g) || []).length;
+          if (cards !== 16) throw new Error('Expected 16 service cards in the service grid; found ' + cards);
+          NODE
