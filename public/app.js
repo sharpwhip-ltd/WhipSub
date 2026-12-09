@@ -133,7 +133,7 @@
         "Service: " + service,
         "Amount: " + moneyFromKobo(receipt.amount_kobo),
         "Delivered: " + displayDate(receipt.delivered_at)
-      ].join("\\n");
+      ].join("\n");
       share.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
 
       actions.append(printButton, share);
