@@ -57,5 +57,15 @@
 - [ ] Legal/compliance and provider terms reviewed by eligible adult account holder
 - [ ] Production launch approval
 
+
+## Validation completed on 2026-12-09
+- [x] Fresh local Supabase database replayed the core migration and all eight new migrations in timestamp order.
+- [x] pgTAP suite passed: 39 financial/permission assertions and 8 runtime role-isolation assertions (47 total).
+- [x] Owner, finance, support and ordinary-customer notification visibility tested using disposable local identities.
+- [x] Owner/finance access to financial-account definitions and support/customer denial tested under authenticated RLS.
+- [x] Frontend syntax, protected dashboard wiring and migration-presence checks passed in GitHub Actions.
+- [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
+- [ ] Production deployment and payment activation remain blocked pending adult account-holder approval, provider approvals, signed webhook verification, payout-account encryption, and end-to-end sandbox tests.
+
 ## Launch rule
 Do not enable payments or accept customer funds until all relevant provider integrations are complete and end-to-end tested.
