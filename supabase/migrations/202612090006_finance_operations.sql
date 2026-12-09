@@ -137,7 +137,7 @@ begin
     if p_related_order_id is null then raise exception 'Refund requests require an order'; end if;
     select * into linked_order from public.orders where id = p_related_order_id for update;
     if not found or linked_order.user_id <> p_actor_user_id or linked_order.status <> 'successful' then
-      raise exception 'Refund request must relate to the requester's successful order';
+      raise exception 'Refund request must relate to the requester''s successful order';
     end if;
     select coalesce(sum(amount_kobo),0) into v_refund_total
     from public.finance_operations
