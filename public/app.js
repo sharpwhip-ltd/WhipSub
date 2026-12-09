@@ -9,6 +9,8 @@
   let receiptRequest = 0;
   let ownerRequest = 0;
   let sessionRequest = 0;
+  let ownerMfaFactorId = null;
+  let ownerMfaMode = "challenge";
 
   const serviceLabels = {
     airtime: "Airtime",
@@ -303,11 +305,71 @@
       list.append(card);
     });
   }
+  function clearOwnerMfaSetup() {
+    ownerMfaFactorId = null;
+    ownerMfaMode = "challenge";
+    $("ownerMfaSetup").hidden = true;
+    $("ownerMfaEnrollment").hidden = true;
+    $("ownerMfaQr").hidden = true;
+    $("ownerMfaQr").removeAttribute("src");
+    $("ownerMfaSecret").hidden = true;
+    $("ownerMfaSecret").textContent = "";
+    $("ownerMfaCode").value = "";
+    $("ownerMfaEnroll").hidden = false;
+    $("ownerMfaEnroll").disabled = false;
+    $("ownerMfaEnroll").textContent = "Set up authenticator";
+    $("ownerMfaVerify").disabled = false;
+    $("ownerMfaMessage").textContent = "";
+  }
+
+  async function prepareOwnerMfa(requestId) {
+    $("ownerMfaSetup").hidden = false;
+    $("ownerMfaInstructions").textContent = "Checking the authenticator factors linked to this staff account…";
+    $("ownerMfaMessage").textContent = "";
+    $("ownerMfaEnroll").hidden = true;
+    $("ownerMfaEnrollment").hidden = true;
+    let factorResult;
+    try {
+      factorResult = await client.auth.mfa.listFactors();
+    } catch {
+      if (requestId !== ownerRequest) return;
+      $("ownerMfaInstructions").textContent = "Authenticator setup could not be checked. Refresh the page before continuing.";
+      return;
+    }
+    if (requestId !== ownerRequest) return;
+    if (factorResult.error) {
+      $("ownerMfaInstructions").textContent = "Authenticator setup could not be checked. Refresh the page before continuing.";
+      return;
+    }
+    const totpFactors = Array.isArray(factorResult.data?.totp) ? factorResult.data.totp : [];
+    const verifiedFactor = totpFactors.find(factor => factor.status === "verified");
+    if (verifiedFactor?.id) {
+      ownerMfaFactorId = verifiedFactor.id;
+      ownerMfaMode = "challenge";
+      $("ownerMfaInstructions").textContent = "Enter the current six-digit code from the authenticator already linked to this staff account.";
+      $("ownerMfaEnrollment").hidden = false;
+      $("ownerMfaQr").hidden = true;
+      $("ownerMfaSecret").hidden = true;
+      $("ownerMfaVerify").textContent = "Verify and continue";
+      $("ownerMfaMessage").textContent = "The private workspace remains locked until the code is verified.";
+      return;
+    }
+    const hasPendingFactor = totpFactors.some(factor => factor.status === "unverified");
+    ownerMfaMode = "enroll";
+    $("ownerMfaInstructions").textContent = hasPendingFactor
+      ? "An unfinished authenticator setup was found. Restarting will remove only unverified setup factors, then create a fresh QR code."
+      : "Set up an authenticator app on a device controlled by the adult account holder. Scan the QR code or enter the private setup key, then verify a current code.";
+    $("ownerMfaEnroll").textContent = hasPendingFactor ? "Restart authenticator setup" : "Set up authenticator";
+    $("ownerMfaEnroll").hidden = false;
+    $("ownerMfaMessage").textContent = "Never share the QR code, setup key or one-time code with anyone.";
+  }
+
   async function loadOwnerDashboard(session) {
     const requestId = ++ownerRequest;
     const panel = $("ownerDashboard");
     const nav = $("ownerNavLink");
     if (!panel || !nav) return;
+    clearOwnerMfaSetup();
     panel.hidden = true;
     nav.hidden = true;
     $("ownerFinancialArea").hidden = true;
@@ -355,14 +417,21 @@
       assuranceResult = { error: true };
     }
     if (requestId !== ownerRequest) return;
-    if (assuranceResult?.error || assuranceResult?.data?.currentLevel !== "aal2") {
+    if (assuranceResult?.error) {
       panel.hidden = false;
       nav.hidden = false;
-      $("ownerDashboardStatus").textContent = assuranceResult?.error
-        ? "Multi-factor authentication status could not be verified. Private workspace data remains hidden."
-        : "Verified multi-factor authentication (AAL2) is required for staff access. Complete authenticator verification, then sign in again.";
+      $("ownerDashboardStatus").textContent = "Multi-factor authentication status could not be verified. Private workspace data remains hidden.";
       $("ownerNotificationStatus").textContent = "Private notifications are hidden until multi-factor authentication is verified.";
       $("ownerNotificationList").replaceChildren();
+      return;
+    }
+    if (assuranceResult?.data?.currentLevel !== "aal2") {
+      panel.hidden = false;
+      nav.hidden = false;
+      $("ownerDashboardStatus").textContent = "Verified multi-factor authentication (AAL2) is required for staff access.";
+      $("ownerNotificationStatus").textContent = "Private notifications are hidden until multi-factor authentication is verified.";
+      $("ownerNotificationList").replaceChildren();
+      await prepareOwnerMfa(requestId);
       return;
     }
 
@@ -645,6 +714,77 @@
       $("confirmPassword").value = "";
       $("authSubmit").disabled = false;
       $("authForm").removeAttribute("aria-busy");
+    }
+  });
+
+  $("ownerMfaEnroll").addEventListener("click", async () => {
+    if (!client || $("ownerMfaSetup").hidden) return;
+    const button = $("ownerMfaEnroll");
+    button.disabled = true;
+    $("ownerMfaMessage").textContent = "Preparing authenticator setup…";
+    try {
+      const factorResult = await client.auth.mfa.listFactors();
+      if (factorResult.error) throw factorResult.error;
+      const pendingFactors = (factorResult.data?.totp || [])
+        .filter(factor => factor.status === "unverified");
+      for (const factor of pendingFactors) {
+        const { error } = await client.auth.mfa.unenroll({ factorId: factor.id });
+        if (error) throw error;
+      }
+      const { data, error } = await client.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "WhipSub staff authenticator"
+      });
+      if (error) throw error;
+      if (!data?.id || !data?.totp?.qr_code || !data?.totp?.secret) {
+        throw new Error("Authenticator setup response was incomplete.");
+      }
+      ownerMfaFactorId = data.id;
+      ownerMfaMode = "enroll";
+      $("ownerMfaQr").src = data.totp.qr_code;
+      $("ownerMfaQr").hidden = false;
+      $("ownerMfaSecret").textContent = "Manual setup key: " + data.totp.secret + ". Keep this key private and remove it from view after verification.";
+      $("ownerMfaSecret").hidden = false;
+      $("ownerMfaInstructions").textContent = "Scan this QR code with an authenticator app, or enter the setup key manually. Then enter the current six-digit code below.";
+      $("ownerMfaEnrollment").hidden = false;
+      $("ownerMfaEnroll").hidden = true;
+      $("ownerMfaVerify").textContent = "Verify and enable";
+      $("ownerMfaMessage").textContent = "The QR code and setup key are sensitive. Do not share or screenshot them.";
+    } catch {
+      $("ownerMfaMessage").textContent = "Authenticator setup could not be started. Please refresh and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("ownerMfaVerify").addEventListener("click", async () => {
+    if (!client || !ownerMfaFactorId || $("ownerMfaSetup").hidden) return;
+    const code = $("ownerMfaCode").value.trim();
+    if (!/^\\d{6}$/.test(code)) {
+      $("ownerMfaMessage").textContent = "Enter the six-digit code from your authenticator app.";
+      $("ownerMfaCode").focus();
+      return;
+    }
+    const button = $("ownerMfaVerify");
+    button.disabled = true;
+    $("ownerMfaMessage").textContent = "Verifying authenticator…";
+    try {
+      const { data: challenge, error: challengeError } = await client.auth.mfa.challenge({ factorId: ownerMfaFactorId });
+      if (challengeError || !challenge?.id) throw challengeError || new Error("Challenge could not be created.");
+      const { error: verifyError } = await client.auth.mfa.verify({
+        factorId: ownerMfaFactorId,
+        challengeId: challenge.id,
+        code
+      });
+      if (verifyError) throw verifyError;
+      clearOwnerMfaSetup();
+      $("ownerDashboardStatus").textContent = "Authenticator verified. Checking private workspace access…";
+      await refreshSession();
+    } catch {
+      $("ownerMfaCode").value = "";
+      $("ownerMfaMessage").textContent = "The authenticator code could not be verified. Check the time on your device and try again.";
+    } finally {
+      button.disabled = false;
     }
   });
 

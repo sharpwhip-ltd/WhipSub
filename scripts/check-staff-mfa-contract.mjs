@@ -5,6 +5,7 @@ const app = readFileSync("public/app.js", "utf8");
 const migration = readFileSync("supabase/migrations/202612090009_staff_mfa_enforcement.sql", "utf8");
 const tests = readFileSync("supabase/tests/owner_access.test.sql", "utf8");
 const onboarding = readFileSync("OWNER_ONBOARDING.md", "utf8");
+const html = readFileSync("public/index.html", "utf8");
 
 assert.match(migration, /auth\.jwt\(\)\s*->>\s*'aal'/,
   "database staff-role helper must inspect the signed JWT assurance claim");
@@ -33,3 +34,15 @@ assert.match(tests, /owner role does not grant privileged access without verifie
 assert.match(onboarding, /assurance level AAL2/i, "adult owner onboarding must explain the MFA requirement");
 
 console.log("WhipSub privileged staff MFA and AAL2 RLS contract passed.");
+
+assert.match(html, /id="ownerMfaSetup" hidden/, "MFA setup panel must start hidden");
+for (const id of ["ownerMfaEnroll", "ownerMfaEnrollment", "ownerMfaQr", "ownerMfaSecret", "ownerMfaCode", "ownerMfaVerify", "ownerMfaMessage"]) {
+  assert.ok(html.includes('id="' + id + '"'), "MFA UI is missing " + id);
+}
+for (const method of ["mfa.listFactors()", "mfa.enroll(", "mfa.unenroll(", "mfa.challenge(", "mfa.verify("]) {
+  assert.ok(app.includes(method), "staff MFA flow is missing " + method);
+}
+assert.match(app, /data\.totp\.qr_code/, "TOTP enrollment must display the Supabase-provided QR code");
+assert.match(app, /data\.totp\.secret/, "TOTP enrollment must offer the manual setup key");
+assert.match(app, /clearOwnerMfaSetup\(\)/, "MFA QR, setup key and code must be cleared when dashboard context changes");
+assert.match(app, /The authenticator code could not be verified/, "MFA failures must use safe customer-facing feedback");

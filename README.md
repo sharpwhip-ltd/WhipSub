@@ -139,3 +139,7 @@ Migration `202612090009_staff_mfa_enforcement.sql` strengthens the shared role-c
 
 ### Owner dashboard stale-data isolation
 Monthly financial activity is contained inside the owner/finance-only financial area. Every owner dashboard refresh clears prior daily/monthly figures and staff notifications before checking the next session and role, preventing old private content from remaining visible after an account switch or staff-role change. CI checks this DOM boundary and reset ordering; browser QA remains required.
+
+
+### Staff MFA enrollment and sign-in challenge
+The private staff workspace now provides an adult-account-holder TOTP setup flow (QR code or manual setup key), verification, and a sign-in challenge for an already enrolled authenticator. Unverified abandoned setup factors can be restarted; verified factors are not silently removed. The QR code and setup key are cleared when the dashboard context changes. AAL2 remains enforced by RLS. The adult account holder must still test enrollment, challenge, factor recovery and account offboarding in the real production Auth configuration.

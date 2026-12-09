@@ -117,6 +117,19 @@
       <span class="tag">Authorised access only</span>
     </div>
     <p class="small-note" id="ownerDashboardStatus" role="status" aria-live="polite" aria-atomic="true">Checking account permissions…</p>
+    <div class="owner-mfa-setup" id="ownerMfaSetup" hidden>
+      <h3>Secure staff sign-in</h3>
+      <p class="small-note" id="ownerMfaInstructions">A verified authenticator is required to open this private workspace.</p>
+      <button class="btn btn-gold" id="ownerMfaEnroll" type="button">Set up authenticator</button>
+      <div id="ownerMfaEnrollment" hidden>
+        <img id="ownerMfaQr" alt="QR code for WhipSub staff authenticator setup" hidden>
+        <p class="small-note" id="ownerMfaSecret" hidden></p>
+        <label for="ownerMfaCode">Six-digit authenticator code</label>
+        <input id="ownerMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="ownerMfaMessage">
+        <button class="btn btn-gold" id="ownerMfaVerify" type="button">Verify and continue</button>
+      </div>
+      <p class="small-note" id="ownerMfaMessage" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
     <div id="ownerFinancialArea" hidden>
       <div class="owner-metrics">
         <article class="owner-metric"><span>Service revenue</span><strong id="ownerRevenue">—</strong></article>

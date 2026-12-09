@@ -632,3 +632,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   }
   .btn:hover, .service-card:hover { transform: none; }
 }
+
+
+/* Private staff MFA setup and challenge panel. */
+.owner-mfa-setup {
+  margin: 16px 0 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+.owner-mfa-setup h3 { margin: 0 0 8px; }
+.owner-mfa-setup img {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  margin: 14px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #fff;
+}
+.owner-mfa-setup input { max-width: 260px; }
+.owner-mfa-setup #ownerMfaSecret { overflow-wrap: anywhere; }

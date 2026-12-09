@@ -189,3 +189,11 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] Dashboard refresh clears prior daily/monthly financial rows and staff notifications before checking the current identity and role.
 - [x] CI verifies financial/notification queries happen only after AAL2 verification.
 - [ ] Manually test owner-to-support role changes and account switching in a browser with separate test identities.
+
+
+## Staff MFA user experience
+- [x] Owner workspace includes TOTP enrollment using a QR code or manual setup key.
+- [x] Owner workspace challenges an existing verified authenticator after password sign-in.
+- [x] Verification uses Supabase Auth challenge/verify APIs; private data stays hidden until AAL2.
+- [x] Unverified abandoned setup factors can be restarted; verified factors are never silently removed.
+- [ ] Adult account holder tests enrollment, challenge, invalid codes, lost-device recovery and factor removal in production.
