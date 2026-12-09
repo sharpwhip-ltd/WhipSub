@@ -1,0 +1,125 @@
+-- Require independently recorded payment and supplier evidence before
+-- an order can enter the successful state. Apply after migrations 001-003.
+-- Provider integrations remain disabled until approved and end-to-end tested.
+
+alter table public.orders
+  add column payment_provider text,
+  add column payment_provider_reference text,
+  add column payment_verified_at timestamptz,
+  add column supplier_provider text,
+  add column supplier_reference text,
+  add column supplier_delivered_at timestamptz;
+
+alter table public.orders
+  add constraint orders_payment_evidence_complete
+  check (
+    (payment_provider is null and payment_provider_reference is null and payment_verified_at is null)
+    or
+    (length(trim(payment_provider)) > 0
+      and length(trim(payment_provider_reference)) > 0
+      and payment_verified_at is not null)
+  ),
+  add constraint orders_supplier_evidence_complete
+  check (
+    (supplier_provider is null and supplier_reference is null and supplier_delivered_at is null)
+    or
+    (length(trim(supplier_provider)) > 0
+      and length(trim(supplier_reference)) > 0
+      and supplier_delivered_at is not null)
+  );
+
+create unique index orders_payment_provider_reference_unique
+  on public.orders(payment_provider, payment_provider_reference)
+  where payment_provider is not null and payment_provider_reference is not null;
+
+create unique index orders_supplier_reference_unique
+  on public.orders(supplier_provider, supplier_reference)
+  where supplier_provider is not null and supplier_reference is not null;
+
+create or replace function public.require_verified_order_success()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  if new.supplier_delivered_at is not null and new.payment_verified_at is null then
+    raise exception 'Supplier delivery cannot be recorded before payment verification';
+  end if;
+
+  if new.status = 'successful' then
+    if new.payment_provider is null
+       or length(trim(new.payment_provider)) = 0
+       or new.payment_provider_reference is null
+       or length(trim(new.payment_provider_reference)) = 0
+       or new.payment_verified_at is null then
+      raise exception 'Successful orders require verified payment evidence';
+    end if;
+
+    if new.supplier_provider is null
+       or length(trim(new.supplier_provider)) = 0
+       or new.supplier_reference is null
+       or length(trim(new.supplier_reference)) = 0
+       or new.supplier_delivered_at is null then
+      raise exception 'Successful orders require confirmed supplier delivery evidence';
+    end if;
+
+    if new.supplier_delivered_at < new.payment_verified_at then
+      raise exception 'Supplier delivery evidence cannot predate payment verification';
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.require_verified_order_success() from public, anon, authenticated;
+
+create trigger orders_require_verified_success
+before insert or update on public.orders
+for each row execute function public.require_verified_order_success();
+
+-- Strengthen receipt creation as well: a legacy successful status alone is
+-- no longer sufficient evidence for a customer receipt.
+create or replace function public.validate_customer_receipt_order()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  linked_order public.orders%rowtype;
+begin
+  select * into linked_order
+  from public.orders
+  where id = new.order_id;
+
+  if not found then
+    raise exception 'Receipt order does not exist';
+  end if;
+
+  if linked_order.status <> 'successful'
+     or linked_order.payment_verified_at is null
+     or linked_order.supplier_delivered_at is null
+     or linked_order.payment_provider_reference is null
+     or linked_order.supplier_reference is null then
+    raise exception 'A receipt requires verified payment and confirmed supplier delivery';
+  end if;
+
+  if linked_order.user_id <> new.user_id
+     or linked_order.service_type <> new.service_type
+     or linked_order.amount_kobo <> new.amount_kobo
+     or linked_order.customer_reference <> new.customer_reference
+     or linked_order.supplier_reference <> new.supplier_reference then
+    raise exception 'Receipt details do not match the verified linked order';
+  end if;
+
+  if length(trim(new.supplier_reference)) = 0 then
+    raise exception 'Supplier delivery reference is required';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.validate_customer_receipt_order() from public, anon, authenticated;
+grant execute on function public.validate_customer_receipt_order() to service_role;
