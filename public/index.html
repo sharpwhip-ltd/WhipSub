@@ -179,11 +179,13 @@
         </div>
         <span class="tag">Not available yet</span>
       </div>
-      <div class="empty-state">
+      <p class="small-note" id="transactionStatus" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
+      <div id="transactionEmpty" class="empty-state">
         <span class="empty-icon">◷</span>
         <h3>Your activity will appear here</h3>
-        <p>Confirmed orders, payments and receipts will be displayed here when transaction services are activated.</p>
+        <p>Delivered orders and their receipts will appear here after payment and supplier delivery are both confirmed.</p>
       </div>
+      <div id="transactionList" class="receipt-list" hidden></div>
     </section>
 
     <section class="steps-section">
