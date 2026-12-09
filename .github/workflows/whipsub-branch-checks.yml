@@ -33,6 +33,8 @@ jobs:
           const owner = fs.readFileSync('supabase/migrations/202612090002_owner_access_notifications.sql', 'utf8');
           const ledger = fs.readFileSync('supabase/migrations/202612090003_financial_ledger.sql', 'utf8');
           const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
+          const receiptCreation = fs.readFileSync('supabase/migrations/202612090008_trusted_receipt_creation.sql', 'utf8');
+          const databaseTests = fs.readFileSync('supabase/tests/financial_controls.test.sql', 'utf8');
           const orderGuards = fs.readFileSync('supabase/migrations/202612090004_order_verification_guards.sql', 'utf8');
           const providerEvents = fs.readFileSync('supabase/migrations/202612090005_provider_event_processing.sql', 'utf8');
           const financeOps = fs.readFileSync('supabase/migrations/202612090006_finance_operations.sql', 'utf8');
@@ -55,7 +57,7 @@ jobs:
             'Idempotency key was already used with different journal data',
             'Financial ledger records are immutable',
             'estimated_available_bank_cash_kobo',
-            "code = 'cash_restricted_reserve'",
+            "restricted reserves are tracked in a separate asset account",
             'owner_financial_daily_summary',
             'owner_financial_monthly_summary',
             'net_profit_kobo'
@@ -76,6 +78,31 @@ jobs:
           }
           if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(receipts)) {
             throw new Error('Customer receipts must not expose client write policies');
+          }
+          for (const check of [
+            'create or replace function public.create_customer_receipt(p_order_id uuid)',
+            'security definer',
+            'payment_verified_at',
+            'supplier_delivered_at',
+            'on conflict (order_id) do nothing',
+            'grant execute on function public.create_customer_receipt(uuid) to service_role'
+          ]) {
+            if (!receiptCreation.toLowerCase().includes(check.toLowerCase())) {
+              throw new Error('Trusted receipt creation migration missing: ' + check);
+            }
+          }
+          for (const check of [
+            'select plan(14)',
+            'available cash subtracts obligations without double-counting reserves',
+            'customers cannot post financial journals',
+            'signed-in customers cannot create receipts directly'
+          ]) {
+            if (!databaseTests.toLowerCase().includes(check.toLowerCase())) {
+              throw new Error('Database regression test missing: ' + check);
+            }
+          }
+          if (ledger.includes("- coalesce(sum(balance_kobo) filter (where code = 'cash_restricted_reserve')")) {
+            throw new Error('Available cash must not subtract the separately tracked reserve twice');
           }
           if (!owner.includes('using (user_id = (select auth.uid()))')) {
             throw new Error('Admin identity self-read policy is missing');
@@ -158,6 +185,8 @@ jobs:
           const requiredUi = [
             'id="ownerDashboard"',
             'id="ownerAvailableCash"',
+            'id="ownerProviderClearing"',
+            'id="ownerObligations"',
             'id="ownerNotificationList"'
           ];
           for (const item of requiredUi) {
@@ -168,7 +197,9 @@ jobs:
             '.from("owner_financial_summary")',
             '.from("owner_financial_daily_summary")',
             '.from("owner_financial_monthly_summary")',
-            '.from("owner_notifications")'
+            '.from("owner_notifications")',
+            'data.provider_clearing_kobo',
+            'data.outstanding_obligations_kobo'
           ]) {
             if (!app.includes(query)) throw new Error('Owner dashboard query missing: ' + query);
           }
