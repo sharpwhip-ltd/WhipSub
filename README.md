@@ -121,3 +121,7 @@ CI also verifies that local links, assets and in-page anchors used by the static
 
 ### PWA shell asset integrity
 The PWA contract also parses the service worker's explicit public-shell allowlist and verifies every listed path resolves to a unique file inside the public directory. The service-worker simulation confirms private same-origin requests use their network response and fail closed while offline rather than receiving a cached application shell. This does not replace real-browser offline and update testing.
+
+
+### GitHub Pages release workflow validation
+Development CI executes the exact embedded Node validation block from the GitHub Pages deployment workflow. This catches workflow-script syntax errors and stale HTML selectors before a release attempt, and verifies that automatic and manual deployment remain restricted to the main branch. It does not deploy the development branch.

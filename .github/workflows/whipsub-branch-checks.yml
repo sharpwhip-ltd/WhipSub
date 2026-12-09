@@ -45,6 +45,9 @@ jobs:
       - name: Check PWA manifest and icon contract
         run: node scripts/check-pwa-manifest.mjs
 
+      - name: Validate GitHub Pages deployment workflow
+        run: node scripts/check-deployment-workflow.mjs
+
       - name: Check frontend syntax and manifest
         run: |
           node --check public/app.js

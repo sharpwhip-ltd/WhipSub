@@ -156,3 +156,10 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [x] CI checks every service-worker shell allowlist entry is unique, relative, traversal-free and resolves to a real public asset.
 - [x] Service-worker simulation verifies private same-origin responses are passed through without cache writes and private API requests fail closed offline rather than falling back to the public app shell.
 - [ ] Verify the same behaviours in supported mobile browsers, including offline account pages, sign-out and service-worker updates.
+
+
+## GitHub Pages deployment workflow regression checks
+- [x] Development CI extracts and executes the same Node validation block used by the Pages deployment workflow.
+- [x] CI verifies automatic and manual Pages deployment are restricted to the main branch.
+- [x] Deployment catalogue validation locates the service grid even when accessibility/DOM attributes are added to its opening tag.
+- [ ] Run the Pages deployment workflow from main only after adult owner approval and completion of the production release checklist.
