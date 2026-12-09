@@ -496,7 +496,7 @@ jobs:
           }
           for (const page of ['support.html', 'privacy.html', 'terms.html', 'refunds.html']) {
             const source = fs.readFileSync('public/' + page, 'utf8');
-            if (!source.includes('<main') || !source.includes('WhipSub')) {
+            if (!source.includes('<main') || !source.toLowerCase().includes('whipsub')) {
               throw new Error('Customer support/legal page is incomplete: ' + page);
             }
           }
