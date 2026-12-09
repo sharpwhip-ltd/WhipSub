@@ -598,3 +598,10 @@ input:focus {
   .wallet-bottom { align-items: flex-start; flex-direction: column; }
   .support-strip { padding: 20px; }
 }
+
+
+/* Visible keyboard focus for links, buttons, and form controls. */
+a:focus-visible, button:focus-visible, input:focus-visible, dialog:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
