@@ -409,7 +409,7 @@
       $("accountState").textContent = `Signed in as ${session.user.email}`;
       $("signOut").hidden = false;
       $("accountSignIn").hidden = true;
-      $("walletBalance").textContent = "Wallet service not activated";
+      $("walletBalance").textContent = "Not activated";
       const { data: profile } = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
       if (profile?.full_name) $("accountState").textContent = `${profile.full_name} — ${session.user.email}`;
       await loadReceipts(session);
@@ -418,7 +418,7 @@
       $("accountState").textContent = "You are not signed in.";
       $("signOut").hidden = true;
       $("accountSignIn").hidden = false;
-      $("walletBalance").textContent = "Sign in to view";
+      $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
       await loadOwnerDashboard(null);
     }
