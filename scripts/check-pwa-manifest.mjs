@@ -24,12 +24,12 @@ for (const icon of manifest.icons) {
 const worker = readFileSync("public/sw.js", "utf8");
 const shellBlock = worker.match(/const SHELL_PATHS = \[([\s\S]*?)\];/);
 assert.ok(shellBlock, "service worker must declare an explicit public-shell allowlist");
-const shellPaths = [...shellBlock[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+const shellPaths = JSON.parse("[" + shellBlock[1] + "]");
 assert.ok(shellPaths.length > 0, "service-worker shell allowlist must not be empty");
 assert.equal(new Set(shellPaths).size, shellPaths.length, "service-worker shell allowlist must not contain duplicates");
 for (const path of shellPaths) {
   assert.ok(!path.startsWith("/") && !path.split("/").includes(".."), "shell asset paths must remain relative and traversal-free");
-  const assetPath = resolve("public", path);
+  const assetPath = resolve("public", path || "index.html");
   assert.ok(assetPath.startsWith(resolve("public") + "/"), "shell asset must remain inside public assets");
   assert.ok(existsSync(assetPath), "service-worker shell asset must exist: " + (path || "(application root)"));
 }
