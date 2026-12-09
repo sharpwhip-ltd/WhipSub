@@ -136,3 +136,6 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [ ] Test receipt actions with a screen reader; verify WhatsApp share excludes customer/supplier references and printed receipt values render as text, not markup.
 
 - [ ] Verify keyboard-only navigation and operating-system reduced-motion settings on mobile and desktop.
+
+
+- [x] DOM contract checks verify all JavaScript ID lookups exist, HTML IDs are unique, and buttons declare explicit types.

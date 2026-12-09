@@ -60,5 +60,8 @@ jobs:
       - name: Check keyboard accessibility and reduced-motion support
         run: node scripts/check-accessibility-contract.mjs
 
+      - name: Check DOM wiring and button semantics
+        run: node scripts/check-dom-contract.mjs
+
       - name: Check protected database and dashboard wiring
         run: |

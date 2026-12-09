@@ -95,3 +95,7 @@ Receipt print and WhatsApp actions expose receipt-specific accessible labels. Wh
 
 ### Accessibility and motion preferences
 The public stylesheet keeps visible keyboard focus indicators and honours the operating system's reduced-motion preference by disabling smooth scrolling and minimising transitions, animations and hover movement. CI checks these accessibility contracts.
+
+
+### DOM wiring and form safety
+Every JavaScript ID lookup is checked against the page markup, duplicate HTML IDs are rejected, and every button declares an explicit type so controls cannot accidentally submit a surrounding form. These contracts run in CI.

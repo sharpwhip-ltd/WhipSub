@@ -34,7 +34,7 @@
   </nav>
   <div class="top-actions">
     <a class="help-link" href="#support">Help & support</a>
-    <button class="btn btn-gold" id="authOpen">Sign in</button>
+    <button class="btn btn-gold" id="authOpen" type="button">Sign in</button>
   </div>
 </header>
 
@@ -67,7 +67,7 @@
         <p class="welcome-text">Welcome to WhipSub. Manage your essential digital services from one convenient place.</p>
       </div>
       <div class="welcome-buttons">
-        <button class="btn btn-gold" id="heroAuth">Create account <span>↗</span></button>
+        <button class="btn btn-gold" id="heroAuth" type="button">Create account <span>↗</span></button>
         <span class="platform-status"><i></i> Platform setup in progress</span>
       </div>
     </section>
@@ -101,8 +101,8 @@
         <p class="account-verification" id="accountVerification" role="status" aria-live="polite" aria-atomic="true">Email verification status will appear here.</p>
         <button class="auth-link" id="accountResendVerification" type="button" hidden>Resend verification email</button>
         <div class="account-actions">
-          <button class="btn btn-gold" id="accountSignIn">Sign in / Register</button>
-          <button class="btn btn-outline" id="signOut" hidden>Sign out</button>
+          <button class="btn btn-gold" id="accountSignIn" type="button">Sign in / Register</button>
+          <button class="btn btn-outline" id="signOut" hidden type="button">Sign out</button>
         </div>
         <p class="small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
       </article>
@@ -340,7 +340,7 @@
 <dialog id="authDialog" aria-labelledby="authTitle">
   <form method="dialog" class="dialog-head">
     <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
-    <button class="close" aria-label="Close">×</button>
+    <button class="close" type="submit" aria-label="Close">×</button>
   </form>
   <div class="auth-tabs" role="group" aria-label="Choose account access mode">
     <button class="tab active" id="tabLogin" type="button">Sign in</button>

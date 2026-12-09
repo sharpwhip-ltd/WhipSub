@@ -45,3 +45,6 @@ Passing GitHub Actions demonstrates the checks encoded in this repository only. 
 - Customer receipt actions use receipt-specific accessible labels; WhatsApp shares exclude customer and supplier references, encode share text, and open with `noopener noreferrer`. Printed receipt values are HTML-escaped.
 
 - Public UI includes a keyboard skip link and visible focus indicators; reduced-motion preferences disable smooth scrolling and minimise motion effects, with a dedicated CI contract.
+
+
+- CI checks that JavaScript DOM lookups resolve to existing unique HTML IDs and that every button declares an explicit type, reducing accidental form submissions.
