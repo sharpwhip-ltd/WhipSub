@@ -195,3 +195,17 @@
   .quick-item,.service-card,.filter-chip,.btn{transition:none}
   .quick-item:hover,.service-card:hover,.btn:hover{transform:none}
 }
+
+
+/* Launch-readiness FAQ: native disclosure controls, no scripted accordion. */
+.faq-section{padding:54px 0;border-top:1px solid var(--line)}
+.faq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.faq-item{min-width:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(140deg,#17191d,#111318);overflow:hidden}
+.faq-item[open]{border-color:#806b43}
+.faq-item summary{position:relative;min-height:58px;padding:18px 48px 18px 18px;display:flex;align-items:center;color:var(--text);font-size:13px;font-weight:750;cursor:pointer;list-style:none}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:21px;font-weight:400}
+.faq-item[open] summary:after{content:"−"}
+.faq-item p{margin:0;padding:0 18px 18px;color:var(--muted);font-size:12px;line-height:1.75}
+.faq-item summary:focus-visible{outline:3px solid var(--gold-light);outline-offset:-4px;border-radius:10px}
+@media(max-width:680px){.faq-list{grid-template-columns:1fr}.faq-section{padding:42px 0}}
