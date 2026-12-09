@@ -122,7 +122,7 @@ begin
     if p_amount_kobo > linked_order.amount_kobo then
       raise exception 'Refund request cannot exceed the original order amount';
     end if;
-  elsif actor_role not in ('owner','admin','finance') then
+  elsif actor_role is null or actor_role not in ('owner','admin','finance') then
     raise exception 'Only authorised business staff can request an expense';
   end if;
 
