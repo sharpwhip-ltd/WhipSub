@@ -99,3 +99,7 @@
 .owner-unverified{color:#e5bd75}
 @media(max-width:900px){.owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.owner-section{padding:18px;margin:4px 0 30px}.owner-metrics{gap:8px}.owner-metric{padding:11px}.owner-metric strong{font-size:14px}}
+
+.auth-link{display:block;margin:12px auto 0;padding:6px;border:0;background:transparent;color:var(--gold-light);font-size:12px;text-decoration:underline;cursor:pointer}
+.auth-link:hover{color:var(--text)}
+.auth-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
