@@ -71,6 +71,16 @@ jobs:
           if (!html.includes('name="referrer" content="strict-origin-when-cross-origin"')) {
             throw new Error('Frontend referrer policy is missing');
           }
+          if (/unsafe-eval|script-src[^;]*\*/i.test(csp[1])) {
+            throw new Error('Content Security Policy must not allow eval or wildcard script sources');
+          }
+          const externalBlankLinks = [...html.matchAll(/<a\\b[^>]*target="_blank"[^>]*>/gi)];
+          if (externalBlankLinks.some(([tag]) => !/rel="[^"]*noopener[^"]*"/i.test(tag))) {
+            throw new Error('New-tab links must include rel="noopener"');
+          }
+          if (app.includes('share.target = "_blank"') && !app.includes('share.rel = "noopener noreferrer"')) {
+            throw new Error('Programmatically created new-tab receipt links must isolate the opener');
+          }
           const deploymentChecklist = fs.readFileSync('DEPLOYMENT_CHECKLIST.md', 'utf8');
           const app = fs.readFileSync('public/app.js', 'utf8');
           const localSupabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
