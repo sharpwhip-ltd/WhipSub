@@ -8,6 +8,7 @@
   let mode = "login";
   let receiptRequest = 0;
   let ownerRequest = 0;
+  let sessionRequest = 0;
 
   const serviceLabels = {
     airtime: "Airtime",
@@ -396,32 +397,81 @@
   }
 
   async function refreshSession() {
+    const requestId = ++sessionRequest;
     if (!client) {
       $("accountState").textContent = "Account service not configured.";
-      $("accountMessage").textContent = "Add your Supabase URL and anon key in public/config.js, then configure authentication.";
+      $("accountEmail").textContent = "Account email unavailable.";
+      $("accountVerification").textContent = "Account setup is not connected.";
+      $("accountResendVerification").hidden = true;
+      $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
       await loadOwnerDashboard(null);
       return;
     }
     const { data: { session }, error } = await client.auth.getSession();
-    if (error) $("accountState").textContent = error.message;
+    if (requestId !== sessionRequest) return;
+    if (error) {
+      $("accountState").textContent = "Could not check your sign-in status.";
+      $("accountMessage").textContent = "Please try refreshing the page.";
+      return;
+    }
     if (session) {
-      $("accountState").textContent = `Signed in as ${session.user.email}`;
+      const email = session.user.email || "Email unavailable";
+      const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
+      $("accountState").textContent = "Signed in";
+      $("accountEmail").textContent = email;
+      $("accountVerification").textContent = verified
+        ? "Email address verified."
+        : "Email not verified. Verify it before using account features.";
+      $("accountResendVerification").hidden = verified;
       $("signOut").hidden = false;
       $("accountSignIn").hidden = true;
       $("walletBalance").textContent = "Not activated";
-      const { data: profile } = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
-      if (profile?.full_name) $("accountState").textContent = `${profile.full_name} — ${session.user.email}`;
+      const { data: profile, error: profileError } = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+      if (requestId !== sessionRequest) return;
+      if (profile?.full_name) $("accountState").textContent = "Welcome, " + profile.full_name;
+      if (profileError) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      else $("accountMessage").textContent = "Keep your password private. WhipSub wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
       await loadOwnerDashboard(session);
     } else {
       $("accountState").textContent = "You are not signed in.";
+      $("accountEmail").textContent = "Sign in to view your account email.";
+      $("accountVerification").textContent = "Email verification is required for a complete account.";
+      $("accountResendVerification").hidden = true;
       $("signOut").hidden = true;
       $("accountSignIn").hidden = false;
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
       await loadOwnerDashboard(null);
+    }
+  }
+
+  async function resendVerificationEmail(email) {
+    if (!client) {
+      message("Account setup is not connected yet.", true);
+      return;
+    }
+    const normalizedEmail = String(email || "").trim();
+    if (!normalizedEmail) {
+      message("Enter the email address used to create your account.", true);
+      $("email").focus();
+      return;
+    }
+    $("resendSignupVerification").disabled = true;
+    $("accountResendVerification").disabled = true;
+    message("Sending verification email…");
+    try {
+      const { error } = await client.auth.resend({ type: "signup", email: normalizedEmail });
+      if (error) throw error;
+      message("If this address has an unverified account, a new verification email will be sent. Check your inbox.");
+      $("accountVerification").textContent = "Verification email requested. Check your inbox.";
+    } catch (err) {
+      message(err.message || "Could not request a verification email.", true);
+    } finally {
+      $("resendSignupVerification").disabled = false;
+      $("accountResendVerification").disabled = false;
     }
   }
 
@@ -479,6 +529,29 @@
   });
 
   $("forgotPassword").addEventListener("click", () => setMode("forgot"));
+  $("resendSignupVerification").addEventListener("click", () => resendVerificationEmail($("email").value));
+  $("accountResendVerification").addEventListener("click", async () => {
+    const { data: { session } } = await client.auth.getSession();
+    await resendVerificationEmail(session?.user?.email || "");
+  });
+  $("refreshReceipts").addEventListener("click", async () => {
+    if (!client) {
+      $("transactionStatus").textContent = "Receipt history is not connected yet.";
+      return;
+    }
+    $("refreshReceipts").disabled = true;
+    $("refreshReceipts").textContent = "Refreshing…";
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      await loadReceipts(session);
+    } catch {
+      $("transactionStatus").textContent = "Could not refresh receipt history. Please try again.";
+    } finally {
+      $("refreshReceipts").disabled = false;
+      $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
 
   if (client) client.auth.onAuthStateChange(event => {
     if (event === "PASSWORD_RECOVERY") {
