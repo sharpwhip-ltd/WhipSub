@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(21);
 
 select ok(
   to_regprocedure('public.create_customer_receipt(uuid)') is not null,
@@ -54,6 +54,41 @@ select ok(
    where tgname in ('financial_journal_entries_immutable','financial_journal_lines_immutable')
      and not tgisinternal),
   'both journal tables have append-only mutation guards'
+);
+
+select ok(
+  has_function_privilege('service_role', 'public.claim_provider_event(text,text,text)', 'EXECUTE'),
+  'trusted service role can claim provider events'
+);
+select ok(
+  not has_function_privilege('anon', 'public.claim_provider_event(text,text,text)', 'EXECUTE'),
+  'anonymous users cannot claim provider events'
+);
+select ok(
+  has_function_privilege('service_role', 'public.complete_provider_event(uuid,uuid,text,text)', 'EXECUTE'),
+  'trusted service role can complete provider events'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.complete_provider_event(uuid,uuid,text,text)', 'EXECUTE'),
+  'customers cannot complete provider events'
+);
+select ok(
+  has_function_privilege('service_role', 'public.create_finance_operation(text,bigint,uuid,text,text,text,uuid)', 'EXECUTE'),
+  'trusted service role can create refund and expense requests'
+);
+select ok(
+  has_function_privilege('service_role', 'public.review_finance_operation(uuid,text,uuid,text)', 'EXECUTE'),
+  'trusted service role can review finance requests'
+);
+select ok(
+  has_function_privilege('service_role', 'public.confirm_finance_operation_settlement(uuid,uuid,uuid)', 'EXECUTE'),
+  'trusted service role can confirm verified settlements'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.create_finance_operation(text,bigint,uuid,text,text,text,uuid)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.review_finance_operation(uuid,text,uuid,text)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.confirm_finance_operation_settlement(uuid,uuid,uuid)', 'EXECUTE'),
+  'customers cannot directly mutate finance operations'
 );
 
 -- Seed a controlled double-entry example as the trusted database role.
