@@ -88,6 +88,7 @@
 - [ ] Verify skip-link visibility and focus transfer with keyboard-only testing on desktop and mobile browsers.
 - [ ] Verify the Content Security Policy against production browser console/network activity, including Supabase auth, database requests, password recovery, and receipt printing.
 - [x] Added a restrictive meta Content Security Policy and strict-origin-when-cross-origin referrer policy for the static frontend; HTTP response-header policies still depend on the production host.
+- [x] Receipt print window opener is cleared and displayed customer/supplier references are escaped before rendering.
 - [ ] Manual keyboard-only and screen-reader walkthrough of sign-in, password recovery, receipt history and owner notifications.
 - [ ] Manual mobile browser QA for focus visibility, dialog operation and live status announcements.
 - [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
