@@ -195,7 +195,10 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] Owner workspace includes TOTP enrollment using a QR code or manual setup key.
 - [x] Owner workspace challenges an existing verified authenticator after password sign-in.
 - [x] Verification uses Supabase Auth challenge/verify APIs; private data stays hidden until AAL2.
-- [x] Browser UI never removes authenticator factors. Unverified abandoned setups are blocked until trusted adult-admin cleanup; verified factors are never silently removed.
+- [x] Verified-factor management lists authenticators and permits removal only when another verified factor remains, with explicit confirmation and session refresh.
+- [x] Browser UI never removes unverified abandoned setup factors; these remain blocked until trusted adult-admin cleanup.
 - [ ] Adult account holder tests enrollment, challenge, invalid codes, lost-device recovery and factor removal in production.
 
 - [ ] Adult project administrator documents and tests a trusted recovery/removal procedure for abandoned unverified factors, lost devices and staff offboarding.
+
+- [ ] Adult account holder tests factor replacement, removal, lost-device recovery and staff offboarding in production.

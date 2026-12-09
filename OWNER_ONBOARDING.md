@@ -20,7 +20,7 @@ This guide is for the eligible adult who legally owns and administers the WhipSu
 - [ ] Create separate named staff accounts for finance and support; do not share the owner's login.
 - [ ] Verify role isolation with separate test identities: owner, finance, support, and ordinary customer.
 - [ ] Verify an owner session at AAL1 cannot read privileged financial tables, then repeat at AAL2 after authenticator verification.
-- [ ] Test authenticator enrollment, sign-in challenge, invalid-code handling, unfinished-enrollment restart and a second-factor recovery plan.
+- [ ] Test authenticator enrollment, sign-in challenge, invalid-code handling, removal only after a replacement is verified, and a lost-device recovery plan.
 - [ ] Confirm support cannot read financial account definitions or financial reports; finance can read only finance-authorised records; customers can read only their own receipts and customer data.
 - [ ] Remove access promptly when a staff member leaves or no longer needs it, and review privileged access regularly.
 

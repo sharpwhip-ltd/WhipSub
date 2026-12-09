@@ -49,4 +49,9 @@ assert.match(app, /The authenticator code could not be verified/, "MFA failures 
 
 assert.ok(app.includes('if (!/^\\d{6}$/.test(code))'), "MFA verification must validate exactly six numeric digits");
 
-assert.doesNotMatch(app, /mfa\.unenroll\(/, "browser MFA flow must not remove verified factors or bypass trusted adult administration");
+assert.match(html, /id="ownerMfaManagement" hidden/, "verified-factor management must start hidden");
+assert.match(html, /id="ownerMfaFactorList"/, "verified-factor list must exist");
+assert.match(app, /mfa\.unenroll\(\{ factorId: factor\.id \}\)/, "factor removal must use the Supabase Auth MFA API");
+assert.match(app, /verifiedFactors\.length <= 1/, "the last verified factor must never be removable");
+assert.match(app, /window\.confirm\(/, "factor removal must require explicit confirmation");
+assert.match(app, /await client\.auth\.refreshSession\(\)/, "factor removal must refresh the assurance session");

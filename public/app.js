@@ -309,6 +309,9 @@
     ownerMfaFactorId = null;
     ownerMfaMode = "challenge";
     $("ownerMfaSetup").hidden = true;
+    $("ownerMfaManagement").hidden = true;
+    $("ownerMfaFactorList").replaceChildren();
+    $("ownerMfaFactorStatus").textContent = "Registered authenticators are hidden until MFA is verified.";
     $("ownerMfaEnrollment").hidden = true;
     $("ownerMfaQr").hidden = true;
     $("ownerMfaQr").removeAttribute("src");
@@ -365,6 +368,71 @@
     $("ownerMfaEnroll").textContent = "Set up authenticator";
     $("ownerMfaEnroll").hidden = false;
     $("ownerMfaMessage").textContent = "Never share the QR code, setup key or one-time code with anyone.";
+  }
+
+  async function loadOwnerMfaFactors(requestId) {
+    const section = $("ownerMfaManagement");
+    const list = $("ownerMfaFactorList");
+    const status = $("ownerMfaFactorStatus");
+    section.hidden = false;
+    list.replaceChildren();
+    status.textContent = "Loading registered authenticators…";
+    let result;
+    try {
+      result = await client.auth.mfa.listFactors();
+    } catch {
+      if (requestId === ownerRequest) status.textContent = "Registered authenticators could not be loaded.";
+      return;
+    }
+    if (requestId !== ownerRequest) return;
+    if (result.error) {
+      status.textContent = "Registered authenticators could not be loaded.";
+      return;
+    }
+    const verifiedFactors = (result.data?.totp || []).filter(factor => factor.status === "verified");
+    if (!verifiedFactors.length) {
+      status.textContent = "No verified authenticator is available. Keep the private workspace locked until setup is completed.";
+      return;
+    }
+    status.textContent = verifiedFactors.length > 1
+      ? "You may remove an authenticator only while at least one other verified factor remains."
+      : "One verified authenticator is active. Add and verify a replacement before removing this one.";
+    verifiedFactors.forEach(factor => {
+      const item = document.createElement("li");
+      item.className = "owner-mfa-factor-row";
+      const name = document.createElement("span");
+      name.textContent = factor.friendly_name || "Authenticator app";
+      const state = document.createElement("span");
+      state.textContent = "Verified";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-secondary";
+      remove.textContent = "Remove";
+      remove.disabled = verifiedFactors.length <= 1;
+      remove.addEventListener("click", async () => {
+        if (verifiedFactors.length <= 1 || requestId !== ownerRequest) return;
+        if (!window.confirm("Remove this authenticator? At least one other verified authenticator must remain.")) return;
+        remove.disabled = true;
+        status.textContent = "Removing authenticator…";
+        try {
+          const { error } = await client.auth.mfa.unenroll({ factorId: factor.id });
+          if (error) throw error;
+        } catch {
+          status.textContent = "The authenticator could not be removed. Your existing verified factors remain unchanged.";
+          remove.disabled = false;
+          return;
+        }
+        status.textContent = "Authenticator removed. Refreshing your security session…";
+        const { error: refreshError } = await client.auth.refreshSession();
+        if (refreshError) {
+          status.textContent = "Authenticator removed. Sign out and sign in again to refresh your security session.";
+          return;
+        }
+        await refreshSession();
+      });
+      item.append(name, state, remove);
+      list.append(item);
+    });
   }
 
   async function loadOwnerDashboard(session) {
@@ -441,6 +509,7 @@
     panel.hidden = false;
     nav.hidden = false;
     $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access and verified multi-factor authentication.";
+    await loadOwnerMfaFactors(requestId);
 
     if (roleRow.role === "owner" || roleRow.role === "finance") {
       $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
