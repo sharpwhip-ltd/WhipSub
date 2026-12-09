@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Manual dispatches are allowed only from main; never publish a development branch.
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
