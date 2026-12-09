@@ -55,6 +55,7 @@ jobs:
             'Idempotency key was already used with different journal data',
             'Financial ledger records are immutable',
             'estimated_available_bank_cash_kobo',
+            "code = 'cash_restricted_reserve'",
             'owner_financial_daily_summary',
             'owner_financial_monthly_summary',
             'net_profit_kobo'
@@ -72,6 +73,15 @@ jobs:
 
           if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
             throw new Error('Receipt validation is not restricted to service_role');
+          }
+          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(receipts)) {
+            throw new Error('Customer receipts must not expose client write policies');
+          }
+          if (!owner.includes('using (user_id = (select auth.uid()))')) {
+            throw new Error('Admin identity self-read policy is missing');
+          }
+          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(owner)) {
+            throw new Error('Admin role migration must not expose client role mutation policies');
           }
 
           const orderGuardChecks = [
@@ -133,6 +143,10 @@ jobs:
           }
           if (!paymentWebhook.includes('WEBHOOK_NOT_CONFIGURED') || !paymentWebhook.includes('status: 503')) {
             throw new Error('Payment webhook must remain disabled until signature verification is implemented');
+          }
+          const adminUpdateOrder = fs.readFileSync('supabase/functions/admin-update-order/index.ts', 'utf8');
+          if (!adminUpdateOrder.includes('ADMIN_FLOW_NOT_CONFIGURED') || !adminUpdateOrder.includes('status: 503')) {
+            throw new Error('Admin order mutation must remain disabled until JWT and role checks are implemented');
           }
 
           for (const source of [owner, ledger, providerEvents]) {
