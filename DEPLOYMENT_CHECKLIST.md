@@ -15,6 +15,8 @@
 - [ ] Order verification guard migration reviewed and applied once
 - [ ] Ledger posting function tested for balanced entries, duplicate events and idempotency-key conflicts
 - [ ] Successful-order guard tested to reject payment-only, supplier-only and unverified orders
+- [ ] Verified payment and supplier evidence cannot be edited or replaced after first recording
+- [ ] Order status and evidence transitions appear in restricted audit logs
 - [ ] Financial reports reconciled against verified provider settlements and bank statements
 - [ ] Daily/monthly revenue, supplier costs, fees, refunds, expenses and reserves reconciled
 - [ ] Available cash independently reconciled before any payout decision
