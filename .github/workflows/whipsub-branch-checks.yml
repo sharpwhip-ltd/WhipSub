@@ -68,6 +68,7 @@ jobs:
           const createOrder = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
+          const app = fs.readFileSync('public/app.js', 'utf8');
           for (const required of [
             'id="faqTitle"',
             'Frequently asked questions',
