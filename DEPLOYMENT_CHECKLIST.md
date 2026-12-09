@@ -10,6 +10,11 @@
 - [x] Safe server-side endpoints that fail closed
 - [ ] Supabase project created and core migration executed
 - [ ] New customer receipt migration reviewed and applied once
+- [ ] Owner access/notification migration reviewed and applied once
+- [ ] First owner role provisioned securely by eligible adult through trusted admin process
+- [ ] Admin role policies tested with owner, finance, support and ordinary customer accounts
+- [ ] Owner notifications tested with verified source events and role isolation
+- [ ] Payout account storage replaced with real encryption before any owner withdrawal dashboard access
 - [ ] Customer receipt history tested with RLS using two separate customer accounts
 - [ ] Receipt creation tested only after verified payment and supplier delivery
 - [ ] Print/save PDF and WhatsApp receipt sharing tested
@@ -21,7 +26,7 @@
 - [ ] TV/electricity providers integrated and tested
 - [ ] Airtime-to-cash and bank payout provider approved and integrated
 - [ ] OTP/SMS provider configured if phone OTP is required
-- [ ] Admin role assignment and audit workflow tested
+- [ ] Admin role assignment and audit workflow tested (no client-side role escalation)
 - [ ] Fraud controls, limits, reconciliation and support processes tested
 - [ ] Legal/compliance and provider terms reviewed by eligible adult account holder
 - [ ] Production launch approval
