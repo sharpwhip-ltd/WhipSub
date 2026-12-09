@@ -40,11 +40,13 @@
 - [ ] Admin role policies tested with owner, finance, support and ordinary customer accounts
 - [ ] Owner notifications tested with verified source events and role isolation
 - [ ] Payout account storage replaced with real encryption before any owner withdrawal dashboard access
-- [ ] Customer receipt history tested with RLS using two separate customer accounts
+- [ ] Customer receipt history RLS test added for two separate customer accounts; awaiting CI execution
 - [ ] Service catalogue layout and all 16 proposed cards tested on mobile and desktop
 - [ ] Receipt creation tested only after verified payment and supplier delivery
 - [ ] Print/save PDF and WhatsApp receipt sharing tested
-- [ ] Email verification and password reset configured and tested
+- [x] Password-reset request and password-update UI implemented with Supabase recovery flow
+- [ ] Configure the published site URL in Supabase Auth redirect allowlist and test reset-email delivery end to end
+- [ ] Email verification configured and tested
 - [ ] Production hosting configured with HTTPS
 - [ ] GitHub Pages deployment re-run after adding Actions artifact read permission
 - [ ] Approved payment provider integrated and sandbox-tested
@@ -66,7 +68,10 @@
 - [x] Frontend syntax, protected dashboard wiring and migration-presence checks passed in GitHub Actions.
 - [x] GitHub Pages deployment job is restricted to `refs/heads/main`, including manual dispatch; development branches cannot be published through that workflow.
 - [x] Browser configuration uses a public Supabase publishable key only; privileged service-role/provider secrets are not placed in frontend files.
-- [ ] Customer password-reset UI is not implemented yet; configure and test reset flow before launch.
+- [x] Password-reset request and password-update UI added; Supabase redirect allowlisting and real email delivery still require configuration and end-to-end testing.
+- [ ] New customer receipt RLS test (two separate customers plus client-write denial) must pass in CI before marking receipt isolation complete.
+- [x] Mobile breakpoints and narrow-screen layout rules are covered by source-level CI checks; actual device/browser visual QA remains outstanding.
+- [x] Service worker now prefers fresh navigation and app assets online, with cached-shell fallback offline.
 - [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
 - [ ] Production deployment and payment activation remain blocked pending adult account-holder approval, provider approvals, signed webhook verification, payout-account encryption, and end-to-end sandbox tests.
 
