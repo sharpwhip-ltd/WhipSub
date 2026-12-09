@@ -24,7 +24,7 @@
 | VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
 | TV / electricity / broadband | DISABLED | Separate supplier approval and tested product coverage for each service. |
 | Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
-| Payout account security | BLOCKED / PARTIALLY RESTRICTED | Direct browser table access is revoked and covered by CI; replace the current text placeholder with reviewed authenticated encryption, managed keys, rotation and tightly restricted server-side decryption. |
+| Payout account security | BLOCKED / PARTIALLY RESTRICTED | Direct browser table access is revoked and covered by CI, but the legacy `account_number_encrypted` field still stores plaintext. Review the [payout-account encryption migration plan](PAYOUT_ACCOUNT_ENCRYPTION_PLAN.md); no speculative migration or payout activation is permitted. |
 | Webhook processing | DISABLED | Implement provider-specific signature verification, timestamp/replay controls, schema validation, idempotent processing and reconciliation. |
 | Owner role and MFA | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity, enrols/verifies an authenticator to reach AAL2, and provisions the first owner role through a trusted audited process. AAL1 staff sessions are denied by RLS. |
 | MFA factor recovery/removal | PARTIAL | Owner workspace lists verified factors and permits removal only when another verified factor remains. Abandoned unverified setup cleanup, lost-device recovery and staff offboarding still require a tested trusted adult-admin process. |
