@@ -74,3 +74,28 @@
 .receipt-reference{margin:0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .receipt-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .receipt-actions .btn{font-size:11px;padding:9px 12px}
+
+
+.owner-section{padding:28px;margin:10px 0 48px;border:1px solid #78613b;border-radius:16px;background:linear-gradient(145deg,#1a1a19,#111318)}
+.owner-section[hidden],.owner-financial-area[hidden]{display:none}
+.owner-section .section-heading{margin-bottom:12px}
+.owner-section h2{margin:7px 0;font-size:clamp(23px,3vw,31px)}
+.owner-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:20px 0}
+.owner-metric{min-width:0;padding:15px;border:1px solid var(--line);border-radius:11px;background:#0d0f13}
+.owner-metric span{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+.owner-metric strong{display:block;margin-top:9px;color:var(--gold-light);font-size:clamp(14px,1.8vw,20px);overflow-wrap:anywhere}
+.owner-daily,.owner-notifications{margin-top:25px;padding-top:19px;border-top:1px solid var(--line)}
+.owner-daily h3,.owner-notifications h3{margin:0 0 13px;font-size:16px}
+.owner-daily-list,.owner-notification-list{display:grid;gap:9px}
+.owner-daily-row,.owner-notification{padding:13px;border:1px solid var(--line);border-radius:10px;background:#0d0f13}
+.owner-daily-row{display:grid;gap:6px}
+.owner-daily-row strong{font-size:12px}
+.owner-daily-row span,.owner-notification small{color:var(--muted);font-size:10px;line-height:1.6}
+.owner-notification-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.owner-notification-heading strong{font-size:13px}
+.owner-notification p{margin:9px 0;color:var(--muted);font-size:12px;line-height:1.5}
+.owner-verified,.owner-unverified{font-size:9px;font-weight:800;letter-spacing:.3px}
+.owner-verified{color:#a7d6ad}
+.owner-unverified{color:#e5bd75}
+@media(max-width:900px){.owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.owner-section{padding:18px;margin:4px 0 30px}.owner-metrics{gap:8px}.owner-metric{padding:11px}.owner-metric strong{font-size:14px}}
