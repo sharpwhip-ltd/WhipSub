@@ -31,7 +31,7 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 - PWA manifest and service worker: included; PWA behaviour depends on HTTPS hosting and browser support.
 - Supabase auth client: implemented but requires configuration and testing.
 - Database schema/RLS: supplied; must be run and reviewed in a Supabase project.
-- Wallet balance/ledger: schema only; no funding/withdrawal logic activated.
+- Customer wallet balance/ledger: original schema only; no funding/withdrawal logic activated. A separate append-only double-entry business ledger is now prepared in a new migration.
 - Customer receipt history UI: prepared to read protected receipt records, print/save through the browser's PDF dialog, and share a receipt summary through WhatsApp. Requires the new receipt migration and a trusted delivery-confirmation function.
 - Airtime/data/TV/electricity: catalogue schema and UI descriptions only; supplier integration not activated.
 - Airtime-to-cash and bank payout: schema only; provider integration not activated.
@@ -40,6 +40,8 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 - Receipt database migration: `supabase/migrations/202612090001_customer_receipts.sql` is new and has not been applied. It allows customers to read only their own receipts; client-side inserts are denied. A trusted server function must create a receipt only after a successful order and confirmed supplier delivery.
 - Owner access/notification migration: `supabase/migrations/202612090002_owner_access_notifications.sql` adds a security-definer role-check helper, role-limited read policies, and private role-targeted notifications. It has not been applied. No client can assign admin roles or create notifications. The first owner role must be provisioned by an eligible adult through a trusted, audited Supabase administrative process; never expose service-role credentials in the browser.
 - The existing `payout_accounts.account_number_encrypted` field is not encrypted despite its name, so it is deliberately excluded from privileged dashboard reads. A proper encrypted payout-account design is still required.
+- Financial ledger migration: `supabase/migrations/202612090003_financial_ledger.sql` adds immutable double-entry journal entries, balanced debit/credit validation, idempotent server-only posting, role-limited read access, and lifetime/daily reporting views. It has not been applied or tested against Supabase. The available-bank-cash figure is an accounting estimate based only on posted entries; it is not a live bank balance and cannot authorise withdrawals by itself.
+- Ledger account categories separate service revenue, refunds/reversals, supplier costs, payment fees, operating expenses, provider clearing, settled bank cash, restricted reserves, supplier prepaid balances, customer wallet liabilities, supplier payables and payout obligations. Owner drawings are classified as equity movements, not business expenses.
 - OTP via SMS: not included; email verification can be configured through Supabase.
 
 The GitHub Pages workflow now grants `actions: read` so the deploy action can query the uploaded `github-pages` artifact. The earlier failed run successfully uploaded the artifact but the deploy step could not see it through the Actions API. Re-run after merging the workflow fix to verify.
