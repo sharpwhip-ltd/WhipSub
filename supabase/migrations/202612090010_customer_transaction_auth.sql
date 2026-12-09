@@ -16,6 +16,7 @@ create table public.customer_transaction_credentials (
   revoked_at timestamptz,
   constraint customer_transaction_credential_method_shape check (
     (method = 'pin'
+      and pin_hash is not null
       and pin_hash like '$argon2id$%'
       and webauthn_credential_id is null
       and webauthn_public_key is null
@@ -23,7 +24,9 @@ create table public.customer_transaction_credentials (
     or
     (method = 'passkey'
       and pin_hash is null
+      and webauthn_credential_id is not null
       and length(trim(webauthn_credential_id)) > 0
+      and webauthn_public_key is not null
       and length(trim(webauthn_public_key)) > 0)
   )
 );
@@ -75,7 +78,6 @@ alter table public.customer_transaction_credentials enable row level security;
 alter table public.customer_confirmation_challenges enable row level security;
 alter table public.customer_transaction_auth_attempts enable row level security;
 
--- No browser role can read or mutate credentials, challenges or rate-limit state.
 revoke all on public.customer_transaction_credentials,
   public.customer_confirmation_challenges,
   public.customer_transaction_auth_attempts
