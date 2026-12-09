@@ -11,6 +11,11 @@
 - [ ] Supabase project created and core migration executed
 - [ ] New customer receipt migration reviewed and applied once
 - [ ] Owner access/notification migration reviewed and applied once
+- [ ] Double-entry financial ledger migration reviewed and applied once
+- [ ] Ledger posting function tested for balanced entries, duplicate events and idempotency-key conflicts
+- [ ] Financial reports reconciled against verified provider settlements and bank statements
+- [ ] Daily/monthly revenue, supplier costs, fees, refunds, expenses and reserves reconciled
+- [ ] Available cash independently reconciled before any payout decision
 - [ ] First owner role provisioned securely by eligible adult through trusted admin process
 - [ ] Admin role policies tested with owner, finance, support and ordinary customer accounts
 - [ ] Owner notifications tested with verified source events and role isolation
