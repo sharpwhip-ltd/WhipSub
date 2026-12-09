@@ -209,3 +209,9 @@
 .faq-item p{margin:0;padding:0 18px 18px;color:var(--muted);font-size:12px;line-height:1.75}
 .faq-item summary:focus-visible{outline:3px solid var(--gold-light);outline-offset:-4px;border-radius:10px}
 @media(max-width:680px){.faq-list{grid-template-columns:1fr}.faq-section{padding:42px 0}}
+
+
+.footer-nav{display:flex;align-items:center;justify-content:center;gap:17px;flex-wrap:wrap}
+.footer-nav a{color:var(--muted);font-size:10px}
+.footer-nav a:hover{color:var(--gold-light)}
+@media(max-width:680px){.page-footer{gap:13px}.footer-nav{order:3;width:100%;justify-content:flex-start;gap:18px}.page-footer .footer-note{max-width:100%}}
