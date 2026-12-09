@@ -2,6 +2,8 @@
 
 ## Current package status
 - [x] Responsive frontend foundation
+- [x] Premium hero treatment, sticky glass navigation, refined service cards and responsive catalogue controls
+- [x] Client-side service search and category filters; catalogue remains informational and does not activate purchases
 - [x] Dashboard style compatibility layer
 - [x] Proposed extended service catalogue (all items disabled pending verification)
 - [x] PWA manifest and service worker
