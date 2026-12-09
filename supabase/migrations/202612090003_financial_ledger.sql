@@ -267,6 +267,7 @@ select
   greatest(
     0,
     coalesce(sum(balance_kobo) filter (where code = 'cash_bank_available'), 0)
+    - coalesce(sum(balance_kobo) filter (where code = 'cash_restricted_reserve'), 0)
     - coalesce(sum(balance_kobo) filter (where code in ('customer_refunds_payable','supplier_payables','payouts_payable','customer_wallet_liability')), 0)
   ) as estimated_available_bank_cash_kobo
 from balances;
