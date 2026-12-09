@@ -601,7 +601,7 @@ input:focus {
 
 
 /* Visible keyboard focus for links, buttons, and form controls. */
-a:focus-visible, button:focus-visible, input:focus-visible, dialog:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, dialog:focus-visible {
   outline: 3px solid var(--gold-light);
   outline-offset: 3px;
 }
