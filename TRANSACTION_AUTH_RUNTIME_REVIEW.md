@@ -13,7 +13,7 @@
   - `payment-webhook` returns HTTP 503 with `WEBHOOK_NOT_CONFIGURED`;
   - unauthenticated `create-order` returns HTTP 401;
   - `admin-update-order` returns HTTP 503 with `ADMIN_FLOW_NOT_CONFIGURED`.
-- Run #48388480408 passed both `validate` and `database-tests`. Before the additional admin-role assertions, the database job reported **7 test files and 93 passing pgTAP assertions**; the updated suite now adds two admin-role isolation assertions and will be verified by the next CI run.
+- CI run [#48389173866](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48389173866) completed successfully: both `validate` and `database-tests` passed. The updated database suite passed **95 pgTAP assertions across seven files**, including the two additional admin-role isolation assertions.
 
 ## Cryptographic compatibility findings
 
