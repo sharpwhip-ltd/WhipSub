@@ -19,6 +19,7 @@ create table public.finance_operations (
   reviewed_at timestamptz,
   settlement_provider text,
   settlement_reference text,
+  settlement_event_receipt_id uuid references public.provider_event_receipts(id) on delete restrict,
   settled_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -27,10 +28,10 @@ create table public.finance_operations (
     or (reviewed_by is not null and review_decision is not null and reviewed_at is not null)
   ),
   constraint finance_operation_settlement_pair check (
-    (settlement_provider is null and settlement_reference is null and settled_at is null)
+    (settlement_provider is null and settlement_reference is null and settlement_event_receipt_id is null and settled_at is null)
     or (settlement_provider is not null and length(trim(settlement_provider)) > 0
       and settlement_reference is not null and length(trim(settlement_reference)) > 0
-      and settled_at is not null)
+      and settlement_event_receipt_id is not null and settled_at is not null)
   ),
   constraint finance_operation_settled_state check ((status = 'settled') = (settled_at is not null)),
   constraint finance_operation_refund_order check (operation_type <> 'refund' or related_order_id is not null)
@@ -39,6 +40,9 @@ create table public.finance_operations (
 create unique index finance_operations_settlement_reference_unique
   on public.finance_operations(settlement_provider, settlement_reference)
   where settlement_provider is not null and settlement_reference is not null;
+create unique index finance_operations_settlement_event_unique
+  on public.finance_operations(settlement_event_receipt_id)
+  where settlement_event_receipt_id is not null;
 create index finance_operations_status_created_idx
   on public.finance_operations(status, created_at desc);
 
@@ -70,7 +74,7 @@ begin
        or new.reviewed_at is null or new.reviewed_by = old.requested_by then
       raise exception 'A different authorised reviewer must approve or reject the request';
     end if;
-    if new.settled_at is not null or new.settlement_reference is not null then
+    if new.settled_at is not null or new.settlement_reference is not null or new.settlement_event_receipt_id is not null then
       raise exception 'A request cannot be settled during review';
     end if;
   elsif old.status = 'approved' and new.status = 'settled' then
@@ -78,7 +82,7 @@ begin
        or new.review_decision is distinct from old.review_decision
        or new.reviewed_at is distinct from old.reviewed_at
        or new.settlement_provider is null or new.settlement_reference is null
-       or new.settled_at is null then
+       or new.settlement_event_receipt_id is null or new.settled_at is null then
       raise exception 'Settlement requires an approved request and verified settlement evidence';
     end if;
   else
@@ -210,18 +214,17 @@ end;
 $$;
 
 create or replace function public.confirm_finance_operation_settlement(
-  p_operation_id uuid, p_actor_user_id uuid, p_settlement_provider text, p_settlement_reference text
+  p_operation_id uuid, p_actor_user_id uuid, p_settlement_event_receipt_id uuid
 )
 returns boolean language plpgsql security definer set search_path = pg_catalog, public
 as $$
 declare
   op public.finance_operations%rowtype;
   actor_role text;
+  verified_event public.provider_event_receipts%rowtype;
 begin
-  if p_operation_id is null or p_actor_user_id is null
-     or p_settlement_provider is null or length(trim(p_settlement_provider)) not between 1 and 80
-     or p_settlement_reference is null or length(trim(p_settlement_reference)) not between 1 and 200 then
-    raise exception 'Verified settlement evidence is required';
+  if p_operation_id is null or p_actor_user_id is null or p_settlement_event_receipt_id is null then
+    raise exception 'Verified settlement event evidence is required';
   end if;
   select role into actor_role from public.admin_users where user_id = p_actor_user_id and role = 'owner';
   if actor_role is null then raise exception 'Only the authorised business owner can confirm settlement'; end if;
@@ -229,14 +232,23 @@ begin
   select * into op from public.finance_operations where id = p_operation_id for update;
   if not found or op.status <> 'approved' then raise exception 'Only an approved operation can be settled'; end if;
 
-  update public.finance_operations set status = 'settled', settlement_provider = trim(p_settlement_provider),
-    settlement_reference = trim(p_settlement_reference), settled_at = now()
+  select * into verified_event from public.provider_event_receipts
+  where id = p_settlement_event_receipt_id
+    and processing_status = 'processed'
+    and outcome_code = 'settlement_succeeded'
+  for share;
+  if not found then raise exception 'A successfully verified provider settlement event is required'; end if;
+
+  update public.finance_operations set status = 'settled', settlement_provider = verified_event.provider,
+    settlement_reference = verified_event.event_id,
+    settlement_event_receipt_id = verified_event.id, settled_at = now()
   where id = p_operation_id;
 
   insert into public.audit_logs(actor_user_id,action,entity_type,entity_id,details)
   values (p_actor_user_id,'finance_operation_settled','finance_operation',p_operation_id::text,
     jsonb_build_object('operation_type',op.operation_type,'amount_kobo',op.amount_kobo,
-      'settlement_provider',trim(p_settlement_provider),'settlement_reference_present',true));
+      'settlement_provider',verified_event.provider,'settlement_event_id',verified_event.event_id,
+      'settlement_event_receipt_id',verified_event.id));
   return true;
 end;
 $$;
@@ -245,11 +257,11 @@ revoke all on function public.create_finance_operation(text,bigint,uuid,text,tex
   from public, anon, authenticated, service_role;
 revoke all on function public.review_finance_operation(uuid,text,uuid,text)
   from public, anon, authenticated, service_role;
-revoke all on function public.confirm_finance_operation_settlement(uuid,uuid,text,text)
+revoke all on function public.confirm_finance_operation_settlement(uuid,uuid,uuid)
   from public, anon, authenticated, service_role;
 grant execute on function public.create_finance_operation(text,bigint,uuid,text,text,text,uuid) to service_role;
 grant execute on function public.review_finance_operation(uuid,text,uuid,text) to service_role;
-grant execute on function public.confirm_finance_operation_settlement(uuid,uuid,text,text) to service_role;
+grant execute on function public.confirm_finance_operation_settlement(uuid,uuid,uuid) to service_role;
 
 -- These workflow rows are not ledger postings. A trusted backend must post a
 -- balanced, idempotent journal only after independently verified settlement evidence.
