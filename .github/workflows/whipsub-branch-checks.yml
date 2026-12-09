@@ -174,8 +174,8 @@ jobs:
               throw new Error('Database regression test missing: ' + check);
             }
           }
-          const ownerAccessPlan = ownerAccessTests.match(/select\\s+plan\\((\\d+)\\)/i);
-          const ownerAccessAssertionCount = (ownerAccessTests.match(/select\\s+is\\s*\\(/gi) || []).length;
+          const ownerAccessPlan = ownerAccessTests.match(/select\s+plan\((\d+)\)/i);
+          const ownerAccessAssertionCount = (ownerAccessTests.match(/select\s+is\s*\(/gi) || []).length;
           if (!ownerAccessPlan || Number(ownerAccessPlan[1]) !== ownerAccessAssertionCount) {
             throw new Error('Owner access pgTAP plan must equal its assertion count');
           }
