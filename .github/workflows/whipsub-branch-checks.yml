@@ -108,7 +108,7 @@ jobs:
           }
 
           for (const source of [owner, ledger, providerEvents]) {
-            if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(source)) {
+            if (/create policy[\s\\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
               throw new Error('Client write policy detected in privileged migration');
             }
           }
