@@ -7,8 +7,9 @@
 - Responsive, mobile-first customer website and proposed 16-service catalogue.
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
-- Nine database migrations replay successfully from scratch in an isolated local Supabase environment.
-- 54 pgTAP assertions pass: 39 financial/permission checks, 12 runtime role/MFA-isolation checks and 3 receipt ownership/client-write checks.
+- Twelve database migrations replay successfully from scratch in an isolated local Supabase environment.
+- 84 pgTAP assertions pass across six files, including finance and owner access, receipt isolation and trusted receipt creation, transaction-auth storage boundaries, order-evidence immutability/chronology, and payout-account privacy.
+- Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials, but verification endpoints and customer confirmation are not implemented.
 - CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 
@@ -23,11 +24,11 @@
 | VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
 | TV / electricity / broadband | DISABLED | Separate supplier approval and tested product coverage for each service. |
 | Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
-| Payout account security | BLOCKED | Replace the current text placeholder with reviewed authenticated encryption, managed keys, rotation and tightly restricted server-side decryption. |
+| Payout account security | BLOCKED / PARTIALLY RESTRICTED | Direct browser table access is revoked and covered by CI; replace the current text placeholder with reviewed authenticated encryption, managed keys, rotation and tightly restricted server-side decryption. |
 | Webhook processing | DISABLED | Implement provider-specific signature verification, timestamp/replay controls, schema validation, idempotent processing and reconciliation. |
 | Owner role and MFA | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity, enrols/verifies an authenticator to reach AAL2, and provisions the first owner role through a trusted audited process. AAL1 staff sessions are denied by RLS. |
 | MFA factor recovery/removal | PARTIAL | Owner workspace lists verified factors and permits removal only when another verified factor remains. Abandoned unverified setup cleanup, lost-device recovery and staff offboarding still require a tested trusted adult-admin process. |
-| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–009 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
+| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–012 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
 | Email delivery | NOT VERIFIED | Configure approved production redirect URLs and reliable email delivery; test signup, verification, resend, reset, sign-out and session expiry. |
 | Hosting/security headers | NOT VERIFIED | Adult owner approves deployment; verify HTTPS and response headers including HSTS, nosniff, frame-ancestors and least-privilege Permissions-Policy. |
 | Customer policies/support | DRAFTS ONLY | Adult owner and qualified Nigerian counsel approve privacy, terms, refund, data-retention and support procedures/contact channels. |
