@@ -51,6 +51,9 @@ jobs:
       - name: Check service-worker privacy and offline behaviour
         run: node scripts/check-service-worker-contract.mjs
 
+      - name: Check static-page security policies
+        run: node scripts/check-static-page-security.mjs
+
       - name: Check customer authentication safety contract
         run: node scripts/check-auth-contract.mjs
 

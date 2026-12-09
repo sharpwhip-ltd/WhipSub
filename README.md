@@ -71,3 +71,7 @@ The follow-up also handles thrown profile, owner-financial-summary and owner-not
 
 ### Service-worker privacy hardening
 The service worker caches only the public application shell and its allowlisted static assets. Dynamic same-origin pages and API responses bypass Cache Storage so private account data cannot be retained by the offline cache. CI runs a Node-based service-worker contract test for private-response cache bypass, shell asset refresh, and offline homepage fallback. This remains a source-level simulation; real-device install/update/offline QA is still required.
+
+
+### Static-page security policy
+The 404, Help Centre, privacy, terms and refund pages now apply a restrictive meta Content Security Policy that disallows scripts and network connections, plus a strict-origin referrer policy. CI checks these policies for every static information page. The main application has a separate policy allowing only its required Supabase and CDN connections. Hosting-level HTTP response headers remain a production configuration task.

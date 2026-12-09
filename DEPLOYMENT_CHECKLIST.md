@@ -124,3 +124,10 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [x] Service-worker install/activation lifecycle waits for cache preparation and old-shell cleanup before claiming clients.
 - [x] CI simulates private API bypass, public asset refresh, and offline homepage fallback.
 - [ ] Verify PWA install, update, offline navigation and sign-out behaviour on supported mobile browsers.
+
+
+## Static information-page security
+- [x] Added a restrictive script-free CSP to the 404, Help Centre, privacy, terms and refund pages.
+- [x] Added strict-origin referrer policy to all five static information pages.
+- [x] Added CI regression checks for required CSP directives and referrer policy.
+- [ ] Configure equivalent security response headers at the production hosting layer and verify with browser developer tools.
