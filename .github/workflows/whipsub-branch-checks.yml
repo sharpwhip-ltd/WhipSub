@@ -1,5 +1,9 @@
 name: WhipSub development branch checks
 
+concurrency:
+  group: whipsub-branch-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -19,7 +23,7 @@ jobs:
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Start isolated local Supabase stack
         run: supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy,supavisor
