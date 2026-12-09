@@ -75,6 +75,10 @@
 - [x] Service worker uses network-first navigation/app assets and a cached-shell fallback; offline/install/update behaviour still requires real-browser QA.
 - [x] Secure adult owner onboarding and privileged-role provisioning requirements documented in OWNER_ONBOARDING.md.
 - [x] Service worker now prefers fresh navigation and app assets online, with cached-shell fallback offline.
+- [x] Authentication, receipt-history, owner-dashboard and owner-notification status messages expose polite, atomic screen-reader status regions.
+- [x] Keyboard focus indicators cover links, buttons, text/email/password inputs, select controls, textareas and the authentication dialog.
+- [ ] Manual keyboard-only and screen-reader walkthrough of sign-in, password recovery, receipt history and owner notifications.
+- [ ] Manual mobile browser QA for focus visibility, dialog operation and live status announcements.
 - [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
 - [ ] Production deployment and payment activation remain blocked pending adult account-holder approval, provider approvals, signed webhook verification, payout-account encryption, and end-to-end sandbox tests.
 
