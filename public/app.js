@@ -23,12 +23,31 @@
   }
   function setMode(next) {
     mode = next;
-    $("authTitle").textContent = next === "login" ? "Sign in" : "Create account";
-    $("authSubmit").textContent = next === "login" ? "Sign in" : "Create account";
-    $("nameWrap").hidden = next === "login";
-    $("tabLogin").classList.toggle("active", next === "login");
-    $("tabRegister").classList.toggle("active", next === "register");
-    $("password").autocomplete = next === "login" ? "current-password" : "new-password";
+    const recoveryMode = next === "forgot" || next === "updatePassword";
+    const loginMode = next === "login";
+    const registerMode = next === "register";
+    $("authTitle").textContent = ({
+      login: "Sign in",
+      register: "Create account",
+      forgot: "Reset your password",
+      updatePassword: "Choose a new password"
+    })[next];
+    $("authSubmit").textContent = ({
+      login: "Sign in",
+      register: "Create account",
+      forgot: "Send reset link",
+      updatePassword: "Save new password"
+    })[next];
+    $("nameWrap").hidden = !registerMode;
+    $("passwordWrap").hidden = next === "forgot";
+    $("password").required = next !== "forgot";
+    $("confirmPasswordWrap").hidden = next !== "updatePassword";
+    $("confirmPassword").required = next === "updatePassword";
+    $("tabLogin").classList.toggle("active", loginMode);
+    $("tabRegister").classList.toggle("active", registerMode);
+    document.querySelector(".auth-tabs").hidden = recoveryMode;
+    $("forgotPassword").hidden = !loginMode;
+    $("password").autocomplete = loginMode ? "current-password" : "new-password";
     message("");
   }
   function openAuth(next="login") {
@@ -380,7 +399,21 @@
     $("authSubmit").disabled = true;
     message("Please wait…");
     try {
-      if (mode === "register") {
+      if (mode === "forgot") {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) throw error;
+        message("If an account exists for that address, a password-reset link will be sent. Check your inbox.");
+      } else if (mode === "updatePassword") {
+        if (password.length < 8) throw new Error("Use at least 8 characters for your new password.");
+        if (password !== $("confirmPassword").value) throw new Error("The new passwords do not match.");
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        $("authForm").reset();
+        setMode("login");
+        message("Your password has been updated. You can now sign in.");
+      } else if (mode === "register") {
         const fullName = $("fullName").value.trim();
         const { data, error } = await client.auth.signUp({
           email, password,
@@ -408,7 +441,15 @@
     await refreshSession();
   });
 
-  if (client) client.auth.onAuthStateChange(() => refreshSession());
+  $("forgotPassword").addEventListener("click", () => setMode("forgot"));
+
+  if (client) client.auth.onAuthStateChange(event => {
+    if (event === "PASSWORD_RECOVERY") {
+      openAuth("updatePassword");
+    } else if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED", "USER_UPDATED"].includes(event)) {
+      refreshSession();
+    }
+  });
   refreshSession();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
