@@ -46,6 +46,25 @@ language plpgsql
 set search_path = pg_catalog, public
 as $$
 begin
+  -- Evidence is write-once: a later update cannot swap provider references
+  -- or timestamps after the first trusted server-side verification.
+  if tg_op = 'UPDATE' then
+    if old.payment_provider is not null and (
+      new.payment_provider is distinct from old.payment_provider
+      or new.payment_provider_reference is distinct from old.payment_provider_reference
+      or new.payment_verified_at is distinct from old.payment_verified_at
+    ) then
+      raise exception 'Verified payment evidence is immutable';
+    end if;
+    if old.supplier_provider is not null and (
+      new.supplier_provider is distinct from old.supplier_provider
+      or new.supplier_reference is distinct from old.supplier_reference
+      or new.supplier_delivered_at is distinct from old.supplier_delivered_at
+    ) then
+      raise exception 'Confirmed supplier delivery evidence is immutable';
+    end if;
+  end if;
+
   if new.supplier_delivered_at is not null and new.payment_verified_at is null then
     raise exception 'Supplier delivery cannot be recorded before payment verification';
   end if;
@@ -67,9 +86,6 @@ begin
       raise exception 'Successful orders require confirmed supplier delivery evidence';
     end if;
 
-    if new.supplier_delivered_at < new.payment_verified_at then
-      raise exception 'Supplier delivery evidence cannot predate payment verification';
-    end if;
   end if;
 
   return new;
