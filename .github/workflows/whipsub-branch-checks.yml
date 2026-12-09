@@ -64,6 +64,16 @@ jobs:
           const createOrder = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
+          if (!html.includes('id="serviceSearch"') || !html.includes('id="serviceCount"') ||
+              !html.includes('id="serviceEmpty"') || !html.includes('data-service-filter="all"') ||
+              !html.includes('data-service-filter="mobile"') || !html.includes('data-service-filter="bills"') ||
+              !html.includes('data-service-filter="digital"') ||
+              !app.includes('function filterServices()') || !app.includes('aria-pressed', app.indexOf('function filterServices()')) ||
+              !compatibilityStyles.includes('.service-tools') || !compatibilityStyles.includes('.welcome-row:after')) {
+            throw new Error('Responsive service search, category filters, and premium catalogue styling are required');
+          }
+          const serviceCards = (html.match(/class="service-card" data-category="/g) || []).length;
+          if (serviceCards !== 16) throw new Error('Expected 16 categorised service cards; found ' + serviceCards);
           const app = fs.readFileSync('public/app.js', 'utf8');
           const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
           if (!csp || !csp[1].includes("default-src 'self'") || !csp[1].includes("object-src 'none'") || !csp[1].includes("base-uri 'self'") || !csp[1].includes("https://cdn.jsdelivr.net") || !csp[1].includes("https://kymzqwnhviwouggtuilc.supabase.co")) {
