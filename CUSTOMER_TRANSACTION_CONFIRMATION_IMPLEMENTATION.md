@@ -10,14 +10,16 @@ This function does **not** perform Argon2id PIN verification, WebAuthn signature
 
 ## Runtime and CI evidence (2026-12-09)
 
-The local CI workflow starts Supabase's Deno Edge Runtime and serves the current fail-closed Edge Functions. Successful run #48387602972 reports local Edge Runtime image `public.ecr.aws/supabase/edge-runtime:v1.80.0`; this is an image tag, not a Deno version or hosted-runtime confirmation. The payment webhook and admin update endpoint returned their expected HTTP 503 responses, and unauthenticated order creation returned HTTP 401.
+Successful CI run #48388170826 used local Supabase Edge Runtime image `v1.80.0`. The official tag's source manifest declares embedded Deno **2.1.4**. Edge Runtime v1.81.0 also declares Deno 2.1.4. See [v1.80.0 source](https://github.com/supabase/edge-runtime/blob/v1.80.0/deno/Cargo.toml) and [v1.81.0 source](https://github.com/supabase/edge-runtime/blob/v1.81.0/deno/Cargo.toml).
 
-The same run passed both CI jobs and all **93 pgTAP assertions across seven files**. This verifies the database suite and basic local serving/safe response behaviour only. It does not test Argon2id or WebAuthn libraries, identify the hosted runtime version, or prove cryptographic dependencies will work in production. See `TRANSACTION_AUTH_RUNTIME_REVIEW.md` for the remaining compatibility gate. Do not infer hosted compatibility from a passing local smoke test.
+The current `@simplewebauthn/server` 14.2.0 listing requires Deno 2.4 or newer, so it is not compatible with the local Deno 2.1.4 runtime. Deno's built-in Argon2id arrived in Deno 2.9, so it is also unavailable in this local runtime. Hosted runtime compatibility remains unknown until the authorised adult project owner checks actual Edge Function logs.
+
+Run #48388170826 passed both CI jobs and all **93 pgTAP assertions across seven files**. The Edge Function smoke tests confirm only the existing fail-closed responses; they do not test cryptographic libraries.
 
 ## Remaining required implementation
 
-- Record the exact Deno version inside the local Edge Runtime and confirm the hosted runtime version through an authorised adult project owner.
-- Add maintained, pinned Argon2id and WebAuthn server libraries compatible with the confirmed runtime.
+- Confirm the hosted runtime through an authorised adult project owner.
+- Select and pin maintained Argon2id and WebAuthn libraries compatible with the verified runtime, or plan a safe supported runtime upgrade.
 - Implement authenticated credential enrolment, PIN verification, passkey challenge/assertion verification, origin/RP-ID/user-verification checks, rate limits, lockout/recovery and audit events.
 - Set `verified_at` only after the server independently verifies the correct credential and challenge.
 - Add Edge Function tests for wrong PIN, replay, expiry, cross-user access, altered snapshots, throttling and WebAuthn invalid assertions.
