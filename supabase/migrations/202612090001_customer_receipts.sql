@@ -67,6 +67,10 @@ begin
 end;
 $$;
 
+revoke all on function public.validate_customer_receipt_order() from public, anon, authenticated;
+
+grant execute on function public.validate_customer_receipt_order() to service_role;
+
 create trigger validate_customer_receipt_order_before_insert
 before insert on public.customer_receipts
 for each row execute function public.validate_customer_receipt_order();
