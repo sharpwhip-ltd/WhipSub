@@ -92,10 +92,18 @@ jobs:
             }
           }
           for (const check of [
-            'select plan(13)',
+            'select plan(21)',
             'available cash subtracts obligations without double-counting reserves',
             'customers cannot post financial journals',
-            'signed-in customers cannot create receipts directly'
+            'signed-in customers cannot create receipts directly',
+'trusted service role can claim provider events',
+'anonymous users cannot claim provider events',
+'trusted service role can complete provider events',
+'customers cannot complete provider events',
+'trusted service role can create refund and expense requests',
+'trusted service role can review finance requests',
+'trusted service role can confirm verified settlements',
+'customers cannot directly mutate finance operations'
           ]) {
             if (!databaseTests.toLowerCase().includes(check.toLowerCase())) {
               throw new Error('Database regression test missing: ' + check);
