@@ -26,7 +26,27 @@ jobs:
           version: 3.5.0
 
       - name: Start isolated local Supabase stack
-        run: supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy,supavisor
+        run: supabase start --exclude studio,logflare,vector,imgproxy,supavisor
+
+      - name: Smoke-test fail-closed Edge Functions in the local Deno runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase functions serve --no-verify-jwt > /tmp/whipsub-edge-functions.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            status=$(curl -sS -o /tmp/webhook-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/payment-webhook || true)
+            if [ "$status" = "503" ]; then break; fi
+            sleep 2
+          done
+          test "$status" = "503"
+          grep -q 'WEBHOOK_NOT_CONFIGURED' /tmp/webhook-response.json
+          create_status=$(curl -sS -o /tmp/create-order-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/create-order)
+          test "$create_status" = "401"
+          grep -q 'Authentication required' /tmp/create-order-response.json
+          admin_status=$(curl -sS -o /tmp/admin-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/admin-update-order)
+          test "$admin_status" = "503"
+          grep -q 'ADMIN_FLOW_NOT_CONFIGURED' /tmp/admin-response.json
+          echo "Edge Runtime smoke tests passed; all financial endpoints remain fail-closed."
 
       - name: Execute migrations and pgTAP database tests
         run: supabase test db

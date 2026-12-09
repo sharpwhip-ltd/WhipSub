@@ -10,7 +10,7 @@
 - Thirteen database migrations replay successfully from scratch in an isolated local Supabase environment.
 - 93 pgTAP assertions across seven files after migration 013's nine new transaction-consumption assertions; CI must pass before this count is treated as verified.
 - Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
-- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders.
+- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders. The database job also starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 
 ## Hard blockers before a real production launch
