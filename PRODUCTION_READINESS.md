@@ -14,6 +14,8 @@
 
 ## Hard blockers before a real production launch
 
+| Customer purchase confirmation | REQUIRED / NOT IMPLEMENTED | Before checkout: server-verified transaction PIN or WebAuthn passkey with required user verification; order-bound, expiring, single-use confirmation; throttling, replay protection and full Android/browser tests. See CUSTOMER_TRANSACTION_CONFIRMATION.md. |
+
 | Gate | Current status | Required completion |
 |---|---|---|
 | Legal business/account holder | BLOCKED | Eligible adult/guardian must be the actual authorised account holder, complete identity/business checks and approve provider terms with qualified local advice. |

@@ -147,3 +147,7 @@ The private staff workspace now provides an adult-account-holder TOTP setup flow
 The verified-factor management panel lists staff authenticators and permits removal only when at least one other verified factor remains, with explicit confirmation and session refresh. Abandoned unverified setup and lost-device recovery still require a trusted adult-admin process. See the official [Supabase MFA guide](https://supabase.com/docs/guides/auth/auth-mfa).
 
 The MFA management panel requires AAL2 and prevents removal of the last verified factor. Lost-device and abandoned unverified-factor recovery still require a trusted adult-admin process. See the official [Supabase MFA guide](https://supabase.com/docs/guides/auth/auth-mfa).
+
+
+### Customer transaction confirmation (required before checkout)
+Checkout does not exist yet. The first implementation must require a server-verified transaction PIN or WebAuthn passkey/device biometric user-verification before order submission, bind approval to the exact order details and prevent replay. Biometrics stay on-device; WhipSub must never collect biometric templates. Receipts remain available only after verified payment and confirmed supplier delivery. See CUSTOMER_TRANSACTION_CONFIRMATION.md. This is a required design gate, not a live feature; order and webhook endpoints remain HTTP 503 placeholders.
