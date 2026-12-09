@@ -77,6 +77,9 @@
 - [x] Service worker now prefers fresh navigation and app assets online, with cached-shell fallback offline.
 - [x] Authentication, receipt-history, owner-dashboard and owner-notification status messages expose polite, atomic screen-reader status regions.
 - [x] Keyboard focus indicators cover links, buttons, text/email/password inputs, select controls, textareas and the authentication dialog.
+- [x] Added a keyboard skip link to the main content and an accessible name for the primary navigation.
+- [x] Status-region CI checks reject duplicate live-region and atomic attributes.
+- [ ] Verify skip-link visibility and focus transfer with keyboard-only testing on desktop and mobile browsers.
 - [ ] Manual keyboard-only and screen-reader walkthrough of sign-in, password recovery, receipt history and owner notifications.
 - [ ] Manual mobile browser QA for focus visibility, dialog operation and live status announcements.
 - [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
