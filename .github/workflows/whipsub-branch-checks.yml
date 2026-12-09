@@ -33,6 +33,7 @@ jobs:
           const owner = fs.readFileSync('supabase/migrations/202612090002_owner_access_notifications.sql', 'utf8');
           const ledger = fs.readFileSync('supabase/migrations/202612090003_financial_ledger.sql', 'utf8');
           const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
+          const orderGuards = fs.readFileSync('supabase/migrations/202612090004_order_verification_guards.sql', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
           const app = fs.readFileSync('public/app.js', 'utf8');
           const ownerChecks = [
@@ -65,6 +66,18 @@ jobs:
           }
           if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
             throw new Error('Receipt validation is not restricted to service_role');
+          }
+          const orderGuardChecks = [
+            'orders_require_verified_success',
+            'Successful orders require verified payment evidence',
+            'Successful orders require confirmed supplier delivery evidence',
+            'Verified payment evidence is immutable',
+            'Confirmed supplier delivery evidence is immutable',
+            'orders_audit_verified_changes',
+            'validate_customer_receipt_order'
+          ];
+          for (const check of orderGuardChecks) {
+            if (!orderGuards.includes(check)) throw new Error('Order verification guard missing: ' + check);
           }
           for (const source of [owner, ledger]) {
             if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
