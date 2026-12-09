@@ -104,6 +104,12 @@
     setMode(next);
     $("authDialog").showModal();
   }
+  $("authDialog").addEventListener("close", () => {
+    // A dismissed modal must not leave credentials or personal form data in hidden fields.
+    $("password").value = "";
+    $("confirmPassword").value = "";
+    $("fullName").value = "";
+  });
   $("authOpen").addEventListener("click", () => openAuth("login"));
   $("heroAuth").addEventListener("click", () => openAuth("register"));
   $("accountSignIn").addEventListener("click", () => openAuth("login"));

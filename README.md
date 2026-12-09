@@ -79,3 +79,7 @@ The 404, Help Centre, privacy, terms and refund pages now apply a restrictive me
 
 ### Authentication event handling
 Supabase auth-state events schedule the account/session refresh after the auth callback returns. This avoids re-entering Supabase Auth while its internal event/lock handling is active. CI checks this source-level contract; a real-browser sign-in, sign-out and recovery-link walkthrough is still required.
+
+
+### Authentication dialog privacy
+Closing the customer authentication dialog clears password, password-confirmation and registration-name fields. CI checks that dismissal cleanup remains in place.

@@ -51,6 +51,15 @@ const authCallback = app.slice(authCallbackStart, authCallbackEnd);
 assert.match(authCallback, /window\.setTimeout\(\(\) => \{ void refreshSession\(\); \}, 0\)/, "session refresh must run after the auth callback returns");
 assert.equal((authCallback.match(/refreshSession\(\);/g) || []).length, 1, "auth callback must contain only the deferred session refresh");
 
+
+const closeHandlerStart = app.indexOf('$("authDialog").addEventListener("close"');
+const closeHandlerEnd = app.indexOf("});", closeHandlerStart);
+assert.ok(closeHandlerStart >= 0 && closeHandlerEnd > closeHandlerStart, "auth dialog must clear sensitive fields when closed");
+const closeHandler = app.slice(closeHandlerStart, closeHandlerEnd);
+assert.match(closeHandler, /\$\("password"\)\.value = ""/, "closing auth dialog must clear password");
+assert.match(closeHandler, /\$\("confirmPassword"\)\.value = ""/, "closing auth dialog must clear confirmation password");
+assert.match(closeHandler, /\$\("fullName"\)\.value = ""/, "closing auth dialog must clear personal registration data");
+
 console.log("WhipSub customer authentication safety contract passed.");
 
 assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");

@@ -90,7 +90,7 @@
 - [x] Added a restrictive meta Content Security Policy and strict-origin-when-cross-origin referrer policy for the static frontend; HTTP response-header policies still depend on the production host.
 - [x] Receipt print window opener is cleared and displayed customer/supplier references are escaped before rendering.
 - [ ] Manual keyboard-only and screen-reader walkthrough of sign-in, password recovery, receipt history and owner notifications.
-- [ ] Manual mobile browser QA for focus visibility, dialog operation and live status announcements.
+- [ ] Manual mobile browser QA for focus visibility, dialog operation, live status announcements and clearing of authentication fields when the dialog is dismissed.
 - [ ] Verify receipt and owner financial displays show safe unavailable labels for missing/invalid amounts, timestamps and references.
 - [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
 - [ ] Production deployment and payment activation remain blocked pending adult account-holder approval, provider approvals, signed webhook verification, payout-account encryption, and end-to-end sandbox tests.
