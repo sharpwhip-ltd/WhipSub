@@ -316,8 +316,8 @@ jobs:
           const cards = (html.slice(start, end).match(/class="service-card"/g) || []).length;
           if (cards !== 16) throw new Error('Expected 16 service cards in the service grid; found ' + cards);
 
-          const receiptPlan = receiptAccessTests.match(/select\\s+plan\\((\\d+)\\)/i);
-          const receiptAssertions = (receiptAccessTests.match(/select\\s+(?:is|ok)\\s*\\(/gi) || []).length;
+          const receiptPlan = receiptAccessTests.match(/select\s+plan\((\d+)\)/i);
+          const receiptAssertions = (receiptAccessTests.match(/select\s+(?:is|ok)\s*\(/gi) || []).length;
           if (!receiptPlan || Number(receiptPlan[1]) !== receiptAssertions || receiptAssertions !== 3) {
             throw new Error('Customer receipt access pgTAP plan must match its three ownership/privilege assertions');
           }
@@ -358,7 +358,7 @@ jobs:
           }
           if (!serviceWorker.includes('whipsub-shell-v8') ||
               !serviceWorker.includes('const isNavigation = request.mode === "navigate"') ||
-              !serviceWorker.includes('const isApplicationAsset = /\\\\.(?:js|css|webmanifest)$/')) {
+              !serviceWorker.includes('const isApplicationAsset = /\\.(?:js|css|webmanifest)$/')) {
             throw new Error('Service worker must refresh pages and app assets before falling back to its offline cache');
           }
 
