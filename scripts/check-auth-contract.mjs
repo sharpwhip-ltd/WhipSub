@@ -49,7 +49,7 @@ const authCallbackEnd = app.indexOf("});", authCallbackStart);
 assert.ok(authCallbackStart >= 0 && authCallbackEnd > authCallbackStart, "auth state callback must be present");
 const authCallback = app.slice(authCallbackStart, authCallbackEnd);
 assert.match(authCallback, /window\.setTimeout\(\(\) => \{ void refreshSession\(\); \}, 0\)/, "session refresh must run after the auth callback returns");
-assert.doesNotMatch(authCallback, /(?<!setTimeout\(\(\) => \{ void )refreshSession\(\);/, "auth callback must not synchronously re-enter session lookup");
+assert.equal((authCallback.match(/refreshSession\(\);/g) || []).length, 1, "auth callback must contain only the deferred session refresh");
 
 console.log("WhipSub customer authentication safety contract passed.");
 
