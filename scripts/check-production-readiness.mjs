@@ -11,6 +11,7 @@ const webhook = read("supabase/functions/payment-webhook/index.ts");
 const admin = read("supabase/functions/admin-update-order/index.ts");
 const deploy = read(".github/workflows/deploy.yml");
 const readiness = read("PRODUCTION_READINESS.md");
+const payoutPlan = read("PAYOUT_ACCOUNT_ENCRYPTION_PLAN.md");
 const payoutAccess = read("supabase/migrations/202612090012_lock_payout_account_access.sql");
 const payoutTests = read("supabase/tests/payout_account_privacy.test.sql");
 const orderGuards = read("supabase/migrations/202612090011_order_event_chronology.sql");
@@ -54,6 +55,10 @@ assert.match(readiness, /keep the development branch unpublished and all financi
 assert.match(payoutAccess, /revoke all[\s\S]*?from public, anon, authenticated/i);
 assert.match(payoutAccess, /grant[\s\S]*?to service_role/i);
 assert.match(payoutTests, /cannot read bank-account records/i);
+assert.match(readiness, /PAYOUT_ACCOUNT_ENCRYPTION_PLAN\.md/);
+assert.match(payoutPlan, /DESIGN ONLY \/ NOT IMPLEMENTED/i);
+assert.match(payoutPlan, /still contains plaintext/i);
+assert.match(payoutPlan, /Keep all payout and withdrawal operations disabled/i);
 assert.match(orderGuards, /Verified payment evidence is immutable[\s\S]*?Confirmed supplier delivery evidence is immutable/i);
 assert.match(orderGuards, /supplier_delivered_at < new.payment_verified_at/i);
 assert.match(orderTests, /cannot be swapped[\s\S]*?cannot be rewritten/i);
