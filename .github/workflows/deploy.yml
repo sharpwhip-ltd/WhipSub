@@ -74,6 +74,25 @@ jobs:
           if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(ledger)) {
             throw new Error('Client write policy detected in financial ledger migration');
           }
+          const html = fs.readFileSync('public/index.html', 'utf8');
+          const app = fs.readFileSync('public/app.js', 'utf8');
+          const dashboardChecks = [
+            html.includes('id="ownerDashboard"'),
+            html.includes('id="ownerNavLink"'),
+            html.includes('id="ownerAvailableCash"'),
+            html.includes('id="ownerNotificationList"'),
+            app.includes('.from("admin_users")'),
+            app.includes('.from("owner_financial_summary")'),
+            app.includes('.from("owner_financial_daily_summary")'),
+            app.includes('.from("owner_notifications")')
+          ];
+          if (dashboardChecks.some(check => !check)) {
+            throw new Error('Private owner dashboard is missing a required protected data connection');
+          }
+          const serviceGrid = html.slice(html.indexOf('<div class="service-grid">'), html.indexOf('</section>', html.indexOf('<div class="service-grid">')));
+          if ((serviceGrid.match(/class="service-card"/g) || []).length !== 16) {
+            throw new Error('Expected all 16 proposed service cards inside the service grid');
+          }
           NODE
 
       - name: Configure Pages
