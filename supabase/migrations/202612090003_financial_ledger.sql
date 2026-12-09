@@ -17,7 +17,7 @@ insert into public.financial_accounts
   (code, name, account_class, normal_side, description)
 values
   ('cash_provider_clearing', 'Payment provider clearing', 'asset', 'debit', 'Verified funds held by payment providers but not yet settled to the business bank.'),
-  ('cash_bank_available', 'Business bank cash', 'asset', 'debit', 'Settled business bank cash before restricted reserves and outstanding obligations.'),
+  ('cash_bank_available', 'Unrestricted business bank cash', 'asset', 'debit', 'Settled unrestricted business bank cash; restricted reserves are tracked in a separate asset account.'),
   ('cash_restricted_reserve', 'Restricted cash reserve', 'asset', 'debit', 'Cash intentionally ring-fenced and not available for withdrawal.'),
   ('supplier_prepaid_balance', 'Supplier prepaid balance', 'asset', 'debit', 'Funds prepaid to service suppliers and not yet consumed.'),
   ('customer_refunds_payable', 'Customer refunds payable', 'liability', 'credit', 'Verified refunds owed to customers but not yet paid.'),
@@ -267,7 +267,6 @@ select
   greatest(
     0,
     coalesce(sum(balance_kobo) filter (where code = 'cash_bank_available'), 0)
-    - coalesce(sum(balance_kobo) filter (where code = 'cash_restricted_reserve'), 0)
     - coalesce(sum(balance_kobo) filter (where code in ('customer_refunds_payable','supplier_payables','payouts_payable','customer_wallet_liability')), 0)
   ) as estimated_available_bank_cash_kobo
 from balances;
