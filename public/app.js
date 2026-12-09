@@ -321,6 +321,12 @@
     $("ownerProviderClearing").textContent = "—";
     $("ownerObligations").textContent = "—";
     $("ownerSupplierFunds").textContent = "—";
+    // Clear every private list before checking the next session/role so stale
+    // financial or notification data cannot survive an account or role change.
+    $("ownerDailyActivity").replaceChildren();
+    $("ownerMonthlyActivity").replaceChildren();
+    $("ownerNotificationList").replaceChildren();
+    $("ownerNotificationStatus").textContent = "Checking private notification access…";
     if (!session || !client) return;
 
     $("ownerDashboardStatus").textContent = "Checking private workspace permissions…";

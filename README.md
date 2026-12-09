@@ -135,3 +135,7 @@ A dedicated CI contract checks that all 16 catalogue cards remain visibly unavai
 
 ### Privileged staff MFA enforcement
 Migration `202612090009_staff_mfa_enforcement.sql` strengthens the shared role-check helper so every policy using staff roles requires the signed-in JWT to carry `aal2`; the owner dashboard independently verifies the Supabase Auth assurance level before requesting any financial report or staff notification. Local pgTAP tests verify an owner with AAL1 cannot access financial accounts and existing role isolation still works with AAL2. An eligible adult must still enrol and verify authenticator MFA for the real production owner/staff accounts.
+
+
+### Owner dashboard stale-data isolation
+Monthly financial activity is contained inside the owner/finance-only financial area. Every owner dashboard refresh clears prior daily/monthly figures and staff notifications before checking the next session and role, preventing old private content from remaining visible after an account switch or staff-role change. CI checks this DOM boundary and reset ordering; browser QA remains required.

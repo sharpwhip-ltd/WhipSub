@@ -182,3 +182,10 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] CI tests that an owner with AAL1 cannot access financial account definitions; role visibility tests use AAL2 identities.
 - [ ] Eligible adult owner and each privileged staff member enrol and verify an authenticator factor in production, then test sign-in at AAL2.
 - [ ] Confirm production Auth MFA policy, factor recovery and staff offboarding procedures before enabling owner access.
+
+
+## Owner dashboard privacy regression checks
+- [x] Monthly financial activity is contained inside the owner/finance-only area.
+- [x] Dashboard refresh clears prior daily/monthly financial rows and staff notifications before checking the current identity and role.
+- [x] CI verifies financial/notification queries happen only after AAL2 verification.
+- [ ] Manually test owner-to-support role changes and account switching in a browser with separate test identities.

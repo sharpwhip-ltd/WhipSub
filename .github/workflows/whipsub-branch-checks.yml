@@ -87,5 +87,8 @@ jobs:
       - name: Check privileged staff MFA enforcement
         run: node scripts/check-staff-mfa-contract.mjs
 
+      - name: Check owner financial data isolation
+        run: node scripts/check-owner-data-isolation.mjs
+
       - name: Check protected database and dashboard wiring
         run: |
