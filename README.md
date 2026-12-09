@@ -143,3 +143,5 @@ Monthly financial activity is contained inside the owner/finance-only financial 
 
 ### Staff MFA enrollment and sign-in challenge
 The private staff workspace now provides an adult-account-holder TOTP setup flow (QR code or manual setup key), verification, and a sign-in challenge for an already enrolled authenticator. Unverified abandoned setup factors can be restarted; verified factors are not silently removed. The QR code and setup key are cleared when the dashboard context changes. AAL2 remains enforced by RLS. The adult account holder must still test enrollment, challenge, factor recovery and account offboarding in the real production Auth configuration.
+
+MFA factor removal is intentionally not exposed as a browser action. Supabase requires a verified AAL2 session for factor removal; lost-device recovery and factor offboarding must be handled through a trusted adult-admin process. See the official [Supabase MFA guide](https://supabase.com/docs/guides/auth/auth-mfa).

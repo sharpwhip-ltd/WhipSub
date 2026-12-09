@@ -356,10 +356,13 @@
     }
     const hasPendingFactor = totpFactors.some(factor => factor.status === "unverified");
     ownerMfaMode = "enroll";
-    $("ownerMfaInstructions").textContent = hasPendingFactor
-      ? "An unfinished authenticator setup was found. Restarting will remove only unverified setup factors, then create a fresh QR code."
-      : "Set up an authenticator app on a device controlled by the adult account holder. Scan the QR code or enter the private setup key, then verify a current code.";
-    $("ownerMfaEnroll").textContent = hasPendingFactor ? "Restart authenticator setup" : "Set up authenticator";
+    if (hasPendingFactor) {
+      $("ownerMfaInstructions").textContent = "An unfinished authenticator setup was found, but its private setup key is no longer available. The authorised adult project administrator must clear that unverified factor through a trusted server-side process before a new setup can begin.";
+      $("ownerMfaMessage").textContent = "For safety, this browser will not remove or replace authenticator factors.";
+      return;
+    }
+    $("ownerMfaInstructions").textContent = "Set up an authenticator app on a device controlled by the adult account holder. Scan the QR code or enter the private setup key, then verify a current code.";
+    $("ownerMfaEnroll").textContent = "Set up authenticator";
     $("ownerMfaEnroll").hidden = false;
     $("ownerMfaMessage").textContent = "Never share the QR code, setup key or one-time code with anyone.";
   }
@@ -725,11 +728,9 @@
     try {
       const factorResult = await client.auth.mfa.listFactors();
       if (factorResult.error) throw factorResult.error;
-      const pendingFactors = (factorResult.data?.totp || [])
-        .filter(factor => factor.status === "unverified");
-      for (const factor of pendingFactors) {
-        const { error } = await client.auth.mfa.unenroll({ factorId: factor.id });
-        if (error) throw error;
+      if ((factorResult.data?.totp || []).some(factor => factor.status !== "verified")) {
+        $("ownerMfaMessage").textContent = "An unfinished authenticator setup must be cleared by the authorised adult project administrator before restarting.";
+        return;
       }
       const { data, error } = await client.auth.mfa.enroll({
         factorType: "totp",

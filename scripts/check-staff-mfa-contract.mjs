@@ -39,7 +39,7 @@ assert.match(html, /id="ownerMfaSetup" hidden/, "MFA setup panel must start hidd
 for (const id of ["ownerMfaEnroll", "ownerMfaEnrollment", "ownerMfaQr", "ownerMfaSecret", "ownerMfaCode", "ownerMfaVerify", "ownerMfaMessage"]) {
   assert.ok(html.includes('id="' + id + '"'), "MFA UI is missing " + id);
 }
-for (const method of ["mfa.listFactors()", "mfa.enroll(", "mfa.unenroll(", "mfa.challenge(", "mfa.verify("]) {
+for (const method of ["mfa.listFactors()", "mfa.enroll(", "mfa.challenge(", "mfa.verify("]) {
   assert.ok(app.includes(method), "staff MFA flow is missing " + method);
 }
 assert.match(app, /data\.totp\.qr_code/, "TOTP enrollment must display the Supabase-provided QR code");
@@ -48,3 +48,5 @@ assert.match(app, /clearOwnerMfaSetup\(\)/, "MFA QR, setup key and code must be 
 assert.match(app, /The authenticator code could not be verified/, "MFA failures must use safe customer-facing feedback");
 
 assert.ok(app.includes('if (!/^\\d{6}$/.test(code))'), "MFA verification must validate exactly six numeric digits");
+
+assert.doesNotMatch(app, /mfa\.unenroll\(/, "browser MFA flow must not remove verified factors or bypass trusted adult administration");
