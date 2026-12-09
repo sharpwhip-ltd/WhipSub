@@ -43,16 +43,13 @@ create table public.financial_journal_entries (
   payload_hash text not null,
   posted_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  constraint financial_journal_source_event_unique
-    unique (source_provider, source_event_id)
+  constraint financial_journal_source_event_unique unique (source_provider, source_event_id)
 );
 
 create table public.financial_journal_lines (
   id bigint generated always as identity primary key,
-  journal_entry_id uuid not null
-    references public.financial_journal_entries(id) on delete restrict,
-  account_code text not null
-    references public.financial_accounts(code) on delete restrict,
+  journal_entry_id uuid not null references public.financial_journal_entries(id) on delete restrict,
+  account_code text not null references public.financial_accounts(code) on delete restrict,
   side text not null check (side in ('debit','credit')),
   amount_kobo bigint not null check (amount_kobo > 0),
   memo text,
@@ -69,18 +66,13 @@ alter table public.financial_journal_entries enable row level security;
 alter table public.financial_journal_lines enable row level security;
 
 create policy "owner finance reads financial accounts"
-  on public.financial_accounts
-  for select to authenticated
+  on public.financial_accounts for select to authenticated
   using (public.has_admin_role(array['owner','finance']));
-
 create policy "owner finance reads financial journal entries"
-  on public.financial_journal_entries
-  for select to authenticated
+  on public.financial_journal_entries for select to authenticated
   using (public.has_admin_role(array['owner','finance']));
-
 create policy "owner finance reads financial journal lines"
-  on public.financial_journal_lines
-  for select to authenticated
+  on public.financial_journal_lines for select to authenticated
   using (public.has_admin_role(array['owner','finance']));
 
 revoke all on public.financial_accounts, public.financial_journal_entries,
@@ -101,7 +93,6 @@ $$;
 create trigger financial_journal_entries_immutable
 before update or delete on public.financial_journal_entries
 for each row execute function public.reject_financial_ledger_mutation();
-
 create trigger financial_journal_lines_immutable
 before update or delete on public.financial_journal_lines
 for each row execute function public.reject_financial_ledger_mutation();
@@ -125,6 +116,8 @@ declare
   v_debits numeric;
   v_credits numeric;
   v_line_count integer;
+  v_source_provider text := nullif(trim(p_source_provider), '');
+  v_source_event_id text := nullif(trim(p_source_event_id), '');
 begin
   if p_idempotency_key is null or length(trim(p_idempotency_key)) not between 1 and 200 then
     raise exception 'A valid idempotency key is required';
@@ -144,177 +137,8 @@ begin
   if exists (
     select 1
     from jsonb_array_elements(p_lines) as item(line)
-    where jsonb_typeof(item.line->'amount_kobo') <> 'number'
-       or (item.line->>'amount_kobo') !~ '^[0-9]+
-  if exists (
-    select 1
-    from jsonb_to_recordset(p_lines)
-      as x(account_code text, side text, amount_kobo bigint, memo text)
-    left join public.financial_accounts a on a.code = x.account_code and a.enabled
-    where x.account_code is null
-       or a.code is null
-       or x.side not in ('debit','credit')
-       or x.amount_kobo is null
-       or x.amount_kobo <= 0
-  ) then
-    raise exception 'Journal contains an invalid account, side or amount';
-  end if;
-
-  select
-    coalesce(sum(x.amount_kobo) filter (where x.side = 'debit'), 0),
-    coalesce(sum(x.amount_kobo) filter (where x.side = 'credit'), 0)
-  into v_debits, v_credits
-  from jsonb_to_recordset(p_lines)
-    as x(account_code text, side text, amount_kobo bigint, memo text);
-
-  if v_debits <= 0 or v_debits <> v_credits then
-    raise exception 'Journal debits and credits must be equal and greater than zero';
-  end if;
-
-  if (nullif(trim(p_source_provider), '') is null) <> (nullif(trim(p_source_event_id), '') is null) then
-    raise exception 'Source provider and source event ID must be supplied together';
-  end if;
-
-  v_payload_hash := encode(
-    digest(
-      convert_to(
-        jsonb_build_object(
-          'description', trim(p_description),
-          'source_provider', p_source_provider,
-          'source_event_id', p_source_event_id,
-          'lines', p_lines
-        )::text,
-        'UTF8'
-      ),
-      'sha256'
-    ),
-    'hex'
-  );
-
-  insert into public.financial_journal_entries
-    (idempotency_key, source_provider, source_event_id, description, payload_hash)
-  values
-    (trim(p_idempotency_key), nullif(trim(p_source_provider), ''),
-     nullif(trim(p_source_event_id), ''), trim(p_description), v_payload_hash)
-  on conflict (idempotency_key) do nothing
-  returning id into v_entry_id;
-
-  if v_entry_id is null then
-    select id, payload_hash
-      into v_entry_id, v_existing_hash
-    from public.financial_journal_entries
-    where idempotency_key = trim(p_idempotency_key)
-    for update;
-
-    if v_existing_hash is distinct from v_payload_hash then
-      raise exception 'Idempotency key was already used with different journal data';
-    end if;
-    return v_entry_id;
-  end if;
-
-  insert into public.financial_journal_lines
-    (journal_entry_id, account_code, side, amount_kobo, memo)
-  select
-    v_entry_id, x.account_code, x.side, x.amount_kobo, x.memo
-  from jsonb_to_recordset(p_lines)
-    as x(account_code text, side text, amount_kobo bigint, memo text);
-
-  return v_entry_id;
-exception
-  when unique_violation then
-    raise exception 'Journal source event or idempotency key has already been posted';
-end;
-$$;
-
-revoke all on function public.post_financial_journal(text,text,jsonb,text,text)
-  from public, anon, authenticated, service_role;
-grant execute on function public.post_financial_journal(text,text,jsonb,text,text)
-  to service_role;
-
--- Views use invoker permissions so underlying RLS remains effective.
-create or replace view public.financial_account_balances
-with (security_invoker = true)
-as
-select
-  a.code,
-  a.name,
-  a.account_class,
-  a.normal_side,
-  coalesce(sum(
-    case when l.side = a.normal_side then l.amount_kobo else -l.amount_kobo end
-  ), 0)::numeric as balance_kobo
-from public.financial_accounts a
-left join public.financial_journal_lines l on l.account_code = a.code
-where a.enabled
-group by a.code, a.name, a.account_class, a.normal_side;
-
-create or replace view public.owner_financial_summary
-with (security_invoker = true)
-as
-with balances as (
-  select
-    a.account_class,
-    a.code,
-    coalesce(sum(
-      case when l.side = a.normal_side then l.amount_kobo else -l.amount_kobo end
-    ), 0)::numeric as balance_kobo
-  from public.financial_accounts a
-  left join public.financial_journal_lines l on l.account_code = a.code
-  where a.enabled
-  group by a.account_class, a.code, a.normal_side
-)
-select
-  coalesce(sum(balance_kobo) filter (where code = 'service_revenue'), 0) as gross_service_revenue_kobo,
-  greatest(0, -coalesce(sum(balance_kobo) filter (where code = 'sales_refunds'), 0)) as refunds_and_reversals_kobo,
-  coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0) as operating_and_supplier_costs_kobo,
-  (coalesce(sum(balance_kobo) filter (where account_class = 'income'), 0)
-    - coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0)) as net_income_kobo,
-  coalesce(sum(balance_kobo) filter (where code = 'cash_provider_clearing'), 0) as provider_clearing_kobo,
-  coalesce(sum(balance_kobo) filter (where code = 'cash_bank_available'), 0) as settled_bank_cash_kobo,
-  coalesce(sum(balance_kobo) filter (where code = 'cash_restricted_reserve'), 0) as restricted_reserve_kobo,
-  coalesce(sum(balance_kobo) filter (where code = 'supplier_prepaid_balance'), 0) as supplier_prepaid_kobo,
-  coalesce(sum(balance_kobo) filter (where code in ('customer_refunds_payable','supplier_payables','payouts_payable','customer_wallet_liability')), 0) as outstanding_obligations_kobo,
-  greatest(
-    0,
-    coalesce(sum(balance_kobo) filter (where code = 'cash_bank_available'), 0)
-    - coalesce(sum(balance_kobo) filter (where code in ('customer_refunds_payable','supplier_payables','payouts_payable','customer_wallet_liability')), 0)
-  ) as estimated_available_bank_cash_kobo
-from balances;
-
-grant select on public.financial_account_balances, public.owner_financial_summary to authenticated;
-
--- IMPORTANT: the available-cash figure is an accounting estimate from posted
--- entries, not a bank/provider live balance. Reconcile against verified statements
--- and provider settlement records before authorising any withdrawal.
-
--- Daily posted activity for owner/finance reporting. Unposted estimates and
--- unverified provider events never appear in these totals.
-create or replace view public.owner_financial_daily_summary
-with (security_invoker = true)
-as
-select
-  (e.posted_at at time zone 'Africa/Lagos')::date as business_date,
-  coalesce(sum(case when a.code = 'service_revenue' and l.side = 'credit' then l.amount_kobo
-                    when a.code = 'service_revenue' and l.side = 'debit' then -l.amount_kobo else 0 end), 0)::numeric as service_revenue_kobo,
-  greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
-                                when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))::numeric as refunds_kobo,
-  coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
-                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo,
-  (
-    coalesce(sum(case when a.code = 'service_revenue' and l.side = 'credit' then l.amount_kobo
-                      when a.code = 'service_revenue' and l.side = 'debit' then -l.amount_kobo else 0 end), 0)
-    - greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
-                                    when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))
-    - coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
-                        when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)
-  )::numeric as net_profit_kobo
-from public.financial_journal_entries e
-join public.financial_journal_lines l on l.journal_entry_id = e.id
-join public.financial_accounts a on a.code = l.account_code
-group by (e.posted_at at time zone 'Africa/Lagos')::date;
-
-grant select on public.owner_financial_daily_summary to authenticated;
-
+    where coalesce(jsonb_typeof(item.line->'amount_kobo'), '') <> 'number'
+       or coalesce(item.line->>'amount_kobo', '') !~ '^[1-9][0-9]*$'
   ) then
     raise exception 'Journal amounts must be positive whole-number kobo values';
   end if;
@@ -344,7 +168,7 @@ grant select on public.owner_financial_daily_summary to authenticated;
     raise exception 'Journal debits and credits must be equal and greater than zero';
   end if;
 
-  if (nullif(trim(p_source_provider), '') is null) <> (nullif(trim(p_source_event_id), '') is null) then
+  if (v_source_provider is null) <> (v_source_event_id is null) then
     raise exception 'Source provider and source event ID must be supplied together';
   end if;
 
@@ -353,8 +177,8 @@ grant select on public.owner_financial_daily_summary to authenticated;
       convert_to(
         jsonb_build_object(
           'description', trim(p_description),
-          'source_provider', p_source_provider,
-          'source_event_id', p_source_event_id,
+          'source_provider', v_source_provider,
+          'source_event_id', v_source_event_id,
           'lines', p_lines
         )::text,
         'UTF8'
@@ -367,8 +191,8 @@ grant select on public.owner_financial_daily_summary to authenticated;
   insert into public.financial_journal_entries
     (idempotency_key, source_provider, source_event_id, description, payload_hash)
   values
-    (trim(p_idempotency_key), nullif(trim(p_source_provider), ''),
-     nullif(trim(p_source_event_id), ''), trim(p_description), v_payload_hash)
+    (trim(p_idempotency_key), v_source_provider, v_source_event_id,
+     trim(p_description), v_payload_hash)
   on conflict (idempotency_key) do nothing
   returning id into v_entry_id;
 
@@ -404,18 +228,13 @@ revoke all on function public.post_financial_journal(text,text,jsonb,text,text)
 grant execute on function public.post_financial_journal(text,text,jsonb,text,text)
   to service_role;
 
--- Views use invoker permissions so underlying RLS remains effective.
+-- Views use invoker permissions so underlying row-level security remains effective.
 create or replace view public.financial_account_balances
 with (security_invoker = true)
 as
 select
-  a.code,
-  a.name,
-  a.account_class,
-  a.normal_side,
-  coalesce(sum(
-    case when l.side = a.normal_side then l.amount_kobo else -l.amount_kobo end
-  ), 0)::numeric as balance_kobo
+  a.code, a.name, a.account_class, a.normal_side,
+  coalesce(sum(case when l.side = a.normal_side then l.amount_kobo else -l.amount_kobo end), 0)::numeric as balance_kobo
 from public.financial_accounts a
 left join public.financial_journal_lines l on l.account_code = a.code
 where a.enabled
@@ -426,11 +245,8 @@ with (security_invoker = true)
 as
 with balances as (
   select
-    a.account_class,
-    a.code,
-    coalesce(sum(
-      case when l.side = a.normal_side then l.amount_kobo else -l.amount_kobo end
-    ), 0)::numeric as balance_kobo
+    a.account_class, a.code,
+    coalesce(sum(case when l.side = a.normal_side then l.amount_kobo else -l.amount_kobo end), 0)::numeric as balance_kobo
   from public.financial_accounts a
   left join public.financial_journal_lines l on l.account_code = a.code
   where a.enabled
@@ -456,12 +272,7 @@ from balances;
 
 grant select on public.financial_account_balances, public.owner_financial_summary to authenticated;
 
--- IMPORTANT: the available-cash figure is an accounting estimate from posted
--- entries, not a bank/provider live balance. Reconcile against verified statements
--- and provider settlement records before authorising any withdrawal.
-
--- Daily posted activity for owner/finance reporting. Unposted estimates and
--- unverified provider events never appear in these totals.
+-- This is an accounting estimate, not a live bank/provider balance or withdrawal approval.
 create or replace view public.owner_financial_daily_summary
 with (security_invoker = true)
 as
@@ -472,14 +283,21 @@ select
   greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
                                 when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))::numeric as refunds_kobo,
   coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
-                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo
+                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo,
+  (
+    coalesce(sum(case when a.code = 'service_revenue' and l.side = 'credit' then l.amount_kobo
+                      when a.code = 'service_revenue' and l.side = 'debit' then -l.amount_kobo else 0 end), 0)
+    - greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
+                                    when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))
+    - coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
+                        when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)
+  )::numeric as net_profit_kobo
 from public.financial_journal_entries e
 join public.financial_journal_lines l on l.journal_entry_id = e.id
 join public.financial_accounts a on a.code = l.account_code
 group by (e.posted_at at time zone 'Africa/Lagos')::date;
 
 grant select on public.owner_financial_daily_summary to authenticated;
-
 
 create or replace view public.owner_financial_monthly_summary
 with (security_invoker = true)
