@@ -42,7 +42,32 @@ jobs:
           const createOrder = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
+          const deploymentChecklist = fs.readFileSync('DEPLOYMENT_CHECKLIST.md', 'utf8');
           const app = fs.readFileSync('public/app.js', 'utf8');
+
+          const migrationFiles = [
+            '202612090001_customer_receipts.sql',
+            '202612090002_owner_access_notifications.sql',
+            '202612090003_financial_ledger.sql',
+            '202612090004_order_verification_guards.sql',
+            '202612090005_provider_event_processing.sql',
+            '202612090006_finance_operations.sql',
+            '202612090007_financial_event_reconciliation.sql',
+            '202612090008_trusted_receipt_creation.sql'
+          ];
+          const migrationDirectory = 'supabase/migrations/';
+          for (const migration of migrationFiles) {
+            if (!fs.existsSync(migrationDirectory + migration)) {
+              throw new Error('Required migration is missing: ' + migration);
+            }
+          }
+          const orderedMigrationList = migrationFiles.map(name => name.slice(0, 15)).join(', ');
+          if (!deploymentChecklist.includes('001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation, 008 trusted receipt creation')) {
+            throw new Error('Deployment checklist must document migrations 001 through 008 in dependency order');
+          }
+          if (!receiptCreation.includes('payment_verified_at') || !receiptCreation.includes('supplier_delivered_at')) {
+            throw new Error('Migration 008 must require verified payment and supplier delivery evidence');
+          }
 
           const ownerChecks = [
             'security definer',
