@@ -10,11 +10,14 @@ This function does **not** perform Argon2id PIN verification, WebAuthn signature
 
 ## Runtime compatibility review (2026-12-09)
 
-A compatibility review is recorded in `TRANSACTION_AUTH_RUNTIME_REVIEW.md`. Supabase documents Deno-based Edge Functions and per-function dependency manifests, but the current project configuration does not pin or report the hosted Deno compatibility level. The current CI database job explicitly excludes `edge-runtime`, so it does not compile or execute Edge Functions. The SimpleWebAuthn server package currently documents Deno 2.4.x or newer; that requirement has not been proven against this project's hosted runtime. No Argon2id package has yet passed a pinned-version compatibility and runtime test in this repository. Therefore no cryptographic dependency or verification endpoint is being enabled yet.
+The local CI workflow now starts Supabase's Deno Edge Runtime and serves the current fail-closed Edge Functions. Run #48386688102 passed the smoke tests: the payment webhook and admin update endpoint returned their expected HTTP 503 responses, and unauthenticated order creation returned HTTP 401.
+
+This verifies basic local serving and safe response behaviour only. It does not identify the exact hosted runtime version, test Argon2id or WebAuthn libraries, or prove that cryptographic dependencies will work in production. See `TRANSACTION_AUTH_RUNTIME_REVIEW.md` for the remaining compatibility gate. Do not infer hosted compatibility from a passing local smoke test.
 
 ## Remaining required implementation
 
-- Add maintained, pinned Argon2id and WebAuthn server libraries compatible with the deployed Supabase Edge Runtime.
+- Confirm local and hosted Edge Runtime versions; the hosted version must be checked by an authorised adult project owner.
+- Add maintained, pinned Argon2id and WebAuthn server libraries compatible with the confirmed runtime.
 - Implement authenticated credential enrolment, PIN verification, passkey challenge/assertion verification, origin/RP-ID/user-verification checks, rate limits, lockout/recovery and audit events.
 - Set `verified_at` only after the server independently verifies the correct credential and challenge.
 - Add Edge Function tests for wrong PIN, replay, expiry, cross-user access, altered snapshots, throttling and WebAuthn invalid assertions.
