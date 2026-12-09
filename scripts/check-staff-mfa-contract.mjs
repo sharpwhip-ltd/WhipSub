@@ -22,7 +22,7 @@ assert.ok(mfaGate >= 0 && financialQuery > mfaGate && notificationQuery > mfaGat
   "MFA assurance must be checked before any privileged financial or notification query");
 assert.match(app, /Private notifications are hidden until multi-factor authentication is verified/,
   "staff notifications must remain hidden before MFA verification");
-assert.match(tests, /select plan\(10\)/, "owner RLS test plan must include MFA denial assertions");
+assert.match(tests, /select plan\(12\)/, "owner RLS test plan must include MFA denial assertions");
 assert.match(tests, /"aal":"aal1"/, "RLS tests must include an AAL1 staff identity");
 assert.match(tests, /AAL claim is missing/, "RLS tests must include an absent-assurance-claim case");
 assert.match(tests, /"aal":"aal2"/, "RLS tests must use AAL2 for permitted staff access");
