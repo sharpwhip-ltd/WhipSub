@@ -9,6 +9,24 @@ permissions:
   contents: read
 
 jobs:
+
+  database-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start isolated local Supabase stack
+        run: supabase start --exclude studio,edge-runtime,logflare,vector,imgproxy,supavisor
+
+      - name: Execute migrations and pgTAP database tests
+        run: supabase test db
+
   validate:
     runs-on: ubuntu-latest
     steps:
