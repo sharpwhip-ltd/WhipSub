@@ -68,6 +68,24 @@ jobs:
           const createOrder = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
+          for (const required of [
+            'id="faqTitle"',
+            'Frequently asked questions',
+            'Can I place an order right now?',
+            'When will an order count as completed?',
+            'Can I fund or withdraw from my WhipSub wallet?',
+            'Are all services in the catalogue available?',
+            'Where can I get help?',
+            'property="og:title"',
+            'property="og:description"',
+            'property="og:type"',
+            'property="og:image"'
+          ]) {
+            if (!html.includes(required)) throw new Error('Customer FAQ or social metadata is missing: ' + required);
+          }
+          if (!html.includes('<details class="faq-item">') || !html.includes('<summary>')) {
+            throw new Error('FAQ entries must use native accessible disclosure controls');
+          }
           if (!html.includes('id="serviceSearch"') || !html.includes('id="serviceCount"') ||
               !html.includes('id="serviceEmpty"') || !html.includes('data-service-filter="all"') ||
               !html.includes('data-service-filter="mobile"') || !html.includes('data-service-filter="bills"') ||
