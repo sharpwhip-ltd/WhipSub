@@ -84,6 +84,7 @@
     $("tabRegister").classList.toggle("active", registerMode);
     document.querySelector(".auth-tabs").hidden = recoveryMode;
     $("forgotPassword").hidden = !loginMode;
+    $("resendSignupVerification").hidden = !loginMode;
     $("password").autocomplete = loginMode ? "current-password" : "new-password";
     message("");
   }
