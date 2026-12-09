@@ -23,4 +23,19 @@ assert.match(webhook, /WEBHOOK_NOT_CONFIGURED[\s\S]*?503/);
 assert.match(receiptMigration, /Receipt requires verified payment and confirmed supplier delivery/);
 assert.doesNotMatch(app, /localStorage\.(?:setItem|getItem).*?(?:pin|biometric)/i,
   "customer PIN or biometric state must never be stored in browser localStorage");
+
+assert.doesNotMatch(html, /id=["'][^"']*(?:transactionPin|customerBiometric|passkeyConfirm|purchaseConfirm)[^"']*["']/i,
+  "an inactive checkout must not expose a decorative PIN or biometric confirmation control");
+assert.doesNotMatch(app, /navigator\.credentials\.(?:get|create)\s*\(/,
+  "WebAuthn must not be presented as implemented until its server challenge verifier exists");
+const receiptRead = app.slice(app.indexOf("async function loadReceipts"), app.indexOf("function formatKobo"));
+assert.match(receiptRead, /from\("customer_receipts"\)[\s\S]*?\.select\(/,
+  "customer receipt history must read only the trusted receipt table");
+assert.doesNotMatch(receiptRead, /\.(?:insert|upsert|update|delete)\s*\(/,
+  "the browser must never create or mutate trusted receipts");
+assert.match(createOrder, /return new Response[\s\S]*?status:\s*503/,
+  "order creation must remain unavailable until server-side transaction confirmation is implemented");
+assert.match(webhook, /return new Response[\s\S]*?status:\s*503/,
+  "payment webhook must remain unavailable until provider signature verification is implemented");
+
 console.log("WhipSub transaction-confirmation security and fail-closed contract passed.");
