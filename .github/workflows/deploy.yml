@@ -71,7 +71,7 @@ jobs:
               throw new Error('Financial ledger migration is missing: ' + fragment);
             }
           }
-          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(ledger)) {
+          if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(ledger)) {
             throw new Error('Client write policy detected in financial ledger migration');
           }
           NODE
