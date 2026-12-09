@@ -104,7 +104,7 @@
       </div>
       <span class="tag">Authorised access only</span>
     </div>
-    <p class="small-note" id="ownerDashboardStatus" aria-live="polite">Checking account permissions…</p>
+    <p class="small-note" id="ownerDashboardStatus" role="status" aria-live="polite" aria-atomic="true">Checking account permissions…</p>
     <div id="ownerFinancialArea" hidden>
       <div class="owner-metrics">
         <article class="owner-metric"><span>Service revenue</span><strong id="ownerRevenue">—</strong></article>
@@ -130,7 +130,7 @@
     </div>
     <div class="owner-notifications">
       <h3>Private notifications</h3>
-      <p class="small-note" id="ownerNotificationStatus" aria-live="polite">Loading notifications…</p>
+      <p class="small-note" id="ownerNotificationStatus" role="status" aria-live="polite" aria-atomic="true" aria-live="polite">Loading notifications…</p>
       <div id="ownerNotificationList" class="owner-notification-list"></div>
     </div>
   </section>
@@ -219,7 +219,7 @@
         </div>
         <span class="tag">Not available yet</span>
       </div>
-      <p class="small-note" id="transactionStatus" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
+      <p class="small-note" id="transactionStatus" role="status" aria-live="polite" aria-atomic="true" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
       <div id="transactionEmpty" class="empty-state">
         <span class="empty-icon">◷</span>
         <h3>Your activity will appear here</h3>
@@ -280,7 +280,7 @@
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
     <button class="auth-link" id="forgotPassword" type="button">Forgot password?</button>
-    <p id="authMessage" class="small-note" aria-live="polite"></p>
+    <p id="authMessage" class="small-note" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
   <p class="small-note">Password reset uses a secure email link. Configure the approved redirect URL in Supabase Auth before launch.</p>
 </dialog>
