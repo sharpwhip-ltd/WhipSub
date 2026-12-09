@@ -299,7 +299,15 @@ select
   greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
                                 when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))::numeric as refunds_kobo,
   coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
-                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo
+                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo,
+  (
+    coalesce(sum(case when a.code = 'service_revenue' and l.side = 'credit' then l.amount_kobo
+                      when a.code = 'service_revenue' and l.side = 'debit' then -l.amount_kobo else 0 end), 0)
+    - greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
+                                    when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))
+    - coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
+                        when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)
+  )::numeric as net_profit_kobo
 from public.financial_journal_entries e
 join public.financial_journal_lines l on l.journal_entry_id = e.id
 join public.financial_accounts a on a.code = l.account_code
@@ -483,7 +491,15 @@ select
   greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
                                 when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))::numeric as refunds_kobo,
   coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
-                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo
+                    when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)::numeric as expenses_kobo,
+  (
+    coalesce(sum(case when a.code = 'service_revenue' and l.side = 'credit' then l.amount_kobo
+                      when a.code = 'service_revenue' and l.side = 'debit' then -l.amount_kobo else 0 end), 0)
+    - greatest(0, coalesce(sum(case when a.code = 'sales_refunds' and l.side = 'debit' then l.amount_kobo
+                                    when a.code = 'sales_refunds' and l.side = 'credit' then -l.amount_kobo else 0 end), 0))
+    - coalesce(sum(case when a.account_class = 'expense' and l.side = 'debit' then l.amount_kobo
+                        when a.account_class = 'expense' and l.side = 'credit' then -l.amount_kobo else 0 end), 0)
+  )::numeric as net_profit_kobo
 from public.financial_journal_entries e
 join public.financial_journal_lines l on l.journal_entry_id = e.id
 join public.financial_accounts a on a.code = l.account_code
