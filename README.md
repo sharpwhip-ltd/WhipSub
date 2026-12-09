@@ -103,3 +103,7 @@ Every JavaScript ID lookup is checked against the page markup, duplicate HTML ID
 
 ## Accessibility and DOM regression checks
 The development-branch CI verifies unique element IDs, JavaScript-to-DOM lookups, explicit button types, document language and mobile viewport metadata, main and primary-navigation landmarks, the authentication dialog's accessible title, and the integrity of ARIA and explicit label references. These source-level checks complement, but do not replace, keyboard, screen-reader and real-device testing.
+
+
+## Browser configuration security checks
+Development CI verifies that the browser configuration uses HTTPS and a Supabase publishable key only, rejects privileged-key/token patterns, and checks the main-page Content Security Policy for same-origin defaults, blocked objects, restricted forms/base URLs, no wildcard or unsafe-eval scripts, and explicit Supabase API/realtime origins. The Supabase client remains loaded from the explicitly allowlisted jsDelivr package path; production browser QA and response-header configuration are still required.

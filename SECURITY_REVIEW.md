@@ -48,3 +48,6 @@ Passing GitHub Actions demonstrates the checks encoded in this repository only. 
 
 
 - CI checks that JavaScript DOM lookups resolve to existing unique HTML IDs and that every button declares an explicit type, reducing accidental form submissions.
+
+
+- A dedicated CI contract checks the public browser configuration for HTTPS and a publishable Supabase key, rejects privileged credential/token patterns, and validates key CSP restrictions and explicit Supabase API/realtime origins.
