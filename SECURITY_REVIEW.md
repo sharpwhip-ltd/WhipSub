@@ -12,6 +12,7 @@ Scope: repository code and automated checks on the development branch. This is a
 - New-tab links are checked for opener isolation; the receipt WhatsApp link uses `noopener noreferrer`, and the receipt print window clears its opener.
 - Receipt print markup HTML-escapes customer and supplier references before writing the printable document.
 - Receipt and owner-dashboard money displays reject missing, non-integer, or unsafe kobo values instead of silently displaying zero or an invalid currency amount; missing timestamps and receipt references use explicit unavailable labels.
+- Auth-state callbacks defer follow-up session queries until after the callback returns, avoiding re-entry into Supabase Auth during its event/lock handling; CI checks this source-level contract.
 - The browser contains only the Supabase publishable key. Privileged database and provider credentials must remain server-side.
 - Database migrations enforce row-level access for receipts, owner notifications, finance operations and financial records; local CI exercises these policies.
 - Order creation and payment webhooks deliberately return HTTP 503 until approved provider integrations and trusted verification are implemented.
@@ -27,7 +28,7 @@ Scope: repository code and automated checks on the development branch. This is a
 
 ## Required before production
 
-- [ ] Review the CSP in a real browser with developer tools; test sign-in, password recovery, Supabase requests, receipt printing and WhatsApp sharing.
+- [ ] Review the CSP in a real browser with developer tools; test sign-in, sign-out, password recovery, Supabase requests, receipt printing and WhatsApp sharing.
 - [ ] Verify production HTTP response headers at the deployed origin.
 - [ ] Run keyboard-only and screen-reader walkthroughs on mobile and desktop.
 - [ ] Verify missing, malformed and unusually large receipt/ledger values render as unavailable rather than misleading amounts or dates.

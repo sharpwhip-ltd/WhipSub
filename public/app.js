@@ -666,7 +666,9 @@
     if (event === "PASSWORD_RECOVERY") {
       openAuth("updatePassword");
     } else if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED", "USER_UPDATED"].includes(event)) {
-      refreshSession();
+      // Run session queries after the auth callback returns to avoid re-entering
+      // Supabase Auth while its internal event/lock handling is still active.
+      window.setTimeout(() => { void refreshSession(); }, 0);
     }
   });
   refreshSession();

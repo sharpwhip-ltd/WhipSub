@@ -75,3 +75,7 @@ The service worker caches only the public application shell and its allowlisted 
 
 ### Static-page security policy
 The 404, Help Centre, privacy, terms and refund pages now apply a restrictive meta Content Security Policy that disallows scripts and network connections, plus a strict-origin referrer policy. CI checks these policies for every static information page. The main application has a separate policy allowing only its required Supabase and CDN connections. Hosting-level HTTP response headers remain a production configuration task.
+
+
+### Authentication event handling
+Supabase auth-state events schedule the account/session refresh after the auth callback returns. This avoids re-entering Supabase Auth while its internal event/lock handling is active. CI checks this source-level contract; a real-browser sign-in, sign-out and recovery-link walkthrough is still required.

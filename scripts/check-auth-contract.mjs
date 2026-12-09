@@ -43,6 +43,14 @@ assert.match(app, /if \(value === null \|\| value === undefined \|\| value === "
 assert.match(app, /receipt\.supplier_reference \?\? "Not provided"/, "missing supplier references need a safe display fallback");
 assert.match(app, /receipt\.receipt_number \?\? "Receipt number unavailable"/, "missing receipt numbers need a safe display fallback");
 
+
+const authCallbackStart = app.indexOf("client.auth.onAuthStateChange(event =>");
+const authCallbackEnd = app.indexOf("});", authCallbackStart);
+assert.ok(authCallbackStart >= 0 && authCallbackEnd > authCallbackStart, "auth state callback must be present");
+const authCallback = app.slice(authCallbackStart, authCallbackEnd);
+assert.match(authCallback, /window\.setTimeout\(\(\) => \{ void refreshSession\(\); \}, 0\)/, "session refresh must run after the auth callback returns");
+assert.doesNotMatch(authCallback, /(?<!setTimeout\(\(\) => \{ void )refreshSession\(\);/, "auth callback must not synchronously re-enter session lookup");
+
 console.log("WhipSub customer authentication safety contract passed.");
 
 assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");

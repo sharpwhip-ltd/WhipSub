@@ -77,7 +77,7 @@
 - [x] Password-reset request and password-update UI added; Supabase redirect allowlisting and real email delivery still require configuration and end-to-end testing.
 - [x] Customer receipt RLS test (two separate customers plus client-write denial) passed in CI.
 - [x] Mobile breakpoints and narrow-screen layout rules are covered by source-level CI checks; actual device/browser visual QA remains outstanding.
-- [x] Password recovery controls and Supabase recovery events are implemented; production redirect allowlisting and real email delivery still require an end-to-end test.
+- [x] Password recovery controls and Supabase recovery events are implemented; auth-state refreshes are deferred until after event callbacks return; production redirect allowlisting and real email delivery still require an end-to-end test.
 - [x] Service worker uses network-first navigation/app assets and a cached-shell fallback; offline/install/update behaviour still requires real-browser QA.
 - [x] Secure adult owner onboarding and privileged-role provisioning requirements documented in OWNER_ONBOARDING.md.
 - [x] Service worker now prefers fresh navigation and app assets online, with cached-shell fallback offline.
