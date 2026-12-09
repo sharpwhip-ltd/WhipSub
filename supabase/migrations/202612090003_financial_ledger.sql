@@ -25,7 +25,7 @@ values
   ('payouts_payable', 'Approved payouts payable', 'liability', 'credit', 'Approved business payouts awaiting settlement.'),
   ('customer_wallet_liability', 'Customer wallet balances', 'liability', 'credit', 'Customer-owned wallet balances; not business revenue.'),
   ('service_revenue', 'Service revenue', 'income', 'credit', 'Revenue earned from completed services.'),
-  ('sales_refunds', 'Sales refunds and reversals', 'income', 'debit', 'Contra-revenue for refunds and reversals against service sales.'),
+  ('sales_refunds', 'Sales refunds and reversals', 'income', 'credit', 'Contra-revenue for refunds and reversals against service sales.'),
   ('supplier_cost_expense', 'Supplier service costs', 'expense', 'debit', 'Verified cost of services delivered to customers.'),
   ('payment_processing_fee_expense', 'Payment processing fees', 'expense', 'debit', 'Provider fees charged for payment collection or settlement.'),
   ('operating_expense', 'Operating expenses', 'expense', 'debit', 'Verified business operating expenses.'),
@@ -166,8 +166,12 @@ begin
     raise exception 'Journal debits and credits must be equal and greater than zero';
   end if;
 
+  if (p_source_provider is null) <> (p_source_event_id is null) then
+    raise exception 'Source provider and source event ID must be supplied together';
+  end if;
+
   v_payload_hash := encode(
-    extensions.digest(
+    digest(
       convert_to(
         jsonb_build_object(
           'description', trim(p_description),
