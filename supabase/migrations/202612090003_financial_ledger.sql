@@ -150,6 +150,7 @@ begin
     left join public.financial_accounts a on a.code = x.account_code and a.enabled
     where x.account_code is null
        or a.code is null
+       or x.side is null
        or x.side not in ('debit','credit')
        or x.amount_kobo is null
        or x.amount_kobo <= 0
