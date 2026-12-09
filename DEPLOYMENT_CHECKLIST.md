@@ -12,7 +12,16 @@
 - [ ] New customer receipt migration reviewed and applied once
 - [ ] Owner access/notification migration reviewed and applied once
 - [ ] Double-entry financial ledger migration reviewed and applied once
+- [ ] Apply new migrations in order: 001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation
 - [ ] Order verification guard migration reviewed and applied once
+- [ ] Provider event processing migration reviewed and applied once
+- [ ] Refund/expense workflow migration reviewed and applied once
+- [ ] Provider-event/ledger reconciliation view migration reviewed and applied once
+- [ ] Refund requests verified against original successful order and capped at original amount
+- [ ] Refund/expense approval tested with requester/reviewer separation
+- [ ] Settlement confirmation tested only with owner-authorised verified provider evidence
+- [ ] Finance operation requests and decisions appear in restricted audit logs
+- [ ] Provider-event reconciliation view checked for unmatched events and journals
 - [ ] Ledger posting function tested for balanced entries, duplicate events and idempotency-key conflicts
 - [ ] Successful-order guard tested to reject payment-only, supplier-only and unverified orders
 - [ ] Verified payment and supplier evidence cannot be edited or replaced after first recording
