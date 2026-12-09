@@ -17,7 +17,7 @@
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
 - [x] Existing Supabase project connected; original core migration applied once (do not rerun)
-- [x] All nine new migrations replayed successfully in an isolated local Supabase CI database; 52 pgTAP assertions passed
+- [x] All nine new migrations replayed successfully in an isolated local Supabase CI database; 54 pgTAP assertions passed
 - [ ] Apply reviewed migrations to the intended production project only after eligible-adult approval, backup, project/history confirmation and production-specific review
 - [ ] New customer receipt migration reviewed and applied once
 - [ ] Trusted receipt-creation migration (008) reviewed and applied once, after order guards and provider-event prerequisites
@@ -72,7 +72,7 @@
 
 ## Local CI validation completed on 2026-12-09 — not production approval
 - [x] Fresh disposable local Supabase database replayed the core migration and all nine new migrations in timestamp order. This is not an application to the connected production database.
-- [x] pgTAP suite passed: 39 financial/permission assertions, 10 runtime role/MFA-isolation assertions and 3 customer-receipt ownership/write-denial assertions (52 total).
+- [x] pgTAP suite passed: 39 financial/permission assertions, 12 runtime role/MFA-isolation assertions and 3 customer-receipt ownership/write-denial assertions (54 total).
 - [x] Owner, finance, support and ordinary-customer notification visibility tested using disposable local identities.
 - [x] Owner/finance access to financial-account definitions and support/customer denial tested under authenticated RLS.
 - [x] Frontend syntax, protected dashboard wiring and migration-presence checks passed in GitHub Actions.

@@ -8,7 +8,7 @@
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
 - Nine database migrations replay successfully from scratch in an isolated local Supabase environment.
-- 52 pgTAP assertions pass: 39 financial/permission checks, 10 runtime role/MFA-isolation checks and 3 receipt ownership/client-write checks.
+- 54 pgTAP assertions pass: 39 financial/permission checks, 12 runtime role/MFA-isolation checks and 3 receipt ownership/client-write checks.
 - CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 

@@ -15,10 +15,16 @@ assert.match(app, /client\.auth\.mfa\.getAuthenticatorAssuranceLevel\(\)/,
   "owner dashboard must verify Supabase Auth MFA assurance");
 assert.match(app, /currentLevel !== "aal2"/,
   "owner dashboard must fail closed unless current assurance is AAL2");
+const mfaGate = app.indexOf('currentLevel !== "aal2"');
+const financialQuery = app.indexOf('from("owner_financial_summary")');
+const notificationQuery = app.indexOf('from("owner_notifications")');
+assert.ok(mfaGate >= 0 && financialQuery > mfaGate && notificationQuery > mfaGate,
+  "MFA assurance must be checked before any privileged financial or notification query");
 assert.match(app, /Private notifications are hidden until multi-factor authentication is verified/,
   "staff notifications must remain hidden before MFA verification");
 assert.match(tests, /select plan\(10\)/, "owner RLS test plan must include MFA denial assertions");
 assert.match(tests, /"aal":"aal1"/, "RLS tests must include an AAL1 staff identity");
+assert.match(tests, /AAL claim is missing/, "RLS tests must include an absent-assurance-claim case");
 assert.match(tests, /"aal":"aal2"/, "RLS tests must use AAL2 for permitted staff access");
 assert.match(tests, /owner role does not grant privileged access without verified AAL2/,
   "RLS tests must prove AAL1 staff access is denied");
