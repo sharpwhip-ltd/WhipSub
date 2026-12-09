@@ -65,7 +65,8 @@
     if (code === "invalid_credentials" || details.includes("invalid login credentials")) return "The email address or password is incorrect.";
     if (code === "email_not_confirmed" || details.includes("email not confirmed")) return "Please verify your email address before signing in.";
     if (code === "user_already_exists" || details.includes("user already registered")) return "An account may already exist for this email. Try signing in or resetting your password.";
-    if (code === "weak_password" || details.includes("password should be")) return "Choose a stronger password with at least 8 characters.";
+    if (code === "weak_password" || details.includes("password should be") || details.includes("at least 8 characters")) return "Choose a stronger password with at least 8 characters.";
+    if (details.includes("new passwords do not match")) return "The new passwords do not match. Check both fields and try again.";
     if (Number(error?.status) === 429 || /rate.?limit|too many requests/.test(details)) return "Too many attempts. Please wait a little before trying again.";
     return fallback;
   }
@@ -538,6 +539,8 @@
     } catch (err) {
       message(authErrorMessage(err), true);
     } finally {
+      $("password").value = "";
+      $("confirmPassword").value = "";
       $("authSubmit").disabled = false;
       $("authForm").removeAttribute("aria-busy");
     }
@@ -560,8 +563,22 @@
   $("forgotPassword").addEventListener("click", () => setMode("forgot"));
   $("resendSignupVerification").addEventListener("click", () => resendVerificationEmail($("email").value));
   $("accountResendVerification").addEventListener("click", async () => {
-    const { data: { session } } = await client.auth.getSession();
-    await resendVerificationEmail(session?.user?.email || "");
+    if (!client) {
+      $("accountMessage").textContent = "Account setup is not connected yet.";
+      return;
+    }
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      const email = session?.user?.email || "";
+      if (!email) {
+        $("accountMessage").textContent = "Please sign in again before requesting another verification email.";
+        return;
+      }
+      await resendVerificationEmail(email);
+    } catch (error) {
+      $("accountMessage").textContent = authErrorMessage(error, "Could not check your account. Refresh the page and try again.");
+    }
   });
   $("refreshReceipts").addEventListener("click", async () => {
     if (!client) {

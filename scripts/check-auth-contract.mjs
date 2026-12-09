@@ -19,6 +19,13 @@ assert.match(app, /Sign-in status unavailable\./, "session lookup failure must f
 assert.match(app, /await loadReceipts\(null\);[\s\S]*?await loadOwnerDashboard\(null\);/, "session lookup failure must clear private customer and owner data");
 assert.match(app, /setAttribute\("aria-busy", "true"\)/, "auth form must announce pending work");
 assert.match(app, /removeAttribute\("aria-busy"\)/, "auth form must clear pending state");
+assert.match(app, /details\.includes\("new passwords do not match"\)/, "password confirmation errors need a useful customer message");
+assert.match(app, /\$\("password"\)\.value = "";[\s\S]*?\$\("confirmPassword"\)\.value = "";/, "password fields must be cleared after submission");
+assert.match(app, /accountResendVerification[\s\S]*?if \(error\) throw error;[\s\S]*?catch \(error\)/, "account verification resend must handle session lookup failures");
+assert.match(html, /id="serviceSearch"[^>]*aria-controls="serviceGrid"/, "catalogue search must identify the results region");
+assert.match(html, /class="service-filters"[^>]*aria-controls="serviceGrid"/, "category filters must identify the results region");
+assert.match(html, /id="serviceEmpty" role="status" aria-live="polite"/, "empty search state must be announced");
+assert.match(html, /id="confirmPassword"[^>]*aria-describedby="authMessage"/, "password confirmation must reference validation feedback");
 assert.match(html, /role="group" aria-label="Choose account access mode"/, "auth mode controls need an accessible group label");
 assert.match(html, /id="email"[^>]*aria-describedby="authMessage"/, "email input must reference its status message");
 assert.match(html, /id="password"[^>]*aria-describedby="authMessage"/, "password input must reference its status message");

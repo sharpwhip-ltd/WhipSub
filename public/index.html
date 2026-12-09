@@ -176,9 +176,9 @@
       <div class="service-tools">
         <label class="service-search" for="serviceSearch">
           <span>Search the catalogue</span>
-          <input id="serviceSearch" type="search" placeholder="Try airtime, electricity, hosting…" autocomplete="off" aria-describedby="serviceCount">
+          <input id="serviceSearch" type="search" placeholder="Try airtime, electricity, hosting…" autocomplete="off" aria-describedby="serviceCount" aria-controls="serviceGrid">
         </label>
-        <div class="service-filters" role="group" aria-label="Filter services by category">
+        <div class="service-filters" role="group" aria-label="Filter services by category" aria-controls="serviceGrid">
           <button class="filter-chip active" type="button" data-service-filter="all" aria-pressed="true">All services</button>
           <button class="filter-chip" type="button" data-service-filter="mobile" aria-pressed="false">Mobile</button>
           <button class="filter-chip" type="button" data-service-filter="bills" aria-pressed="false">Bills & utilities</button>
@@ -187,7 +187,7 @@
         <p class="service-count" id="serviceCount" role="status" aria-live="polite" aria-atomic="true">Showing all 16 services</p>
       </div>
 
-      <div class="service-grid">
+      <div class="service-grid" id="serviceGrid">
         <article class="service-card" data-category="mobile">
           <span class="service-icon">↗</span>
           <h3>Airtime</h3>
@@ -235,7 +235,7 @@
         <article class="service-card" data-category="digital"><span class="service-icon">✎</span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
         <article class="service-card" data-category="mobile"><span class="service-icon">◎</span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
       </div>
-      <div class="service-empty" id="serviceEmpty" hidden>
+      <div class="service-empty" id="serviceEmpty" role="status" aria-live="polite" aria-atomic="true" hidden>
         <strong>No matching services</strong>
         <p>Try another search term or choose a different category.</p>
       </div>
@@ -349,7 +349,7 @@
   <form id="authForm">
     <label>Email address<input type="email" id="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="authMessage" required></label>
     <label id="passwordWrap">Password<input type="password" id="password" minlength="8" autocomplete="current-password" aria-describedby="authMessage" required></label>
-    <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password"></label>
+    <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password" aria-describedby="authMessage"></label>
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
     <div class="auth-links"><button class="auth-link" id="forgotPassword" type="button">Forgot password?</button><button class="auth-link" id="resendSignupVerification" type="button">Resend verification email</button></div>

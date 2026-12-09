@@ -103,6 +103,9 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [x] Authentication errors are mapped to customer-safe messages; unverified session-check failures hide account/receipt data.
 - [x] Auth form mode controls, field descriptions and dynamic error announcements have accessible semantics.
 - [x] CI runs a dedicated customer-authentication safety contract check.
+- [x] Password confirmation errors have customer-friendly feedback; password inputs are cleared after submission.
+- [x] Signed-in verification resend handles session lookup errors without an unhandled promise.
+- [x] Catalogue search and category filters identify their result region; the empty-results state is announced to assistive technology.
 - [x] Receipt history includes a manual refresh control and retains the trusted-receipts-only query.
 - [x] Homepage links directly to the Help Centre and communicates that no verified support channel is accepting requests yet.
 - [x] CI checks the customer account controls, receipt refresh behaviour, support page, and visible draft-only legal page notices.
