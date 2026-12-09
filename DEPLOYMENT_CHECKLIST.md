@@ -33,14 +33,14 @@
 - [ ] Financial reports reconciled against verified provider settlements and bank statements
 - [ ] Daily/monthly revenue, supplier costs, fees, refunds, expenses and reserves reconciled
 - [ ] Available cash independently reconciled before any payout decision
-- [ ] First owner role provisioned securely by eligible adult through trusted admin process
+- [ ] First owner role provisioned securely by eligible adult through trusted admin process (see OWNER_ONBOARDING.md)
 - [ ] Private owner dashboard verified to appear only for authorised roles
 - [ ] Owner/finance financial cards and daily reports tested against RLS
 - [ ] Admin/support notification-only access tested against RLS
 - [ ] Admin role policies tested with owner, finance, support and ordinary customer accounts
 - [ ] Owner notifications tested with verified source events and role isolation
 - [ ] Payout account storage replaced with real encryption before any owner withdrawal dashboard access
-- [ ] Customer receipt history RLS test added for two separate customer accounts; awaiting CI execution
+- [ ] Customer receipt history RLS test (supabase/tests/customer_receipt_access.test.sql) passes in CI for two separate customer accounts and client-write denial
 - [ ] Service catalogue layout and all 16 proposed cards tested on mobile and desktop
 - [ ] Receipt creation tested only after verified payment and supplier delivery
 - [ ] Print/save PDF and WhatsApp receipt sharing tested
@@ -71,6 +71,9 @@
 - [x] Password-reset request and password-update UI added; Supabase redirect allowlisting and real email delivery still require configuration and end-to-end testing.
 - [ ] New customer receipt RLS test (two separate customers plus client-write denial) must pass in CI before marking receipt isolation complete.
 - [x] Mobile breakpoints and narrow-screen layout rules are covered by source-level CI checks; actual device/browser visual QA remains outstanding.
+- [x] Password recovery controls and Supabase recovery events are implemented; production redirect allowlisting and real email delivery still require an end-to-end test.
+- [x] Service worker uses network-first navigation/app assets and a cached-shell fallback; offline/install/update behaviour still requires real-browser QA.
+- [x] Secure adult owner onboarding and privileged-role provisioning requirements documented in OWNER_ONBOARDING.md.
 - [x] Service worker now prefers fresh navigation and app assets online, with cached-shell fallback offline.
 - [ ] Repeat approved migration review and tests against the exact production schema before any live migration.
 - [ ] Production deployment and payment activation remain blocked pending adult account-holder approval, provider approvals, signed webhook verification, payout-account encryption, and end-to-end sandbox tests.
