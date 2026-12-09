@@ -38,8 +38,10 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 - Referral programme: schema only; eligibility/crediting logic not activated.
 - Admin portal: not included as a finished admin interface.
 - Receipt database migration: `supabase/migrations/202612090001_customer_receipts.sql` is new and has not been applied. It allows customers to read only their own receipts; client-side inserts are denied. A trusted server function must create a receipt only after a successful order and confirmed supplier delivery.
+- Owner access/notification migration: `supabase/migrations/202612090002_owner_access_notifications.sql` adds a security-definer role-check helper, role-limited read policies, and private role-targeted notifications. It has not been applied. No client can assign admin roles or create notifications. The first owner role must be provisioned by an eligible adult through a trusted, audited Supabase administrative process; never expose service-role credentials in the browser.
+- The existing `payout_accounts.account_number_encrypted` field is not encrypted despite its name, so it is deliberately excluded from privileged dashboard reads. A proper encrypted payout-account design is still required.
 - OTP via SMS: not included; email verification can be configured through Supabase.
 
 The GitHub Pages workflow now grants `actions: read` so the deploy action can query the uploaded `github-pages` artifact. The earlier failed run successfully uploaded the artifact but the deploy step could not see it through the Actions API. Re-run after merging the workflow fix to verify.
 
-See `DEPLOYMENT_CHECKLIST.md` before launch.
+Apply new migrations only once and in timestamp order after review. Do not rerun the core migration. See `DEPLOYMENT_CHECKLIST.md` before launch.
