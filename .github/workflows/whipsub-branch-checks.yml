@@ -92,7 +92,7 @@ jobs:
             }
           }
           for (const check of [
-            'select plan(14)',
+            'select plan(13)',
             'available cash subtracts obligations without double-counting reserves',
             'customers cannot post financial journals',
             'signed-in customers cannot create receipts directly'
@@ -101,6 +101,21 @@ jobs:
               throw new Error('Database regression test missing: ' + check);
             }
           }
+          const declaredPlan = databaseTests.match(/select\\s+plan\\((\\d+)\\)/i);
+          const assertionCount = (databaseTests.match(/select\\s+ok\\s*\\(/gi) || []).length;
+          if (!declaredPlan || Number(declaredPlan[1]) !== assertionCount) {
+            throw new Error('pgTAP plan must equal the actual assertion count; declared=' + (declaredPlan?.[1] ?? 'missing') + ', actual=' + assertionCount);
+          }
+          for (const column of [
+            'provider_clearing_kobo',
+            'settled_bank_cash_kobo',
+            'restricted_reserve_kobo',
+            'outstanding_obligations_kobo',
+            'estimated_available_bank_cash_kobo'
+          ]) {
+            if (!ledger.includes('as ' + column)) throw new Error('Owner financial summary missing column: ' + column);
+          }
+
           if (ledger.includes("- coalesce(sum(balance_kobo) filter (where code = 'cash_restricted_reserve')")) {
             throw new Error('Available cash must not subtract the separately tracked reserve twice');
           }
