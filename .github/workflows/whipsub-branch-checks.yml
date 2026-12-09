@@ -49,7 +49,8 @@ jobs:
             'Financial ledger records are immutable',
             'estimated_available_bank_cash_kobo',
             "- coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0)",
-            'owner_financial_daily_summary'
+            'owner_financial_daily_summary',
+            'owner_financial_monthly_summary'
           ];
           for (const [label, source, checks] of [
             ['owner access', owner, ownerChecks],
@@ -81,6 +82,7 @@ jobs:
             '.from("admin_users")',
             '.from("owner_financial_summary")',
             '.from("owner_financial_daily_summary")',
+            '.from("owner_financial_monthly_summary")',
             '.from("owner_notifications")'
           ]) {
             if (!app.includes(query)) throw new Error('Owner dashboard query missing: ' + query);
