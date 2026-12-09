@@ -32,6 +32,29 @@ jobs:
           node --check public/app.js
           node --check public/sw.js
           node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const migration = fs.readFileSync('supabase/migrations/202612090002_owner_access_notifications.sql', 'utf8');
+          const required = [
+            'security definer',
+            'set search_path = pg_catalog, public, auth',
+            'revoke all on function public.has_admin_role(text[]) from public, anon',
+            'alter table public.owner_notifications enable row level security',
+            'grant select, insert, update on public.owner_notifications to service_role'
+          ];
+          for (const fragment of required) {
+            if (!migration.toLowerCase().includes(fragment.toLowerCase())) {
+              throw new Error('Owner security migration is missing: ' + fragment);
+            }
+          }
+          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(migration)) {
+            throw new Error('Client write policy detected in owner security migration');
+          }
+          const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
+          if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
+            throw new Error('Receipt validation is not restricted to service_role');
+          }
+          NODE
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
