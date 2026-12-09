@@ -130,6 +130,11 @@
     return Number.isNaN(date.getTime()) ? "Date unavailable" :
       date.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
   }
+  function displayReportPeriod(value, options, fallback) {
+    if (value === null || value === undefined || value === "") return fallback;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? fallback : date.toLocaleDateString("en-NG", options);
+  }
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -387,7 +392,7 @@
           const row = document.createElement("div");
           row.className = "owner-daily-row";
           const date = document.createElement("strong");
-          date.textContent = new Date(day.business_date + "T00:00:00").toLocaleDateString("en-NG", { dateStyle: "medium" });
+          date.textContent = displayReportPeriod(day.business_date + "T00:00:00", { dateStyle: "medium" }, "Date unavailable");
           const figures = document.createElement("span");
           figures.textContent = "Revenue " + formatKobo(day.service_revenue_kobo) +
             " · Refunds " + formatKobo(day.refunds_kobo) +
@@ -414,7 +419,7 @@
           const row = document.createElement("div");
           row.className = "owner-daily-row";
           const date = document.createElement("strong");
-          date.textContent = new Date(month.business_month + "T00:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+          date.textContent = displayReportPeriod(month.business_month + "T00:00:00", { month: "long", year: "numeric" }, "Month unavailable");
           const figures = document.createElement("span");
           figures.textContent = "Revenue " + formatKobo(month.service_revenue_kobo) +
             " · Refunds " + formatKobo(month.refunds_kobo) +

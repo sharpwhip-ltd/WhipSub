@@ -11,7 +11,7 @@ Scope: repository code and automated checks on the development branch. This is a
 - GitHub Actions checks that the policy exists and rejects wildcard script sources and `unsafe-eval`.
 - New-tab links are checked for opener isolation; the receipt WhatsApp link uses `noopener noreferrer`, and the receipt print window clears its opener.
 - Receipt print markup HTML-escapes customer and supplier references before writing the printable document.
-- Receipt and owner-dashboard money displays reject missing, non-integer, or unsafe kobo values instead of silently displaying zero or an invalid currency amount; missing timestamps and receipt references use explicit unavailable labels.
+- Receipt and owner-dashboard money displays reject missing, non-integer, or unsafe kobo values instead of silently displaying zero or an invalid currency amount; receipt timestamps, daily report dates and monthly report periods use explicit unavailable labels when missing or malformed.
 - Auth-state callbacks defer follow-up session queries until after the callback returns, avoiding re-entry into Supabase Auth during its event/lock handling; CI checks this source-level contract.
 - Closing the customer authentication dialog clears password, confirmation-password and registration-name fields so dismissed forms do not retain those values in hidden inputs.
 - The browser contains only the Supabase publishable key. Privileged database and provider credentials must remain server-side.

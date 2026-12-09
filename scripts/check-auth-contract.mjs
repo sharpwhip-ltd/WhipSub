@@ -60,6 +60,11 @@ assert.match(closeHandler, /\$\("password"\)\.value = ""/, "closing auth dialog 
 assert.match(closeHandler, /\$\("confirmPassword"\)\.value = ""/, "closing auth dialog must clear confirmation password");
 assert.match(closeHandler, /\$\("fullName"\)\.value = ""/, "closing auth dialog must clear personal registration data");
 
+
+assert.match(app, /function displayReportPeriod\(value, options, fallback\)/, "owner report periods must use a validated date formatter");
+assert.match(app, /displayReportPeriod\(day\.business_date \+ "T00:00:00", \{ dateStyle: "medium" \}, "Date unavailable"\)/, "invalid daily report dates must show a safe fallback");
+assert.match(app, /displayReportPeriod\(month\.business_month \+ "T00:00:00", \{ month: "long", year: "numeric" \}, "Month unavailable"\)/, "invalid monthly report dates must show a safe fallback");
+
 console.log("WhipSub customer authentication safety contract passed.");
 
 assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");

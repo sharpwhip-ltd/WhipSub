@@ -83,3 +83,7 @@ Supabase auth-state events schedule the account/session refresh after the auth c
 
 ### Authentication dialog privacy
 Closing the customer authentication dialog clears password, password-confirmation and registration-name fields. CI checks that dismissal cleanup remains in place.
+
+
+### Owner report date handling
+Daily and monthly report periods are validated before display. Missing or malformed period values show clear unavailable labels instead of browser-specific invalid-date text; CI checks both report paths.
