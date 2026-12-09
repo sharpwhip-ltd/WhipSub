@@ -87,8 +87,14 @@ create table public.owner_notifications (
   related_order_id uuid references public.orders(id) on delete set null,
   dedupe_key text unique,
   created_at timestamptz not null default now(),
-  read_at timestamptz
+  read_at timestamptz,
+  constraint owner_notifications_source_pair_check
+    check ((source_provider is null) = (source_event_id is null))
 );
+
+create unique index owner_notifications_source_role_unique
+  on public.owner_notifications(source_provider, source_event_id, recipient_role)
+  where source_provider is not null and source_event_id is not null;
 
 create index owner_notifications_role_created_idx
   on public.owner_notifications(recipient_role, created_at desc);
