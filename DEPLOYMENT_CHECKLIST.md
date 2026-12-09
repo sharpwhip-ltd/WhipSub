@@ -17,6 +17,9 @@
 - [ ] Successful-order guard tested to reject payment-only, supplier-only and unverified orders
 - [ ] Verified payment and supplier evidence cannot be edited or replaced after first recording
 - [ ] Order status and evidence transitions appear in restricted audit logs
+- [ ] Provider event registry tested for duplicate delivery, payload-digest mismatch and concurrent claims
+- [ ] Expired event lease can be reclaimed and old claim token cannot complete the event
+- [ ] Raw webhook payloads and provider secrets are not stored in event registry
 - [ ] Financial reports reconciled against verified provider settlements and bank statements
 - [ ] Daily/monthly revenue, supplier costs, fees, refunds, expenses and reserves reconciled
 - [ ] Available cash independently reconciled before any payout decision
