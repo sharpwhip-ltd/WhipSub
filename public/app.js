@@ -7,6 +7,7 @@
   const client = configured ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   let mode = "login";
   let receiptRequest = 0;
+  let ownerRequest = 0;
 
   const serviceLabels = {
     airtime: "Airtime",
@@ -171,12 +172,139 @@
       : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
   }
 
+  function formatKobo(value) {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency", currency: "NGN", maximumFractionDigits: 2
+    }).format(Number(value || 0) / 100);
+  }
+  function renderOwnerNotifications(rows) {
+    const list = $("ownerNotificationList");
+    list.replaceChildren();
+    if (!rows?.length) {
+      $("ownerNotificationStatus").textContent = "No owner notifications have been recorded.";
+      return;
+    }
+    $("ownerNotificationStatus").textContent = "Showing the latest " + rows.length + " private notification(s).";
+    rows.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "owner-notification";
+      const heading = document.createElement("div");
+      heading.className = "owner-notification-heading";
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const status = document.createElement("span");
+      status.className = item.verified ? "owner-verified" : "owner-unverified";
+      status.textContent = item.verified ? "Verified source" : "Not verified";
+      heading.append(title, status);
+      const messageText = document.createElement("p");
+      messageText.textContent = item.message;
+      const meta = document.createElement("small");
+      const parts = [String(item.category || "system").toUpperCase(), displayDate(item.created_at)];
+      if (item.source_provider) parts.push(item.source_provider);
+      if (item.amount_kobo !== null && item.amount_kobo !== undefined) parts.push(formatKobo(item.amount_kobo));
+      meta.textContent = parts.join(" · ");
+      card.append(heading, messageText, meta);
+      list.append(card);
+    });
+  }
+  async function loadOwnerDashboard(session) {
+    const requestId = ++ownerRequest;
+    const panel = $("ownerDashboard");
+    const nav = $("ownerNavLink");
+    if (!panel || !nav) return;
+    panel.hidden = true;
+    nav.hidden = true;
+    $("ownerFinancialArea").hidden = true;
+    if (!session || !client) return;
+
+    $("ownerDashboardStatus").textContent = "Checking private workspace permissions…";
+    const { data: roleRow, error: roleError } = await client
+      .from("admin_users")
+      .select("role")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+    if (requestId !== ownerRequest) return;
+    if (roleError) {
+      $("ownerDashboardStatus").textContent = "Private workspace access could not be checked.";
+      return;
+    }
+    if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) return;
+
+    panel.hidden = false;
+    nav.hidden = false;
+    $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access.";
+    if (roleRow.role === "owner" || roleRow.role === "finance") {
+      $("ownerFinancialArea").hidden = false;
+      $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
+      const [summaryResult, dailyResult] = await Promise.all([
+        client.from("owner_financial_summary").select("*").maybeSingle(),
+        client.from("owner_financial_daily_summary").select("*").order("business_date", { ascending: false }).limit(7)
+      ]);
+      if (requestId !== ownerRequest) return;
+      if (summaryResult.error) {
+        $("ownerDashboardStatus").textContent = "Financial reports are awaiting the reviewed database migration and reconciled ledger entries.";
+      } else if (summaryResult.data) {
+        const data = summaryResult.data;
+        $("ownerRevenue").textContent = formatKobo(data.gross_service_revenue_kobo);
+        $("ownerRefunds").textContent = formatKobo(data.refunds_and_reversals_kobo);
+        $("ownerCosts").textContent = formatKobo(data.operating_and_supplier_costs_kobo);
+        $("ownerProfit").textContent = formatKobo(data.net_income_kobo);
+        $("ownerBankCash").textContent = formatKobo(data.settled_bank_cash_kobo);
+        $("ownerAvailableCash").textContent = formatKobo(data.estimated_available_bank_cash_kobo);
+        $("ownerReserves").textContent = formatKobo(data.restricted_reserve_kobo);
+        $("ownerSupplierFunds").textContent = formatKobo(data.supplier_prepaid_kobo);
+      }
+      const dailyList = $("ownerDailyActivity");
+      dailyList.replaceChildren();
+      if (dailyResult.error) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "Daily activity is not available until the ledger migration is applied.";
+        dailyList.append(note);
+      } else if (!dailyResult.data?.length) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "No posted financial activity yet.";
+        dailyList.append(note);
+      } else {
+        dailyResult.data.forEach(day => {
+          const row = document.createElement("div");
+          row.className = "owner-daily-row";
+          const date = document.createElement("strong");
+          date.textContent = new Date(day.business_date + "T00:00:00").toLocaleDateString("en-NG", { dateStyle: "medium" });
+          const figures = document.createElement("span");
+          figures.textContent = "Revenue " + formatKobo(day.service_revenue_kobo) +
+            " · Refunds " + formatKobo(day.refunds_kobo) +
+            " · Expenses " + formatKobo(day.expenses_kobo);
+          row.append(date, figures);
+          dailyList.append(row);
+        });
+      }
+    } else {
+      $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access. Financial reports are limited to owner and finance roles.";
+    }
+
+    const { data: notifications, error: notificationError } = await client
+      .from("owner_notifications")
+      .select("category,severity,title,message,source_provider,verified,amount_kobo,created_at")
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (requestId !== ownerRequest) return;
+    if (notificationError) {
+      $("ownerNotificationStatus").textContent = "Notifications are awaiting the owner-access database migration.";
+      $("ownerNotificationList").replaceChildren();
+      return;
+    }
+    renderOwnerNotifications(notifications || []);
+  }
+
   async function refreshSession() {
     if (!client) {
       $("accountState").textContent = "Account service not configured.";
       $("accountMessage").textContent = "Add your Supabase URL and anon key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
+      await loadOwnerDashboard(null);
       return;
     }
     const { data: { session }, error } = await client.auth.getSession();
@@ -189,12 +317,14 @@
       const { data: profile } = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
       if (profile?.full_name) $("accountState").textContent = `${profile.full_name} — ${session.user.email}`;
       await loadReceipts(session);
+      await loadOwnerDashboard(session);
     } else {
       $("accountState").textContent = "You are not signed in.";
       $("signOut").hidden = true;
       $("accountSignIn").hidden = false;
       $("walletBalance").textContent = "Sign in to view";
       await loadReceipts(null);
+      await loadOwnerDashboard(null);
     }
   }
 
