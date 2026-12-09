@@ -8,6 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://kymzqwnhviwouggtuilc.supabase.co wss://kymzqwnhviwouggtuilc.supabase.co; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="WhipSub — your everyday digital services in one place.">
+  <meta property="og:title" content="WhipSub — Your Digital Hub">
+  <meta property="og:description" content="Explore everyday digital services from one convenient hub. Service availability is clearly shown.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -26,6 +30,7 @@
     <a href="#dashboard">Home</a>
     <a href="#services">Services</a>
     <a href="#activity">Transactions</a>
+    <a href="#faq">FAQs</a>
   </nav>
   <div class="top-actions">
     <a class="help-link" href="#support">Help & support</a>
@@ -44,7 +49,8 @@
     <a class="side-link" id="ownerNavLink" href="#ownerDashboard" hidden><span>◇</span> Owner centre</a>
     <div class="sidebar-divider"></div>
     <p class="side-label">HELP CENTRE</p>
-    <a class="side-link" href="#support"><span>?</span> Help & support</a>
+    <a class="side-link" href="#faq"><span>?</span> FAQs</a>
+    <a class="side-link" href="#support"><span>◉</span> Help & support</a>
     <div class="sidebar-note">
       <span class="sidebar-note-icon">✦</span>
       <strong>WhipSub</strong>
@@ -260,6 +266,38 @@
       </div>
     </section>
 
+    <section class="faq-section" id="faq" aria-labelledby="faqTitle">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">GOOD TO KNOW</span>
+          <h2 id="faqTitle">Frequently asked questions</h2>
+        </div>
+        <span class="section-caption">Clear answers while we prepare for launch</span>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Can I place an order right now?</summary>
+          <p>Not yet. Purchases remain disabled while approved service providers, integrations and end-to-end tests are being completed.</p>
+        </details>
+        <details class="faq-item">
+          <summary>When will an order count as completed?</summary>
+          <p>Only after payment is verified by the payment provider and delivery is confirmed by the service supplier. A customer receipt is created from that verified record.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I fund or withdraw from my WhipSub wallet?</summary>
+          <p>No. Wallet funding and withdrawals are not active. The balance area is informational until the required financial services are approved and tested.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are all services in the catalogue available?</summary>
+          <p>No. Items marked Coming soon or Not activated are not available to purchase. Availability depends on verified suppliers and any required authorisations.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Where can I get help?</summary>
+          <p>Customer support details will be published here before services are opened to customers. Do not send passwords, one-time codes or banking credentials to anyone claiming to represent WhipSub.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="support-section" id="support">
       <div>
         <span class="eyebrow">WE'RE BUILDING FOR YOU</span>
@@ -282,6 +320,7 @@
   <a href="#dashboard"><span>⌂</span>Home</a>
   <a href="#services"><span>▦</span>Services</a>
   <a href="#activity"><span>◷</span>Activity</a>
+  <a href="#faq"><span>?</span>FAQs</a>
   <a href="#account"><span>○</span>Account</a>
 </nav>
 
