@@ -15,7 +15,9 @@ alter table public.orders
   check (
     (payment_provider is null and payment_provider_reference is null and payment_verified_at is null)
     or
-    (length(trim(payment_provider)) > 0
+    (payment_provider is not null
+      and length(trim(payment_provider)) > 0
+      and payment_provider_reference is not null
       and length(trim(payment_provider_reference)) > 0
       and payment_verified_at is not null)
   ),
@@ -23,7 +25,9 @@ alter table public.orders
   check (
     (supplier_provider is null and supplier_reference is null and supplier_delivered_at is null)
     or
-    (length(trim(supplier_provider)) > 0
+    (supplier_provider is not null
+      and length(trim(supplier_provider)) > 0
+      and supplier_reference is not null
       and length(trim(supplier_reference)) > 0
       and supplier_delivered_at is not null)
   );
