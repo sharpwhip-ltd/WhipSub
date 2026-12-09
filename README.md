@@ -47,4 +47,4 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 
 The GitHub Pages workflow now grants `actions: read` so the deploy action can query the uploaded `github-pages` artifact. The earlier failed run successfully uploaded the artifact but the deploy step could not see it through the Actions API. Re-run after merging the workflow fix to verify.
 
-Apply new migrations only once and in timestamp order after review. Do not rerun the core migration. See `DEPLOYMENT_CHECKLIST.md` before launch.
+A development-branch GitHub Actions workflow checks JavaScript syntax, migration safeguards, protected dashboard data connections and the 16-card catalogue without deploying the branch to the live site. Apply new migrations only once and in timestamp order after review. Do not rerun the core migration. See `DEPLOYMENT_CHECKLIST.md` before launch.
