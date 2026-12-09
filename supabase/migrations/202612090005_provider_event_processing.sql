@@ -83,7 +83,7 @@ begin
   end if;
 
   if existing.lease_expires_at > now() then
-    return query select false, existing.id, existing.attempt_count;
+    return query select false, existing.id, existing.attempt_count, existing.lease_token;
     return;
   end if;
 
@@ -128,7 +128,8 @@ begin
       lease_expires_at = now()
   where id = p_receipt_id
     and processing_status = 'processing'
-    and lease_token = p_claim_token;
+    and lease_token = p_claim_token
+    and lease_expires_at > now();
 
   get diagnostics updated_count = row_count;
   return updated_count = 1;
