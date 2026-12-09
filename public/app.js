@@ -78,14 +78,14 @@
       $("transactionStatus").textContent = "Allow pop-ups to print or save this receipt as PDF.";
       return;
     }
-    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>WhipSub receipt</title>
-      <style>body{font:15px Arial,sans-serif;color:#171717;padding:32px}.receipt-print{max-width:620px;margin:auto}.receipt-brand{font-weight:900;letter-spacing:3px;color:#8a682c}.receipt-number{font-family:monospace;color:#555}hr{border:0;border-top:1px solid #ddd;margin:22px 0}p{line-height:1.6}@media print{body{padding:0}}</style>
-      </head><body>${receiptMarkup(receipt)}</body></html>`);
-    printWindow.document.close();
     printWindow.addEventListener("load", () => {
       printWindow.focus();
       printWindow.print();
     });
+    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>WhipSub receipt</title>
+      <style>body{font:15px Arial,sans-serif;color:#171717;padding:32px}.receipt-print{max-width:620px;margin:auto}.receipt-brand{font-weight:900;letter-spacing:3px;color:#8a682c}.receipt-number{font-family:monospace;color:#555}hr{border:0;border-top:1px solid #ddd;margin:22px 0}p{line-height:1.6}@media print{body{padding:0}}</style>
+      </head><body>${receiptMarkup(receipt)}</body></html>`);
+    printWindow.document.close();
   }
   function renderReceipts(receipts) {
     const list = $("transactionList");
