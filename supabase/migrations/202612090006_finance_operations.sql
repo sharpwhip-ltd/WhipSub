@@ -114,6 +114,20 @@ begin
     raise exception 'Invalid finance operation request';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(trim(p_idempotency_key), 0));
+  select * into existing from public.finance_operations where idempotency_key = trim(p_idempotency_key);
+  if found then
+    if existing.operation_type is distinct from p_operation_type
+       or existing.amount_kobo is distinct from p_amount_kobo
+       or existing.related_order_id is distinct from p_related_order_id
+       or existing.payee_label is distinct from trim(p_payee_label)
+       or existing.reason is distinct from trim(p_reason)
+       or existing.requested_by is distinct from p_actor_user_id then
+      raise exception 'Finance idempotency key was reused with different request data';
+    end if;
+    return existing.id;
+  end if;
+
   select role into actor_role from public.admin_users where user_id = p_actor_user_id;
   if p_operation_type = 'refund' then
     if p_related_order_id is null then raise exception 'Refund requests require an order'; end if;
