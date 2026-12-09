@@ -368,7 +368,7 @@ jobs:
             if (!app.includes(query)) throw new Error('Owner dashboard query missing: ' + query);
           }
 
-          const start = html.indexOf('<div class="service-grid">');
+          const start = html.indexOf('<div class="service-grid"');
           const end = html.indexOf('</section>', start);
           const cards = (html.slice(start, end).match(/class="service-card"/g) || []).length;
           if (cards !== 16) throw new Error('Expected 16 service cards in the service grid; found ' + cards);
