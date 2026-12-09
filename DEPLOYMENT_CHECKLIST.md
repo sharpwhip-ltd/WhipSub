@@ -8,7 +8,11 @@
 - [x] Supabase auth client integration (requires project config)
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
-- [ ] Supabase project created and migration executed
+- [ ] Supabase project created and core migration executed
+- [ ] New customer receipt migration reviewed and applied once
+- [ ] Customer receipt history tested with RLS using two separate customer accounts
+- [ ] Receipt creation tested only after verified payment and supplier delivery
+- [ ] Print/save PDF and WhatsApp receipt sharing tested
 - [ ] Email verification and password reset configured and tested
 - [ ] Production hosting configured with HTTPS
 - [ ] GitHub Pages deployment re-run after adding Actions artifact read permission
