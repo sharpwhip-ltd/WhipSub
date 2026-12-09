@@ -38,6 +38,7 @@
     <a class="side-link" href="#services"><span>▦</span> All services</a>
     <a class="side-link" href="#activity"><span>◷</span> Transactions</a>
     <a class="side-link" href="#account"><span>○</span> My account</a>
+    <a class="side-link" id="ownerNavLink" href="#ownerDashboard" hidden><span>◇</span> Owner centre</a>
     <div class="sidebar-divider"></div>
     <p class="side-label">HELP CENTRE</p>
     <a class="side-link" href="#support"><span>?</span> Help & support</a>
@@ -95,7 +96,40 @@
       </article>
     </section>
 
-    <section class="quick-section">
+    <section class="owner-section" id="ownerDashboard" hidden aria-labelledby="ownerDashboardTitle">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">PRIVATE WORKSPACE</span>
+        <h2 id="ownerDashboardTitle">Owner control centre</h2>
+      </div>
+      <span class="tag">Authorised access only</span>
+    </div>
+    <p class="small-note" id="ownerDashboardStatus" aria-live="polite">Checking account permissions…</p>
+    <div id="ownerFinancialArea" hidden>
+      <div class="owner-metrics">
+        <article class="owner-metric"><span>Service revenue</span><strong id="ownerRevenue">—</strong></article>
+        <article class="owner-metric"><span>Refunds & reversals</span><strong id="ownerRefunds">—</strong></article>
+        <article class="owner-metric"><span>Supplier & operating costs</span><strong id="ownerCosts">—</strong></article>
+        <article class="owner-metric"><span>Net income to date</span><strong id="ownerProfit">—</strong></article>
+        <article class="owner-metric"><span>Settled bank cash</span><strong id="ownerBankCash">—</strong></article>
+        <article class="owner-metric"><span>Estimated available bank cash</span><strong id="ownerAvailableCash">—</strong></article>
+        <article class="owner-metric"><span>Restricted reserves</span><strong id="ownerReserves">—</strong></article>
+        <article class="owner-metric"><span>Supplier prepaid balance</span><strong id="ownerSupplierFunds">—</strong></article>
+      </div>
+      <p class="small-note">Figures are calculated only from posted ledger entries. Available cash is an accounting estimate, not a live bank balance or withdrawal approval. Reconcile it against verified bank and provider statements.</p>
+      <div class="owner-daily">
+        <h3>Recent daily activity</h3>
+        <div id="ownerDailyActivity" class="owner-daily-list"></div>
+      </div>
+    </div>
+    <div class="owner-notifications">
+      <h3>Private notifications</h3>
+      <p class="small-note" id="ownerNotificationStatus" aria-live="polite">Loading notifications…</p>
+      <div id="ownerNotificationList" class="owner-notification-list"></div>
+    </div>
+  </section>
+
+  <section class="quick-section">
       <div class="section-heading">
         <div>
           <span class="eyebrow">QUICK ACCESS</span>
@@ -158,7 +192,6 @@
           <p>View wallet activity and transaction records.</p>
           <span class="tag">Not activated</span>
         </article>
-      </div>
         <article class="service-card"><span class="service-icon">⌁</span><h3>Broadband subscriptions</h3><p>Internet plans from verified connectivity providers.</p><span class="tag">Coming soon · supplier pending</span></article>
         <article class="service-card"><span class="service-icon">▧</span><h3>Gift cards</h3><p>Eligible digital gift cards from authorised sources.</p><span class="tag">Coming soon · supplier pending</span></article>
         <article class="service-card"><span class="service-icon">⌘</span><h3>Domains</h3><p>Domain registration and renewal services.</p><span class="tag">Coming soon · supplier pending</span></article>
@@ -169,6 +202,7 @@
         <article class="service-card"><span class="service-icon">☁</span><h3>Cloud storage</h3><p>Storage subscriptions from supported providers.</p><span class="tag">Coming soon · supplier pending</span></article>
         <article class="service-card"><span class="service-icon">✎</span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
         <article class="service-card"><span class="service-icon">◎</span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
+      </div>
     </section>
 
     <section class="activity-section" id="activity">
