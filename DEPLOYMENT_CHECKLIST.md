@@ -68,14 +68,14 @@
 
 ## Validation completed on 2026-12-09
 - [x] Fresh local Supabase database replayed the core migration and all eight new migrations in timestamp order.
-- [x] pgTAP suite passed: 39 financial/permission assertions and 8 runtime role-isolation assertions (47 total).
+- [x] pgTAP suite passed: 39 financial/permission assertions, 8 runtime role-isolation assertions and 3 customer-receipt ownership/write-denial assertions (50 total).
 - [x] Owner, finance, support and ordinary-customer notification visibility tested using disposable local identities.
 - [x] Owner/finance access to financial-account definitions and support/customer denial tested under authenticated RLS.
 - [x] Frontend syntax, protected dashboard wiring and migration-presence checks passed in GitHub Actions.
 - [x] GitHub Pages deployment job is restricted to `refs/heads/main`, including manual dispatch; development branches cannot be published through that workflow.
 - [x] Browser configuration uses a public Supabase publishable key only; privileged service-role/provider secrets are not placed in frontend files.
 - [x] Password-reset request and password-update UI added; Supabase redirect allowlisting and real email delivery still require configuration and end-to-end testing.
-- [ ] New customer receipt RLS test (two separate customers plus client-write denial) must pass in CI before marking receipt isolation complete.
+- [x] Customer receipt RLS test (two separate customers plus client-write denial) passed in CI.
 - [x] Mobile breakpoints and narrow-screen layout rules are covered by source-level CI checks; actual device/browser visual QA remains outstanding.
 - [x] Password recovery controls and Supabase recovery events are implemented; production redirect allowlisting and real email delivery still require an end-to-end test.
 - [x] Service worker uses network-first navigation/app assets and a cached-shell fallback; offline/install/update behaviour still requires real-browser QA.
@@ -96,3 +96,13 @@
 
 ## Launch rule
 Do not enable payments or accept customer funds until all relevant provider integrations are complete and end-to-end tested.
+
+
+## Customer account and support UX follow-up
+- [x] Account overview displays email and verification status, with a Supabase Auth resend-verification action.
+- [x] Receipt history includes a manual refresh control and retains the trusted-receipts-only query.
+- [x] Homepage links directly to the Help Centre and communicates that no verified support channel is accepting requests yet.
+- [x] CI checks the customer account controls, receipt refresh behaviour, support page, and visible draft-only legal page notices.
+- [ ] Test registration, confirmation-email resend, password recovery, sign-in/out and session expiry with an approved test inbox in the production browser origin.
+- [ ] Complete keyboard/screen-reader and real-device QA for account verification and receipt refresh.
+- [ ] Complete legal review and approve actual support contact details before publishing policies as effective or accepting customer requests.
