@@ -36,6 +36,13 @@ assert.match(app, /await resendVerificationEmail\(email, "account"\)/, "account 
 assert.match(app, /sessionResult = await client\.auth\.getSession\(\);[\s\S]*?Your private account and receipt information has been hidden/, "thrown session lookup failures must fail closed");
 assert.match(app, /Receipt history could not be reached\. Please try refreshing\./, "receipt network exceptions need safe feedback");
 assert.match(app, /roleResult = await client\.from\("admin_users"\)[\s\S]*?Private workspace access could not be checked\./, "owner permission lookup exceptions must not expose private data");
+
+assert.match(app, /if \(value === null \|\| value === undefined \|\| value === ""\) return "Amount unavailable"/, "receipt amounts must not turn missing values into zero");
+assert.match(app, /if \(!Number\.isSafeInteger\(amount\)\) return "Amount unavailable"/, "financial display must reject non-integer or unsafe kobo values");
+assert.match(app, /if \(value === null \|\| value === undefined \|\| value === ""\) return "Date unavailable"/, "missing timestamps must not display as a real date");
+assert.match(app, /receipt\.supplier_reference \?\? "Not provided"/, "missing supplier references need a safe display fallback");
+assert.match(app, /receipt\.receipt_number \?\? "Receipt number unavailable"/, "missing receipt numbers need a safe display fallback");
+
 console.log("WhipSub customer authentication safety contract passed.");
 
 assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");

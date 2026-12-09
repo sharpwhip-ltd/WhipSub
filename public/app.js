@@ -111,11 +111,15 @@
   $("tabRegister").addEventListener("click", () => setMode("register"));
 
   function moneyFromKobo(value) {
+    if (value === null || value === undefined || value === "") return "Amount unavailable";
+    const amount = Number(value);
+    if (!Number.isSafeInteger(amount)) return "Amount unavailable";
     return new Intl.NumberFormat("en-NG", {
       style: "currency", currency: "NGN", maximumFractionDigits: 2
-    }).format(Number(value) / 100);
+    }).format(amount / 100);
   }
   function displayDate(value) {
+    if (value === null || value === undefined || value === "") return "Date unavailable";
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Date unavailable" :
       date.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
@@ -131,12 +135,12 @@
       <article class="receipt-print">
         <p class="receipt-brand">WHIPSUB</p>
         <h1>Delivery receipt</h1>
-        <p class="receipt-number">${escapeHtml(receipt.receipt_number)}</p>
+        <p class="receipt-number">${escapeHtml(receipt.receipt_number ?? "Receipt number unavailable")}</p>
         <hr>
         <p><strong>Service:</strong> ${escapeHtml(service)}</p>
         <p><strong>Amount:</strong> ${escapeHtml(moneyFromKobo(receipt.amount_kobo))}</p>
-        <p><strong>Customer reference:</strong> ${escapeHtml(receipt.customer_reference)}</p>
-        <p><strong>Supplier reference:</strong> ${escapeHtml(receipt.supplier_reference)}</p>
+        <p><strong>Customer reference:</strong> ${escapeHtml(receipt.customer_reference ?? "Not provided")}</p>
+        <p><strong>Supplier reference:</strong> ${escapeHtml(receipt.supplier_reference ?? "Not provided")}</p>
         <p><strong>Delivered:</strong> ${escapeHtml(displayDate(receipt.delivered_at))}</p>
         <hr>
         <p>This receipt records a supplier delivery confirmed by WhipSub.</p>
@@ -175,7 +179,7 @@
       title.textContent = service;
       const number = document.createElement("span");
       number.className = "receipt-number";
-      number.textContent = receipt.receipt_number;
+      number.textContent = receipt.receipt_number ?? "Receipt number unavailable";
       heading.append(title, number);
 
       const summary = document.createElement("p");
@@ -184,7 +188,7 @@
 
       const reference = document.createElement("p");
       reference.className = "receipt-reference";
-      reference.textContent = "Supplier reference: " + receipt.supplier_reference;
+      reference.textContent = "Supplier reference: " + (receipt.supplier_reference ?? "Not provided");
 
       const actions = document.createElement("div");
       actions.className = "receipt-actions";
@@ -200,7 +204,7 @@
       share.target = "_blank";
       share.rel = "noopener noreferrer";
       const shareText = [
-        "WhipSub delivery receipt: " + receipt.receipt_number,
+        "WhipSub delivery receipt: " + (receipt.receipt_number ?? "Receipt number unavailable"),
         "Service: " + service,
         "Amount: " + moneyFromKobo(receipt.amount_kobo),
         "Delivered: " + displayDate(receipt.delivered_at)
@@ -249,9 +253,12 @@
   }
 
   function formatKobo(value) {
+    if (value === null || value === undefined || value === "") return "Amount unavailable";
+    const amount = Number(value);
+    if (!Number.isSafeInteger(amount)) return "Amount unavailable";
     return new Intl.NumberFormat("en-NG", {
       style: "currency", currency: "NGN", maximumFractionDigits: 2
-    }).format(Number(value || 0) / 100);
+    }).format(amount / 100);
   }
   function renderOwnerNotifications(rows) {
     const list = $("ownerNotificationList");

@@ -11,6 +11,7 @@ Scope: repository code and automated checks on the development branch. This is a
 - GitHub Actions checks that the policy exists and rejects wildcard script sources and `unsafe-eval`.
 - New-tab links are checked for opener isolation; the receipt WhatsApp link uses `noopener noreferrer`, and the receipt print window clears its opener.
 - Receipt print markup HTML-escapes customer and supplier references before writing the printable document.
+- Receipt and owner-dashboard money displays reject missing, non-integer, or unsafe kobo values instead of silently displaying zero or an invalid currency amount; missing timestamps and receipt references use explicit unavailable labels.
 - The browser contains only the Supabase publishable key. Privileged database and provider credentials must remain server-side.
 - Database migrations enforce row-level access for receipts, owner notifications, finance operations and financial records; local CI exercises these policies.
 - Order creation and payment webhooks deliberately return HTTP 503 until approved provider integrations and trusted verification are implemented.
@@ -29,6 +30,7 @@ Scope: repository code and automated checks on the development branch. This is a
 - [ ] Review the CSP in a real browser with developer tools; test sign-in, password recovery, Supabase requests, receipt printing and WhatsApp sharing.
 - [ ] Verify production HTTP response headers at the deployed origin.
 - [ ] Run keyboard-only and screen-reader walkthroughs on mobile and desktop.
+- [ ] Verify missing, malformed and unusually large receipt/ledger values render as unavailable rather than misleading amounts or dates.
 - [ ] Complete an independent security review of authentication, RLS, Edge Functions, secrets handling, audit logging and recovery procedures.
 - [ ] Have the eligible adult account holder complete provider, identity, banking and legal/compliance approvals.
 - [ ] Replace payout-account placeholder storage with authenticated encryption and managed key rotation.
