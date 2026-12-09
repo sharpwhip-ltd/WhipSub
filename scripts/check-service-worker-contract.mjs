@@ -79,6 +79,8 @@ listeners.get("fetch")({
 });
 await privateResponse;
 assert.equal(cacheWrites, writesBeforePrivateRequest, "private same-origin API responses must never be cached");
+assert.equal((await privateResponse).url, "https://whipsub.test/api/private-profile",
+  "private same-origin requests must receive their network response rather than the cached app shell");
 
 let appResponse;
 listeners.get("fetch")({
@@ -97,4 +99,14 @@ listeners.get("fetch")({
 const fallback = await offlineResponse;
 assert.equal(fallback.url, "https://whipsub.test/", "offline root navigation must fall back to the cached public shell");
 
-console.log("WhipSub service-worker privacy and offline contract passed.");
+let privateOfflineResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/api/private-account", mode: "same-origin" },
+  respondWith(promise) { privateOfflineResponse = promise; }
+});
+await assert.rejects(privateOfflineResponse, /offline/,
+  "offline private API requests must fail closed instead of returning cached application content");
+assert.equal(cacheWrites, writesBeforePrivateRequest + 1,
+  "offline private requests must not write application-shell or private data into Cache Storage");
+
+console.log("WhipSub service-worker privacy, network isolation and offline contract passed.");

@@ -117,3 +117,7 @@ CI also verifies that local links, assets and in-page anchors used by the static
 
 
 - PWA release checks validate the relative install scope, standalone display mode, same-origin icon assets, icon metadata and main-page manifest wiring. Service-worker tests also verify that POST requests and cross-origin requests bypass the app cache, stale WhipSub caches are removed, and unrelated caches are preserved.
+
+
+### PWA shell asset integrity
+The PWA contract also parses the service worker's explicit public-shell allowlist and verifies every listed path resolves to a unique file inside the public directory. The service-worker simulation confirms private same-origin requests use their network response and fail closed while offline rather than receiving a cached application shell. This does not replace real-browser offline and update testing.

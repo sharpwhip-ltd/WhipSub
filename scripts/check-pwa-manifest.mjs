@@ -21,7 +21,19 @@ for (const icon of manifest.icons) {
     assert.match(readFileSync(iconPath, "utf8"), /<svg\b[\s\S]*?viewBox=/i, "SVG PWA icon must declare a viewBox");
   }
 }
+const worker = readFileSync("public/sw.js", "utf8");
+const shellBlock = worker.match(/const SHELL_PATHS = \[([\s\S]*?)\];/);
+assert.ok(shellBlock, "service worker must declare an explicit public-shell allowlist");
+const shellPaths = [...shellBlock[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+assert.ok(shellPaths.length > 0, "service-worker shell allowlist must not be empty");
+assert.equal(new Set(shellPaths).size, shellPaths.length, "service-worker shell allowlist must not contain duplicates");
+for (const path of shellPaths) {
+  assert.ok(!path.startsWith("/") && !path.split("/").includes(".."), "shell asset paths must remain relative and traversal-free");
+  const assetPath = resolve("public", path);
+  assert.ok(assetPath.startsWith(resolve("public") + "/"), "shell asset must remain inside public assets");
+  assert.ok(existsSync(assetPath), "service-worker shell asset must exist: " + (path || "(application root)"));
+}
 const html = readFileSync("public/index.html", "utf8");
 assert.match(html, /<link\s+rel="manifest"\s+href="\.\/manifest\.webmanifest"/i, "main page must link the PWA manifest");
 assert.match(html, /<meta\s+name="theme-color"/i, "main page must declare the browser theme colour");
-console.log("WhipSub PWA manifest and icon contract passed.");
+console.log("WhipSub PWA manifest, icon and service-worker shell asset contract passed.");

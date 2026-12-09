@@ -150,3 +150,9 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [x] CI checks ARIA labelled-by, described-by and controls references resolve to existing IDs.
 - [x] CI checks explicit form-label targets resolve to existing IDs.
 - [ ] Manually verify labels, landmarks and dialog announcements with keyboard and screen-reader testing on supported browsers.
+
+
+## Additional PWA isolation validation
+- [x] CI checks every service-worker shell allowlist entry is unique, relative, traversal-free and resolves to a real public asset.
+- [x] Service-worker simulation verifies private same-origin responses are passed through without cache writes and private API requests fail closed offline rather than falling back to the public app shell.
+- [ ] Verify the same behaviours in supported mobile browsers, including offline account pages, sign-out and service-worker updates.
