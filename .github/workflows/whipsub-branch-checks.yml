@@ -362,6 +362,33 @@ jobs:
             throw new Error('Service worker must refresh pages and app assets before falling back to its offline cache');
           }
 
+          if (!html.includes('<dialog id="authDialog" aria-labelledby="authTitle">') ||
+              !html.includes('aria-live="polite"') ||
+              !html.includes('autocomplete="new-password"') ||
+              !app.includes('event === "PASSWORD_RECOVERY"') ||
+              !app.includes('password.length < 8') ||
+              !app.includes('password !== $("confirmPassword").value')) {
+            throw new Error('Authentication recovery and accessible status checks are incomplete');
+          }
+          const mainStyles = fs.readFileSync('public/styles.css', 'utf8');
+          if (!mainStyles.includes(':focus-visible') || !mainStyles.includes('outline-offset: 3px')) {
+            throw new Error('Keyboard users must receive a visible focus indicator');
+          }
+          if (!html.includes('<nav class="mobile-nav" aria-label="Mobile navigation">') ||
+              !html.includes('<main')) {
+            throw new Error('Primary page landmarks and named mobile navigation are required');
+          }
+          const appAssets = ['public/app.js', 'public/sw.js', 'public/styles.css', 'public/whipsub-compat.css', 'public/config.js', 'public/manifest.webmanifest', 'public/icon.svg'];
+          for (const asset of appAssets) {
+            if (!fs.existsSync(asset)) throw new Error('PWA shell asset missing: ' + asset);
+          }
+          if (!serviceWorker.includes('cache.addAll(ASSETS)') ||
+              !serviceWorker.includes('self.skipWaiting()') ||
+              !serviceWorker.includes('self.clients.claim()') ||
+              !serviceWorker.includes('caches.delete(key)')) {
+            throw new Error('PWA install, activation, and stale-cache cleanup checks are incomplete');
+          }
+
           const pagesWorkflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
           if (!pagesWorkflow.includes("if: github.ref == 'refs/heads/main'")) {
             throw new Error('GitHub Pages deployment must be restricted to the main branch, including manual dispatch');
