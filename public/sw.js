@@ -1,4 +1,4 @@
-const CACHE = "whipsub-shell-v3";
+const CACHE = "whipsub-shell-v4";
 const BASE = self.registration.scope;
 const ASSETS = ["", "styles.css", "whipsub-compat.css", "app.js", "config.js", "manifest.webmanifest", "icon.svg"]
   .map(path => new URL(path, BASE).toString());
