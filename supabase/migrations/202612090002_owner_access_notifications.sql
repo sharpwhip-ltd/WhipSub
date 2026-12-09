@@ -19,6 +19,9 @@ $$;
 revoke all on function public.has_admin_role(text[]) from public, anon;
 grant execute on function public.has_admin_role(text[]) to authenticated;
 
+-- Permit role self-read; RLS below limits rows to the signed-in user.
+grant select on public.admin_users to authenticated;
+
 -- Admin identities are readable only by the signed-in identity itself.
 create policy "admin reads own role"
   on public.admin_users
