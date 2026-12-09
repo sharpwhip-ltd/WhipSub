@@ -64,7 +64,9 @@ jobs:
             'grant execute on function public.post_financial_journal(text,text,jsonb,text,text)',
             'with (security_invoker = true)',
             'estimated_available_bank_cash_kobo',
-            'owner_financial_daily_summary'
+            'owner_financial_daily_summary',
+            'owner_financial_monthly_summary',
+            'net_profit_kobo'
           ];
           for (const fragment of ledgerChecks) {
             if (!ledger.toLowerCase().includes(fragment.toLowerCase())) {
