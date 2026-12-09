@@ -36,6 +36,7 @@ jobs:
           const orderGuards = fs.readFileSync('supabase/migrations/202612090004_order_verification_guards.sql', 'utf8');
           const providerEvents = fs.readFileSync('supabase/migrations/202612090005_provider_event_processing.sql', 'utf8');
           const financeOps = fs.readFileSync('supabase/migrations/202612090006_finance_operations.sql', 'utf8');
+          const reconciliation = fs.readFileSync('supabase/migrations/202612090007_financial_event_reconciliation.sql', 'utf8');
           const createOrder = fs.readFileSync('supabase/functions/create-order/index.ts', 'utf8');
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
@@ -113,6 +114,15 @@ jobs:
           ];
           for (const check of financeOperationChecks) {
             if (!financeOps.includes(check)) throw new Error('Finance operations migration missing: ' + check);
+          }
+
+          for (const check of [
+            'owner_financial_event_reconciliation',
+            'event_without_journal',
+            'journal_without_event',
+            'security_invoker = true'
+          ]) {
+            if (!reconciliation.includes(check)) throw new Error('Financial reconciliation view missing: ' + check);
           }
 
           if (!createOrder.includes('VENDING_NOT_CONFIGURED') || !createOrder.includes('status: 503')) {
