@@ -8,17 +8,16 @@
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
 - Thirteen database migrations replay successfully from scratch in an isolated local Supabase environment.
-- 93 pgTAP assertions across seven files after migration 013's nine new transaction-consumption assertions; CI must pass before this count is treated as verified.
+- **93 pgTAP assertions across seven files passed** in CI run #48387602972.
 - Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
-- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders. The database job also starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
+- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders. The database job also starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses. The local Edge Runtime image observed in CI is `public.ecr.aws/supabase/edge-runtime:v1.80.0`; the exact Deno version and hosted runtime remain unverified.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 
 ## Hard blockers before a real production launch
 
-| Customer purchase confirmation | REQUIRED / PARTIALLY IMPLEMENTED / NOT LIVE | The database can atomically consume a previously server-verified challenge; actual server-side Argon2id PIN or WebAuthn passkey verification, order-bound review preparation, throttling, credential recovery and full Android/browser tests are still required before checkout. See CUSTOMER_TRANSACTION_CONFIRMATION_IMPLEMENTATION.md. |
-
 | Gate | Current status | Required completion |
 |---|---|---|
+| Customer purchase confirmation | REQUIRED / PARTIALLY IMPLEMENTED / NOT LIVE | The database can atomically consume a previously server-verified challenge; actual server-side Argon2id PIN or WebAuthn passkey verification, order-bound review preparation, throttling, credential recovery and full Android/browser tests are still required before checkout. See CUSTOMER_TRANSACTION_CONFIRMATION_IMPLEMENTATION.md. |
 | Legal business/account holder | BLOCKED | Eligible adult/guardian must be the actual authorised account holder, complete identity/business checks and approve provider terms with qualified local advice. |
 | Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. |
 | VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
