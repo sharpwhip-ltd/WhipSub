@@ -215,6 +215,14 @@
     panel.hidden = true;
     nav.hidden = true;
     $("ownerFinancialArea").hidden = true;
+    $("ownerRevenue").textContent = "—";
+    $("ownerRefunds").textContent = "—";
+    $("ownerCosts").textContent = "—";
+    $("ownerProfit").textContent = "—";
+    $("ownerBankCash").textContent = "—";
+    $("ownerAvailableCash").textContent = "—";
+    $("ownerReserves").textContent = "—";
+    $("ownerSupplierFunds").textContent = "—";
     if (!session || !client) return;
 
     $("ownerDashboardStatus").textContent = "Checking private workspace permissions…";
@@ -234,7 +242,6 @@
     nav.hidden = false;
     $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access.";
     if (roleRow.role === "owner" || roleRow.role === "finance") {
-      $("ownerFinancialArea").hidden = false;
       $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
       const [summaryResult, dailyResult] = await Promise.all([
         client.from("owner_financial_summary").select("*").maybeSingle(),
@@ -244,6 +251,7 @@
       if (summaryResult.error) {
         $("ownerDashboardStatus").textContent = "Financial reports are awaiting the reviewed database migration and reconciled ledger entries.";
       } else if (summaryResult.data) {
+        $("ownerFinancialArea").hidden = false;
         const data = summaryResult.data;
         $("ownerRevenue").textContent = formatKobo(data.gross_service_revenue_kobo);
         $("ownerRefunds").textContent = formatKobo(data.refunds_and_reversals_kobo);
