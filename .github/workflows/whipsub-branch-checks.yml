@@ -312,4 +312,13 @@ jobs:
           const end = html.indexOf('</section>', start);
           const cards = (html.slice(start, end).match(/class="service-card"/g) || []).length;
           if (cards !== 16) throw new Error('Expected 16 service cards in the service grid; found ' + cards);
+
+          const pagesWorkflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
+          if (!pagesWorkflow.includes("if: github.ref == 'refs/heads/main'")) {
+            throw new Error('GitHub Pages deployment must be restricted to the main branch, including manual dispatch');
+          }
+          const browserConfig = fs.readFileSync('public/config.js', 'utf8');
+          if (!browserConfig.includes('sb_publishable_') || /service_role|secret_key|private_key/i.test(browserConfig)) {
+            throw new Error('Browser config must contain only a public Supabase publishable key, never a privileged secret');
+          }
           NODE
