@@ -62,6 +62,11 @@ jobs:
           const html = fs.readFileSync('public/index.html', 'utf8');
           const deploymentChecklist = fs.readFileSync('DEPLOYMENT_CHECKLIST.md', 'utf8');
           const app = fs.readFileSync('public/app.js', 'utf8');
+          const localSupabaseConfig = fs.readFileSync('supabase/config.toml', 'utf8');
+
+          if (!localSupabaseConfig.includes('project_id = "whipsub-local"') || !localSupabaseConfig.includes('[db.seed]') || !localSupabaseConfig.includes('enabled = false')) {
+            throw new Error('Local Supabase configuration must use an isolated project with seeding disabled');
+          }
 
           const migrationFiles = [
             '202612090001_customer_receipts.sql',
@@ -135,7 +140,7 @@ jobs:
             }
           }
           for (const check of [
-            'select plan(21)',
+            'select plan(39)',
             'available cash subtracts obligations without double-counting reserves',
             'customers cannot post financial journals',
             'signed-in customers cannot create receipts directly',
@@ -146,7 +151,23 @@ jobs:
             'trusted service role can create refund and expense requests',
             'trusted service role can review finance requests',
             'trusted service role can confirm verified settlements',
-            'customers cannot directly mutate finance operations'
+            'customers cannot directly mutate finance operations',
+            'owner notifications enforce row-level security',
+            'provider event receipts enforce row-level security',
+            'finance operations enforce row-level security',
+            'financial accounts enforce row-level security',
+            'journal entries enforce row-level security',
+            'journal lines enforce row-level security',
+            'anonymous role cannot read owner notifications',
+            'authenticated role cannot insert owner notifications',
+            'authenticated role cannot insert provider event receipts',
+            'authenticated role cannot insert finance operations',
+            'authenticated role cannot write journal entries',
+            'notifications have role-isolated read policy',
+            'provider events have owner/finance read policy',
+            'finance operations have owner/finance read policy',
+            'event reconciliation view respects invoker permissions',
+            'owner financial summary respects invoker permissions'
           ]) {
             if (!databaseTests.toLowerCase().includes(check.toLowerCase())) {
               throw new Error('Database regression test missing: ' + check);
