@@ -41,3 +41,5 @@ Scope: repository code and automated checks on the development branch. This is a
 ## Release boundary
 
 Passing GitHub Actions demonstrates the checks encoded in this repository only. It does not prove that the production host, Supabase project, payment providers, supplier integrations, bank accounts, or operational procedures are secure or approved. Do not merge, deploy, collect funds, or enable withdrawals based solely on this review.
+
+- Customer receipt actions use receipt-specific accessible labels; WhatsApp shares exclude customer and supplier references, encode share text, and open with `noopener noreferrer`. Printed receipt values are HTML-escaped.

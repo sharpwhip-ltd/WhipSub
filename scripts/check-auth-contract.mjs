@@ -65,6 +65,20 @@ assert.match(app, /function displayReportPeriod\(value, options, fallback\)/, "o
 assert.match(app, /displayReportPeriod\(day\.business_date \+ "T00:00:00", \{ dateStyle: "medium" \}, "Date unavailable"\)/, "invalid daily report dates must show a safe fallback");
 assert.match(app, /displayReportPeriod\(month\.business_month \+ "T00:00:00", \{ month: "long", year: "numeric" \}, "Month unavailable"\)/, "invalid monthly report dates must show a safe fallback");
 
+
+const receiptRendererStart = app.indexOf("function renderReceipts(receipts)");
+const receiptRendererEnd = app.indexOf("async function loadReceipts", receiptRendererStart);
+assert.ok(receiptRendererStart >= 0 && receiptRendererEnd > receiptRendererStart, "customer receipt renderer must exist");
+const receiptRenderer = app.slice(receiptRendererStart, receiptRendererEnd);
+assert.match(receiptRenderer, /printButton\.setAttribute\("aria-label", "Print or save receipt /, "receipt print action needs a receipt-specific accessible label");
+assert.match(receiptRenderer, /share\.setAttribute\("aria-label", "Share receipt /, "WhatsApp share action needs a receipt-specific accessible label");
+assert.match(receiptRenderer, /share\.rel = "noopener noreferrer"/, "external WhatsApp share must prevent opener access");
+assert.match(receiptRenderer, /encodeURIComponent\(shareText\)/, "receipt text must be URL-encoded before opening WhatsApp");
+assert.doesNotMatch(receiptRenderer, /customer_reference|supplier_reference/, "WhatsApp shares must not expose customer or supplier references");
+assert.match(app, /function escapeHtml\(value\)/, "printed receipt fields must use HTML escaping");
+assert.match(app, /escapeHtml\(receipt\.customer_reference/, "customer reference must be escaped in printed receipts");
+assert.match(app, /escapeHtml\(receipt\.supplier_reference/, "supplier reference must be escaped in printed receipts");
+
 console.log("WhipSub customer authentication safety contract passed.");
 
 assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");

@@ -132,3 +132,5 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [x] Added strict-origin referrer policy to all five static information pages.
 - [x] Added CI regression checks for required CSP directives and referrer policy.
 - [ ] Configure equivalent security response headers at the production hosting layer and verify with browser developer tools.
+
+- [ ] Test receipt actions with a screen reader; verify WhatsApp share excludes customer/supplier references and printed receipt values render as text, not markup.

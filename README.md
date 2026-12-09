@@ -87,3 +87,7 @@ Closing the customer authentication dialog clears password, password-confirmatio
 
 ### Owner report date handling
 Daily and monthly report periods are validated before display. Missing or malformed period values show clear unavailable labels instead of browser-specific invalid-date text; CI checks both report paths.
+
+
+### Receipt sharing and accessibility
+Receipt print and WhatsApp actions expose receipt-specific accessible labels. WhatsApp shares include only the receipt summary, not customer or supplier references; printed receipt fields are HTML-escaped.

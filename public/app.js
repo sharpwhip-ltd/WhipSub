@@ -207,11 +207,13 @@
       printButton.type = "button";
       printButton.className = "btn btn-outline";
       printButton.textContent = "Print / Save PDF";
+      printButton.setAttribute("aria-label", "Print or save receipt " + (receipt.receipt_number ?? "with unavailable number") + " as PDF");
       printButton.addEventListener("click", () => printReceipt(receipt));
 
       const share = document.createElement("a");
       share.className = "btn btn-outline";
       share.textContent = "Share on WhatsApp";
+      share.setAttribute("aria-label", "Share receipt " + (receipt.receipt_number ?? "with unavailable number") + " on WhatsApp");
       share.target = "_blank";
       share.rel = "noopener noreferrer";
       const shareText = [
