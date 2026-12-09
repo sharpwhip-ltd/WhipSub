@@ -50,7 +50,8 @@ jobs:
             'estimated_available_bank_cash_kobo',
             "- coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0)",
             'owner_financial_daily_summary',
-            'owner_financial_monthly_summary'
+            'owner_financial_monthly_summary',
+            'net_profit_kobo'
           ];
           for (const [label, source, checks] of [
             ['owner access', owner, ownerChecks],
