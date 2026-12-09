@@ -14,7 +14,7 @@ Successful CI run #48390412066 used the local Supabase Edge Runtime image `v1.80
 
 The current `@simplewebauthn/server` 14.2.0 listing requires Deno 2.4 or newer, so it is not compatible with the local Deno 2.1.4 runtime. Deno's built-in Argon2id arrived in Deno 2.9, so it is also unavailable in this local runtime. Hosted runtime compatibility remains unknown until the authorised adult project owner checks actual Edge Function logs.
 
-CI run [#48389173866](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48389173866) passed both `validate` and `database-tests`, including **95 pgTAP assertions across seven files**. The two added admin-role isolation assertions are now verified. The Edge Function smoke tests confirm only the existing fail-closed responses; they do not test cryptographic libraries.
+CI run [#48390412066](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48390412066) passed both `validate` and `database-tests`, including **95 pgTAP assertions across seven files**. The two added admin-role isolation assertions are now verified. The Edge Function smoke tests confirm only the existing fail-closed responses; they do not test cryptographic libraries.
 
 ## Remaining required implementation
 
