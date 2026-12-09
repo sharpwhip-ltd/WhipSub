@@ -98,6 +98,57 @@ create trigger orders_require_verified_success
 before insert or update on public.orders
 for each row execute function public.require_verified_order_success();
 
+
+-- Record security-relevant order transitions without storing raw payment data.
+-- The trigger runs with a fixed search_path and clients have no audit write policy.
+create or replace function public.audit_verified_order_changes()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+  event_action text;
+begin
+  if tg_op = 'INSERT' then
+    event_action := 'order_created';
+  elsif old.status is distinct from new.status then
+    event_action := 'order_status_changed';
+  elsif old.payment_verified_at is distinct from new.payment_verified_at then
+    event_action := 'payment_verified';
+  elsif old.supplier_delivered_at is distinct from new.supplier_delivered_at then
+    event_action := 'supplier_delivery_confirmed';
+  else
+    return new;
+  end if;
+
+  insert into public.audit_logs(actor_user_id, action, entity_type, entity_id, details)
+  values (
+    auth.uid(),
+    event_action,
+    'order',
+    new.id::text,
+    jsonb_build_object(
+      'status', new.status,
+      'payment_provider', new.payment_provider,
+      'payment_reference_present', new.payment_provider_reference is not null,
+      'payment_verified_at', new.payment_verified_at,
+      'supplier_provider', new.supplier_provider,
+      'supplier_reference_present', new.supplier_reference is not null,
+      'supplier_delivered_at', new.supplier_delivered_at
+    )
+  );
+
+  return new;
+end;
+$;
+
+revoke all on function public.audit_verified_order_changes() from public, anon, authenticated;
+
+create trigger orders_audit_verified_changes
+after insert or update on public.orders
+for each row execute function public.audit_verified_order_changes();
+
 -- Strengthen receipt creation as well: a legacy successful status alone is
 -- no longer sufficient evidence for a customer receipt.
 create or replace function public.validate_customer_receipt_order()
