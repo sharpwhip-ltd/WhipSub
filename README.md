@@ -26,7 +26,8 @@ No `npm install` or `npm run build` is required for this static HTML/CSS/JavaScr
 A real VTU aggregator and approved payment provider must be selected. Add supplier/payment calls only in server-side Edge Functions. Validate webhook signatures, use idempotency keys, verify payments before fulfilment, reconcile supplier status, implement refunds and fraud controls, and test in sandbox. TV/electricity require supported provider products. Airtime-to-cash and bank payouts require separate provider approval and risk checks. Phone OTP requires an SMS provider. Never put service-role keys or provider secrets in browser code.
 
 ## Current feature status
-- Website layout and responsive navigation: implemented.
+- Website layout, responsive navigation and additive dashboard style compatibility layer: implemented in the development branch.
+- Expanded proposed catalogue: broadband, gift cards, domains, hosting, business email, online learning, authorised exam services, cloud storage, graphic design and international airtime; all remain unavailable until suppliers, permissions and delivery are verified.
 - PWA manifest and service worker: included; PWA behaviour depends on HTTPS hosting and browser support.
 - Supabase auth client: implemented but requires configuration and testing.
 - Database schema/RLS: supplied; must be run and reviewed in a Supabase project.
@@ -36,5 +37,7 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 - Referral programme: schema only; eligibility/crediting logic not activated.
 - Admin portal: not included as a finished admin interface.
 - OTP via SMS: not included; email verification can be configured through Supabase.
+
+The GitHub Pages workflow now grants `actions: read` so the deploy action can query the uploaded `github-pages` artifact. The earlier failed run successfully uploaded the artifact but the deploy step could not see it through the Actions API. Re-run after merging the workflow fix to verify.
 
 See `DEPLOYMENT_CHECKLIST.md` before launch.
