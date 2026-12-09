@@ -97,11 +97,14 @@
           </div>
         </div>
         <p id="accountState">You are not signed in.</p>
+        <p class="account-email" id="accountEmail">Sign in to view your account email.</p>
+        <p class="account-verification" id="accountVerification" role="status" aria-live="polite" aria-atomic="true">Email verification status will appear here.</p>
+        <button class="auth-link" id="accountResendVerification" type="button" hidden>Resend verification email</button>
         <div class="account-actions">
           <button class="btn btn-gold" id="accountSignIn">Sign in / Register</button>
           <button class="btn btn-outline" id="signOut" hidden>Sign out</button>
         </div>
-        <p class="small-note" id="accountMessage">Your account information will appear here.</p>
+        <p class="small-note" id="accountMessage">Your account information will appear here. Keep your password private and never share one-time codes.</p>
       </article>
     </section>
 
@@ -244,7 +247,7 @@
           <span class="eyebrow">ACCOUNT ACTIVITY</span>
           <h2>Recent transactions</h2>
         </div>
-        <span class="tag">Not available yet</span>
+        <div class="transaction-actions"><button class="btn btn-outline" id="refreshReceipts" type="button">Refresh history</button><span class="tag">Verified receipts only</span></div>
       </div>
       <p class="small-note" id="transactionStatus" role="status" aria-atomic="true" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
       <div id="transactionEmpty" class="empty-state">
@@ -302,7 +305,8 @@
       <div>
         <span class="eyebrow">WE'RE BUILDING FOR YOU</span>
         <h2>Need a hand?</h2>
-        <p>Customer support and order assistance will be provided as the platform is completed.</p>
+        <p>Customer support and order assistance will be provided as the platform is completed. No verified support channel is accepting requests yet.</p>
+        <a class="btn btn-outline" href="./support.html">Visit Help Centre</a>
       </div>
       <span class="support-symbol">W</span>
     </section>
@@ -348,7 +352,7 @@
     <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password"></label>
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
-    <button class="auth-link" id="forgotPassword" type="button">Forgot password?</button>
+    <div class="auth-links"><button class="auth-link" id="forgotPassword" type="button">Forgot password?</button><button class="auth-link" id="resendSignupVerification" type="button">Resend verification email</button></div>
     <p id="authMessage" class="small-note" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
   <p class="small-note">Password reset uses a secure email link. Configure the approved redirect URL in Supabase Auth before launch.</p>
