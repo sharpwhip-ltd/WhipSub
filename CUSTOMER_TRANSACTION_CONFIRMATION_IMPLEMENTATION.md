@@ -10,7 +10,7 @@ This function does **not** perform Argon2id PIN verification, WebAuthn signature
 
 ## Runtime and CI evidence (2026-12-09)
 
-Successful CI run #48388170826 used local Supabase Edge Runtime image `v1.80.0`. The official tag's source manifest declares embedded Deno **2.1.4**. Edge Runtime v1.81.0 also declares Deno 2.1.4. See [v1.80.0 source](https://github.com/supabase/edge-runtime/blob/v1.80.0/deno/Cargo.toml) and [v1.81.0 source](https://github.com/supabase/edge-runtime/blob/v1.81.0/deno/Cargo.toml).
+Successful CI run #48390412066 used the local Supabase Edge Runtime image `v1.80.0`. The official tag's source manifest declares embedded Deno **2.1.4**. Edge Runtime v1.81.0 also declares Deno 2.1.4. See [v1.80.0 source](https://github.com/supabase/edge-runtime/blob/v1.80.0/deno/Cargo.toml) and [v1.81.0 source](https://github.com/supabase/edge-runtime/blob/v1.81.0/deno/Cargo.toml).
 
 The current `@simplewebauthn/server` 14.2.0 listing requires Deno 2.4 or newer, so it is not compatible with the local Deno 2.1.4 runtime. Deno's built-in Argon2id arrived in Deno 2.9, so it is also unavailable in this local runtime. Hosted runtime compatibility remains unknown until the authorised adult project owner checks actual Edge Function logs.
 
