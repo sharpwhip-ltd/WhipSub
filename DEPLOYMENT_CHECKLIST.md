@@ -116,3 +116,11 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [x] Account verification resend reports status in the account area; session, receipt and owner-permission network exceptions fail safely without exposing private data. CI covers these exception paths.
 
 - [x] CI static contract updated for account-area verification feedback; thrown profile, financial-report and owner-notification failures have safe handling and regression assertions.
+
+
+## Service-worker privacy follow-up
+- [x] Service worker cache allowlist contains only the public application shell and static assets.
+- [x] Dynamic same-origin pages and API responses bypass Cache Storage to avoid retaining private customer or owner data.
+- [x] Service-worker install/activation lifecycle waits for cache preparation and old-shell cleanup before claiming clients.
+- [x] CI simulates private API bypass, public asset refresh, and offline homepage fallback.
+- [ ] Verify PWA install, update, offline navigation and sign-out behaviour on supported mobile browsers.

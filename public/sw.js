@@ -1,11 +1,19 @@
-const CACHE = "whipsub-shell-v8";
+const CACHE = "whipsub-shell-v9";
 const BASE = self.registration.scope;
-const ASSETS = ["", "styles.css", "whipsub-compat.css", "app.js", "config.js", "manifest.webmanifest", "icon.svg"]
-  .map(path => new URL(path, BASE).toString());
+const SHELL_PATHS = [
+  "", "styles.css", "whipsub-compat.css", "app.js",
+  "config.js", "manifest.webmanifest", "icon.svg"
+];
+const SHELL_URLS = new Set(SHELL_PATHS.map(path => new URL(path, BASE).pathname));
+const SHELL_ASSETS = SHELL_PATHS.map(path => new URL(path, BASE).toString());
+const APP_SHELL_PATH = new URL("", BASE).pathname;
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(SHELL_ASSETS))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", event => {
@@ -13,9 +21,8 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(keys.filter(key => key.startsWith("whipsub-shell-") && key !== CACHE)
         .map(key => caches.delete(key)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
@@ -23,11 +30,11 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
 
   const url = new URL(request.url);
-  const isNavigation = request.mode === "navigate";
-  const isApplicationAsset = /\.(?:js|css|webmanifest)$/.test(url.pathname);
+  const isShellNavigation = request.mode === "navigate" && url.pathname === APP_SHELL_PATH;
+  const isShellAsset = SHELL_URLS.has(url.pathname);
 
-  if (isNavigation || isApplicationAsset) {
-    // Prefer current app code and pages; fall back to the cached shell when offline.
+  if (isShellNavigation || isShellAsset) {
+    // Only the public application shell is cached. Always prefer the network.
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
@@ -35,21 +42,14 @@ self.addEventListener("fetch", event => {
         if (response.ok) await cache.put(request, response.clone());
         return response;
       } catch {
-        return (await cache.match(request)) || (await cache.match(new URL("", BASE).toString()));
+        return (await cache.match(request)) ||
+          (isShellNavigation ? await cache.match(new URL("", BASE).toString()) : undefined) ||
+          Promise.reject(new Error("WhipSub application shell is unavailable offline."));
       }
     })());
     return;
   }
 
-  // Stable icons and other shell assets can be served cache-first.
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok) {
-      const cache = await caches.open(CACHE);
-      await cache.put(request, response.clone());
-    }
-    return response;
-  })());
+  // Dynamic same-origin pages and API responses may contain private data: never cache them.
+  event.respondWith(fetch(request));
 });

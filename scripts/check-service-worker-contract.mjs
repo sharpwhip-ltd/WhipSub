@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const source = readFileSync("public/sw.js", "utf8");
+const listeners = new Map();
+const entries = new Map();
+let cacheWrites = 0;
+let networkFails = false;
+
+const keyOf = value => typeof value === "string" ? value : value.url;
+const cache = {
+  async addAll(urls) {
+    for (const url of urls) entries.set(url, { ok: true, url, clone() { return this; } });
+  },
+  async put(request, response) {
+    cacheWrites += 1;
+    entries.set(keyOf(request), response);
+  },
+  async match(request) {
+    return entries.get(keyOf(request));
+  }
+};
+const cachesMock = {
+  async open() { return cache; },
+  async keys() { return ["whipsub-shell-v8", "unrelated-cache"]; },
+  async delete(name) { return name === "whipsub-shell-v8"; },
+  async match(request) { return cache.match(request); }
+};
+const selfMock = {
+  location: { origin: "https://whipsub.test" },
+  registration: { scope: "https://whipsub.test/" },
+  clients: { async claim() {} },
+  async skipWaiting() {},
+  addEventListener(name, callback) { listeners.set(name, callback); }
+};
+const context = {
+  self: selfMock,
+  caches: cachesMock,
+  URL,
+  fetch: async request => {
+    if (networkFails) throw new Error("offline");
+    return { ok: true, url: keyOf(request), clone() { return this; } };
+  }
+};
+vm.runInNewContext(source, context, { filename: "public/sw.js" });
+
+let installPromise;
+listeners.get("install")({ waitUntil(promise) { installPromise = promise; } });
+await installPromise;
+assert.ok(entries.has("https://whipsub.test/"), "install must precache the public app shell");
+
+let activatePromise;
+listeners.get("activate")({ waitUntil(promise) { activatePromise = promise; } });
+await activatePromise;
+
+const writesBeforePrivateRequest = cacheWrites;
+let privateResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/api/private-profile", mode: "same-origin" },
+  respondWith(promise) { privateResponse = promise; }
+});
+await privateResponse;
+assert.equal(cacheWrites, writesBeforePrivateRequest, "private same-origin API responses must never be cached");
+
+let appResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/app.js", mode: "same-origin" },
+  respondWith(promise) { appResponse = promise; }
+});
+await appResponse;
+assert.ok(cacheWrites > writesBeforePrivateRequest, "public app-shell assets should refresh the cache");
+
+networkFails = true;
+let offlineResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/", mode: "navigate" },
+  respondWith(promise) { offlineResponse = promise; }
+});
+const fallback = await offlineResponse;
+assert.equal(fallback.url, "https://whipsub.test/", "offline root navigation must fall back to the cached public shell");
+
+console.log("WhipSub service-worker privacy and offline contract passed.");

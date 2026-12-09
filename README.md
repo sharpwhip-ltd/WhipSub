@@ -67,3 +67,7 @@ A development-branch GitHub Actions workflow checks JavaScript syntax, migration
 Account verification feedback is shown in the account area when requested there. Thrown session, receipt-history and owner-permission request failures are handled safely; private account and owner data remain hidden when access cannot be verified. These source-level checks still require real-browser network interruption testing.
 
 The follow-up also handles thrown profile, owner-financial-summary and owner-notification requests. Financial figures remain hidden when report queries cannot be completed. CI's static contract accepts the verification-resend feedback-target parameter and checks these exception paths.
+
+
+### Service-worker privacy hardening
+The service worker caches only the public application shell and its allowlisted static assets. Dynamic same-origin pages and API responses bypass Cache Storage so private account data cannot be retained by the offline cache. CI runs a Node-based service-worker contract test for private-response cache bypass, shell asset refresh, and offline homepage fallback. This remains a source-level simulation; real-device install/update/offline QA is still required.
