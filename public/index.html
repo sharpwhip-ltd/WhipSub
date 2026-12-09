@@ -159,58 +159,76 @@
       <div class="section-heading">
         <div>
           <span class="eyebrow">EXPLORE WHIPSUB</span>
-          <h2>Our services</h2>
+          <h2>Find your service</h2>
         </div>
-        <span class="section-caption">Your essentials, in one place</span>
+        <span class="section-caption">Browse the services being prepared for launch</span>
+      </div>
+
+      <div class="service-tools">
+        <label class="service-search" for="serviceSearch">
+          <span>Search the catalogue</span>
+          <input id="serviceSearch" type="search" placeholder="Try airtime, electricity, hosting…" autocomplete="off" aria-describedby="serviceCount">
+        </label>
+        <div class="service-filters" role="group" aria-label="Filter services by category">
+          <button class="filter-chip active" type="button" data-service-filter="all" aria-pressed="true">All services</button>
+          <button class="filter-chip" type="button" data-service-filter="mobile" aria-pressed="false">Mobile</button>
+          <button class="filter-chip" type="button" data-service-filter="bills" aria-pressed="false">Bills & utilities</button>
+          <button class="filter-chip" type="button" data-service-filter="digital" aria-pressed="false">Digital</button>
+        </div>
+        <p class="service-count" id="serviceCount" role="status" aria-live="polite" aria-atomic="true">Showing all 16 services</p>
       </div>
 
       <div class="service-grid">
-        <article class="service-card">
+        <article class="service-card" data-category="mobile">
           <span class="service-icon">↗</span>
           <h3>Airtime</h3>
           <p>Top up supported Nigerian mobile networks.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="mobile">
           <span class="service-icon">▤</span>
           <h3>Data bundles</h3>
           <p>Explore data plans from supported networks.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="bills">
           <span class="service-icon">▣</span>
           <h3>TV subscriptions</h3>
           <p>Manage supported television subscriptions.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="bills">
           <span class="service-icon">ϟ</span>
           <h3>Electricity bills</h3>
           <p>Prepaid and postpaid services where supported.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="mobile">
           <span class="service-icon">⇄</span>
           <h3>Airtime to cash</h3>
           <p>Request conversion and eligible bank payouts.</p>
           <span class="tag">Not activated</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="digital">
           <span class="service-icon">◷</span>
           <h3>Wallet & records</h3>
           <p>View wallet activity and transaction records.</p>
           <span class="tag">Not activated</span>
         </article>
-        <article class="service-card"><span class="service-icon">⌁</span><h3>Broadband subscriptions</h3><p>Internet plans from verified connectivity providers.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">▧</span><h3>Gift cards</h3><p>Eligible digital gift cards from authorised sources.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">⌘</span><h3>Domains</h3><p>Domain registration and renewal services.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">▤</span><h3>Website hosting</h3><p>Hosting plans with clear renewal information.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">✉</span><h3>Business email</h3><p>Professional email subscriptions for businesses.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">▣</span><h3>Online learning</h3><p>Access to verified learning platforms and plans.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">▥</span><h3>Exam services</h3><p>Authorised WAEC, NECO and JAMB services only.</p><span class="tag">Coming soon · authorisation pending</span></article>
-        <article class="service-card"><span class="service-icon">☁</span><h3>Cloud storage</h3><p>Storage subscriptions from supported providers.</p><span class="tag">Coming soon · supplier pending</span></article>
-        <article class="service-card"><span class="service-icon">✎</span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
-        <article class="service-card"><span class="service-icon">◎</span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="bills"><span class="service-icon">⌁</span><h3>Broadband subscriptions</h3><p>Internet plans from verified connectivity providers.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▧</span><h3>Gift cards</h3><p>Eligible digital gift cards from authorised sources.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">⌘</span><h3>Domains</h3><p>Domain registration and renewal services.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▤</span><h3>Website hosting</h3><p>Hosting plans with clear renewal information.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">✉</span><h3>Business email</h3><p>Professional email subscriptions for businesses.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▣</span><h3>Online learning</h3><p>Access to verified learning platforms and plans.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▥</span><h3>Exam services</h3><p>Authorised WAEC, NECO and JAMB services only.</p><span class="tag">Coming soon · authorisation pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">☁</span><h3>Cloud storage</h3><p>Storage subscriptions from supported providers.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">✎</span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
+        <article class="service-card" data-category="mobile"><span class="service-icon">◎</span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
+      </div>
+      <div class="service-empty" id="serviceEmpty" hidden>
+        <strong>No matching services</strong>
+        <p>Try another search term or choose a different category.</p>
       </div>
     </section>
 
