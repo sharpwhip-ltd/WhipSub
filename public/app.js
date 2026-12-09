@@ -223,12 +223,18 @@
       return;
     }
     $("transactionStatus").textContent = "Loading verified delivery receipts…";
-    const { data, error } = await client
-      .from("customer_receipts")
-      .select("receipt_number,service_type,amount_kobo,customer_reference,supplier_reference,delivered_at")
-      .order("delivered_at", { ascending: false })
-      .limit(20);
-
+    let result;
+    try {
+      result = await client.from("customer_receipts")
+        .select("receipt_number,service_type,amount_kobo,customer_reference,supplier_reference,delivered_at")
+        .order("delivered_at", { ascending: false }).limit(20);
+    } catch {
+      if (requestId !== receiptRequest) return;
+      renderReceipts([]);
+      $("transactionStatus").textContent = "Receipt history could not be reached. Please try refreshing.";
+      return;
+    }
+    const { data, error } = result;
     if (requestId !== receiptRequest) return;
     if (error) {
       renderReceipts([]);
@@ -298,11 +304,16 @@
     if (!session || !client) return;
 
     $("ownerDashboardStatus").textContent = "Checking private workspace permissions…";
-    const { data: roleRow, error: roleError } = await client
-      .from("admin_users")
-      .select("role")
-      .eq("user_id", session.user.id)
-      .maybeSingle();
+    let roleResult;
+    try {
+      roleResult = await client.from("admin_users").select("role")
+        .eq("user_id", session.user.id).maybeSingle();
+    } catch {
+      if (requestId !== ownerRequest) return;
+      $("ownerDashboardStatus").textContent = "Private workspace access could not be checked.";
+      return;
+    }
+    const { data: roleRow, error: roleError } = roleResult;
     if (requestId !== ownerRequest) return;
     if (roleError) {
       $("ownerDashboardStatus").textContent = "Private workspace access could not be checked.";
@@ -422,7 +433,24 @@
       await loadOwnerDashboard(null);
       return;
     }
-    const { data: { session }, error } = await client.auth.getSession();
+    let sessionResult;
+    try {
+      sessionResult = await client.auth.getSession();
+    } catch {
+      if (requestId !== sessionRequest) return;
+      $("accountState").textContent = "Sign-in status unavailable.";
+      $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
+      $("accountVerification").textContent = "Refresh the page before using account features.";
+      $("accountResendVerification").hidden = true;
+      $("signOut").hidden = true;
+      $("accountSignIn").hidden = true;
+      $("walletBalance").textContent = "Unavailable";
+      $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
+      await loadReceipts(null);
+      await loadOwnerDashboard(null);
+      return;
+    }
+    const { data: { session }, error } = sessionResult;
     if (requestId !== sessionRequest) return;
     if (error) {
       $("accountState").textContent = "Sign-in status unavailable.";
@@ -469,27 +497,33 @@
     }
   }
 
-  async function resendVerificationEmail(email) {
+  async function resendVerificationEmail(email, feedbackTarget = "auth") {
+    const report = (text, error = false) => {
+      if (feedbackTarget === "account") {
+        $("accountMessage").textContent = text;
+        $("accountMessage").style.color = error ? "#ff9a9a" : "#d8b56d";
+      } else message(text, error);
+    };
     if (!client) {
-      message("Account setup is not connected yet.", true);
+      report("Account setup is not connected yet.", true);
       return;
     }
     const normalizedEmail = String(email || "").trim();
     if (!normalizedEmail) {
-      message("Enter the email address used to create your account.", true);
+      report("Enter the email address used to create your account.", true);
       $("email").focus();
       return;
     }
     $("resendSignupVerification").disabled = true;
     $("accountResendVerification").disabled = true;
-    message("Sending verification email…");
+    report("Sending verification email…");
     try {
       const { error } = await client.auth.resend({ type: "signup", email: normalizedEmail });
       if (error) throw error;
-      message("If this address has an unverified account, a new verification email will be sent. Check your inbox.");
+      report("If this address has an unverified account, a new verification email will be sent. Check your inbox.");
       $("accountVerification").textContent = "Verification email requested. Check your inbox.";
     } catch (err) {
-      message(authErrorMessage(err, "Could not request a verification email. Please try again later."), true);
+      report(authErrorMessage(err, "Could not request a verification email. Please try again later."), true);
     } finally {
       $("resendSignupVerification").disabled = false;
       $("accountResendVerification").disabled = false;
@@ -575,7 +609,7 @@
         $("accountMessage").textContent = "Please sign in again before requesting another verification email.";
         return;
       }
-      await resendVerificationEmail(email);
+      await resendVerificationEmail(email, "account");
     } catch (error) {
       $("accountMessage").textContent = authErrorMessage(error, "Could not check your account. Refresh the page and try again.");
     }

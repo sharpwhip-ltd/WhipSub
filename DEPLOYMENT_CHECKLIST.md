@@ -112,3 +112,5 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [ ] Test registration, confirmation-email resend, password recovery, sign-in/out and session expiry with an approved test inbox in the production browser origin.
 - [ ] Complete keyboard/screen-reader and real-device QA for account verification and receipt refresh.
 - [ ] Complete legal review and approve actual support contact details before publishing policies as effective or accepting customer requests.
+
+- [x] Account verification resend reports status in the account area; session, receipt and owner-permission network exceptions fail safely without exposing private data. CI covers these exception paths.

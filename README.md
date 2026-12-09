@@ -62,3 +62,6 @@ A development-branch GitHub Actions workflow checks JavaScript syntax, migration
 - Receipt history includes a manual refresh control and continues to show only trusted receipts created after verified payment and supplier delivery. Pending and failed orders are never presented as completed receipts.
 - The Help Centre is linked from the homepage. It clearly states that support is not yet accepting tickets and that no official support email or phone number has been verified; no fake contact details or unmonitored form are presented.
 - Privacy, terms and refund pages are draft templates only. They are not effective policies and must be completed and approved by the adult business owner and qualified Nigerian counsel before customer data collection or live services.
+
+### Resilience follow-up
+Account verification feedback is shown in the account area when requested there. Thrown session, receipt-history and owner-permission request failures are handled safely; private account and owner data remain hidden when access cannot be verified. These source-level checks still require real-browser network interruption testing.
