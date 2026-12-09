@@ -243,9 +243,10 @@
     $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access.";
     if (roleRow.role === "owner" || roleRow.role === "finance") {
       $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
-      const [summaryResult, dailyResult] = await Promise.all([
+      const [summaryResult, dailyResult, monthlyResult] = await Promise.all([
         client.from("owner_financial_summary").select("*").maybeSingle(),
-        client.from("owner_financial_daily_summary").select("*").order("business_date", { ascending: false }).limit(7)
+        client.from("owner_financial_daily_summary").select("*").order("business_date", { ascending: false }).limit(7),
+        client.from("owner_financial_monthly_summary").select("*").order("business_month", { ascending: false }).limit(12)
       ]);
       if (requestId !== ownerRequest) return;
       if (summaryResult.error) {
@@ -286,6 +287,32 @@
             " · Expenses " + formatKobo(day.expenses_kobo);
           row.append(date, figures);
           dailyList.append(row);
+        });
+      }
+      const monthlyList = $("ownerMonthlyActivity");
+      monthlyList.replaceChildren();
+      if (monthlyResult.error) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "Monthly activity is not available until the ledger migration is applied.";
+        monthlyList.append(note);
+      } else if (!monthlyResult.data?.length) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "No posted monthly financial activity yet.";
+        monthlyList.append(note);
+      } else {
+        monthlyResult.data.forEach(month => {
+          const row = document.createElement("div");
+          row.className = "owner-daily-row";
+          const date = document.createElement("strong");
+          date.textContent = new Date(month.business_month + "T00:00:00").toLocaleDateString("en-NG", { month: "long", year: "numeric" });
+          const figures = document.createElement("span");
+          figures.textContent = "Revenue " + formatKobo(month.service_revenue_kobo) +
+            " · Refunds " + formatKobo(month.refunds_kobo) +
+            " · Expenses " + formatKobo(month.expenses_kobo);
+          row.append(date, figures);
+          monthlyList.append(row);
         });
       }
     } else {
