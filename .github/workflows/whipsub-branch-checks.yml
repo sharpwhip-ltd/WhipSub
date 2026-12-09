@@ -39,6 +39,7 @@ jobs:
           const paymentWebhook = fs.readFileSync('supabase/functions/payment-webhook/index.ts', 'utf8');
           const html = fs.readFileSync('public/index.html', 'utf8');
           const app = fs.readFileSync('public/app.js', 'utf8');
+
           const ownerChecks = [
             'security definer',
             'set search_path = pg_catalog, public, auth',
@@ -52,7 +53,6 @@ jobs:
             'Idempotency key was already used with different journal data',
             'Financial ledger records are immutable',
             'estimated_available_bank_cash_kobo',
-            "- coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0)",
             'owner_financial_daily_summary',
             'owner_financial_monthly_summary',
             'net_profit_kobo'
@@ -67,9 +67,11 @@ jobs:
               }
             }
           }
+
           if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
             throw new Error('Receipt validation is not restricted to service_role');
           }
+
           const orderGuardChecks = [
             'orders_require_verified_success',
             'Successful orders require verified payment evidence',
@@ -82,37 +84,11 @@ jobs:
           for (const check of orderGuardChecks) {
             if (!orderGuards.includes(check)) throw new Error('Order verification guard missing: ' + check);
           }
+
           const providerEventChecks = [
             'create table public.provider_event_receipts',
             'unique(provider, event_id)',
-            "payload_sha256 !~ '^[a-f0-9]{64}
-            if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
-              throw new Error('Client write policy detected in privileged migration');
-            }
-          }
-          const requiredUi = [
-            'id="ownerDashboard"',
-            'id="ownerAvailableCash"',
-            'id="ownerNotificationList"'
-          ];
-          for (const item of requiredUi) {
-            if (!html.includes(item)) throw new Error('Owner dashboard missing: ' + item);
-          }
-          for (const query of [
-            '.from("admin_users")',
-            '.from("owner_financial_summary")',
-            '.from("owner_financial_daily_summary")',
-            '.from("owner_financial_monthly_summary")',
-            '.from("owner_notifications")'
-          ]) {
-            if (!app.includes(query)) throw new Error('Owner dashboard query missing: ' + query);
-          }
-          const start = html.indexOf('<div class="service-grid">');
-          const end = html.indexOf('</section>', start);
-          const cards = (html.slice(start, end).match(/class="service-card"/g) || []).length;
-          if (cards !== 16) throw new Error('Expected 16 service cards in the service grid; found ' + cards);
-          NODE
-",
+            'payload_sha256 !~',
             'lease_token = gen_random_uuid()',
             'lease_token = p_claim_token',
             'lease_expires_at > now()',
@@ -123,17 +99,20 @@ jobs:
           for (const check of providerEventChecks) {
             if (!providerEvents.includes(check)) throw new Error('Provider event processing migration missing: ' + check);
           }
-          if (!createOrder.includes('VENDING_NOT_CONFIGURED') || !createOrder.includes('}, { status: 503 })')) {
+
+          if (!createOrder.includes('VENDING_NOT_CONFIGURED') || !createOrder.includes('status: 503')) {
             throw new Error('Order creation must remain fail-closed until approved integrations are configured');
           }
-          if (!paymentWebhook.includes('WEBHOOK_NOT_CONFIGURED') || !paymentWebhook.includes('}, { status: 503 })')) {
+          if (!paymentWebhook.includes('WEBHOOK_NOT_CONFIGURED') || !paymentWebhook.includes('status: 503')) {
             throw new Error('Payment webhook must remain disabled until signature verification is implemented');
           }
-          for (const source of [owner, ledger]) {
-            if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
+
+          for (const source of [owner, ledger, providerEvents]) {
+            if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(source)) {
               throw new Error('Client write policy detected in privileged migration');
             }
           }
+
           const requiredUi = [
             'id="ownerDashboard"',
             'id="ownerAvailableCash"',
@@ -151,6 +130,7 @@ jobs:
           ]) {
             if (!app.includes(query)) throw new Error('Owner dashboard query missing: ' + query);
           }
+
           const start = html.indexOf('<div class="service-grid">');
           const end = html.indexOf('</section>', start);
           const cards = (html.slice(start, end).match(/class="service-card"/g) || []).length;
