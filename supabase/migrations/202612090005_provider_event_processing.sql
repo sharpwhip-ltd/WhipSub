@@ -12,6 +12,7 @@ create table public.provider_event_receipts (
     check (processing_status in ('processing','processed','rejected')),
   attempt_count integer not null default 1 check (attempt_count > 0),
   lease_expires_at timestamptz not null default (now() + interval '5 minutes'),
+  lease_token uuid not null default gen_random_uuid(),
   received_at timestamptz not null default now(),
   completed_at timestamptz,
   outcome_code text,
@@ -41,7 +42,7 @@ create or replace function public.claim_provider_event(
   p_event_id text,
   p_payload_sha256 text
 )
-returns table(claimed boolean, receipt_id uuid, attempt_count integer)
+returns table(claimed boolean, receipt_id uuid, attempt_count integer, claim_token uuid)
 language plpgsql
 security definer
 set search_path = pg_catalog, public
@@ -62,7 +63,8 @@ begin
   returning id into inserted_id;
 
   if inserted_id is not null then
-    return query select true, inserted_id, 1;
+    return query select true, r.id, r.attempt_count, r.lease_token
+      from public.provider_event_receipts r where r.id = inserted_id;
     return;
   end if;
 
@@ -76,7 +78,7 @@ begin
   end if;
 
   if existing.processing_status in ('processed','rejected') then
-    return query select false, existing.id, existing.attempt_count;
+    return query select false, existing.id, existing.attempt_count, existing.lease_token;
     return;
   end if;
 
@@ -87,16 +89,18 @@ begin
 
   update public.provider_event_receipts
   set attempt_count = attempt_count + 1,
-      lease_expires_at = now() + interval '5 minutes'
+      lease_expires_at = now() + interval '5 minutes',
+      lease_token = gen_random_uuid()
   where id = existing.id
   returning * into existing;
 
-  return query select true, existing.id, existing.attempt_count;
+  return query select true, existing.id, existing.attempt_count, existing.lease_token;
 end;
 $$;
 
 create or replace function public.complete_provider_event(
   p_receipt_id uuid,
+  p_claim_token uuid,
   p_final_status text,
   p_outcome_code text
 )
@@ -109,6 +113,8 @@ declare
   updated_count integer;
 begin
   if p_receipt_id is null
+     or p_claim_token is null
+     or p_final_status is null
      or p_final_status not in ('processed','rejected')
      or p_outcome_code is null
      or length(trim(p_outcome_code)) not between 1 and 100 then
@@ -121,7 +127,8 @@ begin
       completed_at = now(),
       lease_expires_at = now()
   where id = p_receipt_id
-    and processing_status = 'processing';
+    and processing_status = 'processing'
+    and lease_token = p_claim_token;
 
   get diagnostics updated_count = row_count;
   return updated_count = 1;
@@ -130,7 +137,7 @@ $$;
 
 revoke all on function public.claim_provider_event(text,text,text)
   from public, anon, authenticated, service_role;
-revoke all on function public.complete_provider_event(uuid,text,text)
+revoke all on function public.complete_provider_event(uuid,uuid,text,text)
   from public, anon, authenticated, service_role;
 grant execute on function public.claim_provider_event(text,text,text) to service_role;
-grant execute on function public.complete_provider_event(uuid,text,text) to service_role;
+grant execute on function public.complete_provider_event(uuid,uuid,text,text) to service_role;
