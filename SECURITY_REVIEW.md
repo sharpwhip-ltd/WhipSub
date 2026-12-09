@@ -9,7 +9,8 @@ Scope: repository code and automated checks on the development branch. This is a
 - The policy blocks plugin/object content, restricts the document base URL and form destinations, and upgrades insecure requests.
 - The frontend sets `strict-origin-when-cross-origin` as its referrer policy.
 - GitHub Actions checks that the policy exists and rejects wildcard script sources and `unsafe-eval`.
-- New-tab links are checked for opener isolation; the receipt WhatsApp link uses `noopener noreferrer`.
+- New-tab links are checked for opener isolation; the receipt WhatsApp link uses `noopener noreferrer`, and the receipt print window clears its opener.
+- Receipt print markup HTML-escapes customer and supplier references before writing the printable document.
 - The browser contains only the Supabase publishable key. Privileged database and provider credentials must remain server-side.
 - Database migrations enforce row-level access for receipts, owner notifications, finance operations and financial records; local CI exercises these policies.
 - Order creation and payment webhooks deliberately return HTTP 503 until approved provider integrations and trusted verification are implemented.
