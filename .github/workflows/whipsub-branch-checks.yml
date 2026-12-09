@@ -378,6 +378,23 @@ jobs:
               !html.includes('<main')) {
             throw new Error('Primary page landmarks and named mobile navigation are required');
           }
+
+          for (const statusId of ['authMessage', 'transactionStatus', 'ownerDashboardStatus', 'ownerNotificationStatus']) {
+            const statusTag = html.match(new RegExp('<[^>]+id="' + statusId + '"[^>]*>'));
+            if (!statusTag || !statusTag[0].includes('role="status"') ||
+                !statusTag[0].includes('aria-live="polite"') ||
+                !statusTag[0].includes('aria-atomic="true"')) {
+              throw new Error('Accessible, atomic live status region missing: ' + statusId);
+            }
+          }
+          for (const selector of ['a:focus-visible', 'button:focus-visible', 'input:focus-visible',
+            'select:focus-visible', 'textarea:focus-visible', 'dialog:focus-visible']) {
+            if (!mainStyles.includes(selector)) throw new Error('Keyboard focus styling missing for ' + selector);
+          }
+          if (!html.includes('<label>Email address<input type="email" id="email"') ||
+              !html.includes('<label id="passwordWrap">Password<input type="password" id="password"')) {
+            throw new Error('Authentication fields must retain explicit visible labels');
+          }
           const appAssets = ['public/app.js', 'public/sw.js', 'public/styles.css', 'public/whipsub-compat.css', 'public/config.js', 'public/manifest.webmanifest', 'public/icon.svg'];
           for (const asset of appAssets) {
             if (!fs.existsSync(asset)) throw new Error('PWA shell asset missing: ' + asset);
