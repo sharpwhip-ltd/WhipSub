@@ -91,3 +91,7 @@ Daily and monthly report periods are validated before display. Missing or malfor
 
 ### Receipt sharing and accessibility
 Receipt print and WhatsApp actions expose receipt-specific accessible labels. WhatsApp shares include only the receipt summary, not customer or supplier references; printed receipt fields are HTML-escaped.
+
+
+### Accessibility and motion preferences
+The public stylesheet keeps visible keyboard focus indicators and honours the operating system's reduced-motion preference by disabling smooth scrolling and minimising transitions, animations and hover movement. CI checks these accessibility contracts.

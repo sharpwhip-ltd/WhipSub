@@ -134,3 +134,5 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [ ] Configure equivalent security response headers at the production hosting layer and verify with browser developer tools.
 
 - [ ] Test receipt actions with a screen reader; verify WhatsApp share excludes customer/supplier references and printed receipt values render as text, not markup.
+
+- [ ] Verify keyboard-only navigation and operating-system reduced-motion settings on mobile and desktop.

@@ -57,5 +57,8 @@ jobs:
       - name: Check customer authentication safety contract
         run: node scripts/check-auth-contract.mjs
 
+      - name: Check keyboard accessibility and reduced-motion support
+        run: node scripts/check-accessibility-contract.mjs
+
       - name: Check protected database and dashboard wiring
         run: |

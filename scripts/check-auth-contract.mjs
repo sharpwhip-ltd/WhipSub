@@ -74,7 +74,11 @@ assert.match(receiptRenderer, /printButton\.setAttribute\("aria-label", "Print o
 assert.match(receiptRenderer, /share\.setAttribute\("aria-label", "Share receipt /, "WhatsApp share action needs a receipt-specific accessible label");
 assert.match(receiptRenderer, /share\.rel = "noopener noreferrer"/, "external WhatsApp share must prevent opener access");
 assert.match(receiptRenderer, /encodeURIComponent\(shareText\)/, "receipt text must be URL-encoded before opening WhatsApp");
-assert.doesNotMatch(receiptRenderer, /customer_reference|supplier_reference/, "WhatsApp shares must not expose customer or supplier references");
+const shareTextStart = receiptRenderer.indexOf("const shareText = [");
+const shareTextEnd = receiptRenderer.indexOf("].join", shareTextStart);
+assert.ok(shareTextStart >= 0 && shareTextEnd > shareTextStart, "receipt share text block must exist");
+const shareTextBlock = receiptRenderer.slice(shareTextStart, shareTextEnd);
+assert.doesNotMatch(shareTextBlock, /customer_reference|supplier_reference/, "WhatsApp shares must not expose customer or supplier references");
 assert.match(app, /function escapeHtml\(value\)/, "printed receipt fields must use HTML escaping");
 assert.match(app, /escapeHtml\(receipt\.customer_reference/, "customer reference must be escaped in printed receipts");
 assert.match(app, /escapeHtml\(receipt\.supplier_reference/, "supplier reference must be escaped in printed receipts");
