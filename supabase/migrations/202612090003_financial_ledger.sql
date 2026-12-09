@@ -262,7 +262,8 @@ select
   coalesce(sum(balance_kobo) filter (where code = 'service_revenue'), 0) as gross_service_revenue_kobo,
   greatest(0, -coalesce(sum(balance_kobo) filter (where code = 'sales_refunds'), 0)) as refunds_and_reversals_kobo,
   coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0) as operating_and_supplier_costs_kobo,
-  coalesce(sum(balance_kobo) filter (where account_class = 'income'), 0) as net_income_kobo,
+  (coalesce(sum(balance_kobo) filter (where account_class = 'income'), 0)
+    - coalesce(sum(balance_kobo) filter (where account_class = 'expense'), 0)) as net_income_kobo,
   coalesce(sum(balance_kobo) filter (where code = 'cash_provider_clearing'), 0) as provider_clearing_kobo,
   coalesce(sum(balance_kobo) filter (where code = 'cash_bank_available'), 0) as settled_bank_cash_kobo,
   coalesce(sum(balance_kobo) filter (where code = 'cash_restricted_reserve'), 0) as restricted_reserve_kobo,
