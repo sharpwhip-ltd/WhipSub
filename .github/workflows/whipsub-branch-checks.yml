@@ -463,6 +463,13 @@ jobs:
           if (!pagesWorkflow.includes("if: github.ref == 'refs/heads/main'")) {
             throw new Error('GitHub Pages deployment must be restricted to the main branch, including manual dispatch');
           }
+          if (!html.includes('<p class="wallet-title">Wallet status</p>') ||
+              !html.includes('id="walletBalance">Not activated</strong>') ||
+              !html.includes('Wallet funding and withdrawals are disabled.') ||
+              !html.includes('<nav class="footer-nav" aria-label="Footer navigation">') ||
+              !app.includes('$("walletBalance").textContent = "Not activated"')) {
+            throw new Error('Wallet must remain clearly disabled and the footer navigation must be present');
+          }
           const browserConfig = fs.readFileSync('public/config.js', 'utf8');
           if (!browserConfig.includes('sb_publishable_') || /service_role|secret_key|private_key/i.test(browserConfig)) {
             throw new Error('Browser config must contain only a public Supabase publishable key, never a privileged secret');
