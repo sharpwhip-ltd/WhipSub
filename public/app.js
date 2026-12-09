@@ -222,6 +222,8 @@
     $("ownerBankCash").textContent = "—";
     $("ownerAvailableCash").textContent = "—";
     $("ownerReserves").textContent = "—";
+    $("ownerProviderClearing").textContent = "—";
+    $("ownerObligations").textContent = "—";
     $("ownerSupplierFunds").textContent = "—";
     if (!session || !client) return;
 
@@ -261,6 +263,8 @@
         $("ownerBankCash").textContent = formatKobo(data.settled_bank_cash_kobo);
         $("ownerAvailableCash").textContent = formatKobo(data.estimated_available_bank_cash_kobo);
         $("ownerReserves").textContent = formatKobo(data.restricted_reserve_kobo);
+        $("ownerProviderClearing").textContent = formatKobo(data.provider_clearing_kobo);
+        $("ownerObligations").textContent = formatKobo(data.outstanding_obligations_kobo);
         $("ownerSupplierFunds").textContent = formatKobo(data.supplier_prepaid_kobo);
       }
       const dailyList = $("ownerDailyActivity");
