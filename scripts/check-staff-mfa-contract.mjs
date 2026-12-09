@@ -46,3 +46,5 @@ assert.match(app, /data\.totp\.qr_code/, "TOTP enrollment must display the Supab
 assert.match(app, /data\.totp\.secret/, "TOTP enrollment must offer the manual setup key");
 assert.match(app, /clearOwnerMfaSetup\(\)/, "MFA QR, setup key and code must be cleared when dashboard context changes");
 assert.match(app, /The authenticator code could not be verified/, "MFA failures must use safe customer-facing feedback");
+
+assert.ok(app.includes('if (!/^\\d{6}$/.test(code))'), "MFA verification must validate exactly six numeric digits");

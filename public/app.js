@@ -760,7 +760,7 @@
   $("ownerMfaVerify").addEventListener("click", async () => {
     if (!client || !ownerMfaFactorId || $("ownerMfaSetup").hidden) return;
     const code = $("ownerMfaCode").value.trim();
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       $("ownerMfaMessage").textContent = "Enter the six-digit code from your authenticator app.";
       $("ownerMfaCode").focus();
       return;
