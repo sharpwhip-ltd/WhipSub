@@ -65,3 +65,5 @@ A development-branch GitHub Actions workflow checks JavaScript syntax, migration
 
 ### Resilience follow-up
 Account verification feedback is shown in the account area when requested there. Thrown session, receipt-history and owner-permission request failures are handled safely; private account and owner data remain hidden when access cannot be verified. These source-level checks still require real-browser network interruption testing.
+
+The follow-up also handles thrown profile, owner-financial-summary and owner-notification requests. Financial figures remain hidden when report queries cannot be completed. CI's static contract accepts the verification-resend feedback-target parameter and checks these exception paths.

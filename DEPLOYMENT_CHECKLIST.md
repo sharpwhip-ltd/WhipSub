@@ -114,3 +114,5 @@ Do not enable payments or accept customer funds until all relevant provider inte
 - [ ] Complete legal review and approve actual support contact details before publishing policies as effective or accepting customer requests.
 
 - [x] Account verification resend reports status in the account area; session, receipt and owner-permission network exceptions fail safely without exposing private data. CI covers these exception paths.
+
+- [x] CI static contract updated for account-area verification feedback; thrown profile, financial-report and owner-notification failures have safe handling and regression assertions.

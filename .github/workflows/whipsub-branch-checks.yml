@@ -488,7 +488,7 @@ jobs:
             if (!html.includes(required)) throw new Error('Customer account/support control is missing: ' + required);
           }
           for (const required of [
-            'async function resendVerificationEmail(email)',
+            'async function resendVerificationEmail(email,',
             'client.auth.resend({ type: "signup", email: normalizedEmail })',
             'email_confirmed_at',
             'async function refreshSession()',

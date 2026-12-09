@@ -37,3 +37,8 @@ assert.match(app, /sessionResult = await client\.auth\.getSession\(\);[\s\S]*?Yo
 assert.match(app, /Receipt history could not be reached\. Please try refreshing\./, "receipt network exceptions need safe feedback");
 assert.match(app, /roleResult = await client\.from\("admin_users"\)[\s\S]*?Private workspace access could not be checked\./, "owner permission lookup exceptions must not expose private data");
 console.log("WhipSub customer authentication safety contract passed.");
+
+assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");
+assert.match(app, /profileResult = await client\.from\("profiles"\)[\s\S]*?profile details could not be loaded/, "profile lookup exceptions must not interrupt the signed-in account");
+assert.match(app, /Financial reports could not be reached\. Figures remain hidden/, "financial query exceptions must keep figures hidden");
+assert.match(app, /Notifications could not be reached\. Please refresh later\./, "owner notification exceptions need safe feedback");

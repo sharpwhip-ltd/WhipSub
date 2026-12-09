@@ -326,11 +326,20 @@
     $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access.";
     if (roleRow.role === "owner" || roleRow.role === "finance") {
       $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
-      const [summaryResult, dailyResult, monthlyResult] = await Promise.all([
-        client.from("owner_financial_summary").select("*").maybeSingle(),
-        client.from("owner_financial_daily_summary").select("*").order("business_date", { ascending: false }).limit(7),
-        client.from("owner_financial_monthly_summary").select("*").order("business_month", { ascending: false }).limit(12)
-      ]);
+      let summaryResult, dailyResult, monthlyResult;
+      try {
+        [summaryResult, dailyResult, monthlyResult] = await Promise.all([
+          client.from("owner_financial_summary").select("*").maybeSingle(),
+          client.from("owner_financial_daily_summary").select("*").order("business_date", { ascending: false }).limit(7),
+          client.from("owner_financial_monthly_summary").select("*").order("business_month", { ascending: false }).limit(12)
+        ]);
+      } catch {
+        if (requestId !== ownerRequest) return;
+        $("ownerDashboardStatus").textContent = "Financial reports could not be reached. Figures remain hidden until access is restored.";
+        summaryResult = { error: true };
+        dailyResult = { error: true };
+        monthlyResult = { error: true };
+      }
       if (requestId !== ownerRequest) return;
       if (summaryResult.error) {
         $("ownerDashboardStatus").textContent = "Financial reports are awaiting the reviewed database migration and reconciled ledger entries.";
@@ -406,11 +415,18 @@
       $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access. Financial reports are limited to owner and finance roles.";
     }
 
-    const { data: notifications, error: notificationError } = await client
-      .from("owner_notifications")
-      .select("category,severity,title,message,source_provider,verified,amount_kobo,created_at")
-      .order("created_at", { ascending: false })
-      .limit(20);
+    let notificationResult;
+    try {
+      notificationResult = await client.from("owner_notifications")
+        .select("category,severity,title,message,source_provider,verified,amount_kobo,created_at")
+        .order("created_at", { ascending: false }).limit(20);
+    } catch {
+      if (requestId !== ownerRequest) return;
+      $("ownerNotificationStatus").textContent = "Notifications could not be reached. Please refresh later.";
+      $("ownerNotificationList").replaceChildren();
+      return;
+    }
+    const { data: notifications, error: notificationError } = notificationResult;
     if (requestId !== ownerRequest) return;
     if (notificationError) {
       $("ownerNotificationStatus").textContent = "Notifications are awaiting the owner-access database migration.";
@@ -477,10 +493,16 @@
       $("signOut").hidden = false;
       $("accountSignIn").hidden = true;
       $("walletBalance").textContent = "Not activated";
-      const { data: profile, error: profileError } = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+      let profileResult;
+      try {
+        profileResult = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+      } catch {
+        if (requestId !== sessionRequest) return;
+        $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      }
       if (requestId !== sessionRequest) return;
-      if (profile?.full_name) $("accountState").textContent = "Welcome, " + profile.full_name;
-      if (profileError) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      if (profileResult?.data?.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
+      if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "Keep your password private. WhipSub wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
       await loadOwnerDashboard(session);
