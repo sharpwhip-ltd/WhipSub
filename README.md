@@ -111,3 +111,6 @@ Development CI verifies that the browser configuration uses HTTPS and a Supabase
 
 ## Edge Function release guard
 CI checks that order creation requires POST and a valid authenticated session, and that order creation, payment webhooks and admin order mutation remain explicit HTTP 503 fail-closed placeholders. The checks also reject provider/network calls and database mutation methods in these unconfigured endpoint scaffolds. Replace these guards only alongside approved providers, server-side signature verification, role authorization, audit logging and sandbox/end-to-end tests.
+
+
+CI also verifies that local links, assets and in-page anchors used by the static HTML pages resolve to files and targets inside the public website directory.

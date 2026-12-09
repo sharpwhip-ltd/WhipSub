@@ -54,6 +54,9 @@ jobs:
       - name: Check static-page security policies
         run: node scripts/check-static-page-security.mjs
 
+      - name: Check static-page local links and anchors
+        run: node scripts/check-static-links.mjs
+
       - name: Check customer authentication safety contract
         run: node scripts/check-auth-contract.mjs
 
