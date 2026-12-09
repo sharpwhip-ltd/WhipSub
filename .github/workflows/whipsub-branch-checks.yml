@@ -76,7 +76,7 @@ jobs:
           if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
             throw new Error('Receipt validation is not restricted to service_role');
           }
-          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(receipts)) {
+          if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(receipts)) {
             throw new Error('Customer receipts must not expose client write policies');
           }
           for (const check of [
@@ -101,8 +101,8 @@ jobs:
               throw new Error('Database regression test missing: ' + check);
             }
           }
-          const declaredPlan = databaseTests.match(/select\\s+plan\\((\\d+)\\)/i);
-          const assertionCount = (databaseTests.match(/select\\s+ok\\s*\\(/gi) || []).length;
+          const declaredPlan = databaseTests.match(/select\s+plan\((\d+)\)/i);
+          const assertionCount = (databaseTests.match(/select\s+ok\s*\(/gi) || []).length;
           if (!declaredPlan || Number(declaredPlan[1]) !== assertionCount) {
             throw new Error('pgTAP plan must equal the actual assertion count; declared=' + (declaredPlan?.[1] ?? 'missing') + ', actual=' + assertionCount);
           }
@@ -122,7 +122,7 @@ jobs:
           if (!owner.includes('using (user_id = (select auth.uid()))')) {
             throw new Error('Admin identity self-read policy is missing');
           }
-          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(owner)) {
+          if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(owner)) {
             throw new Error('Admin role migration must not expose client role mutation policies');
           }
 
@@ -192,7 +192,7 @@ jobs:
           }
 
           for (const source of [owner, ledger, providerEvents]) {
-            if (/create policy[\s\\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
+            if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(source)) {
               throw new Error('Client write policy detected in privileged migration');
             }
           }
