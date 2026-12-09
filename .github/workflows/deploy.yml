@@ -54,6 +54,26 @@ jobs:
           if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
             throw new Error('Receipt validation is not restricted to service_role');
           }
+          const ledger = fs.readFileSync('supabase/migrations/202612090003_financial_ledger.sql', 'utf8');
+          const ledgerChecks = [
+            'create table public.financial_journal_entries',
+            'create table public.financial_journal_lines',
+            'v_debits <> v_credits',
+            'Idempotency key was already used with different journal data',
+            'Financial ledger records are immutable',
+            'grant execute on function public.post_financial_journal(text,text,jsonb,text,text)',
+            'with (security_invoker = true)',
+            'estimated_available_bank_cash_kobo',
+            'owner_financial_daily_summary'
+          ];
+          for (const fragment of ledgerChecks) {
+            if (!ledger.toLowerCase().includes(fragment.toLowerCase())) {
+              throw new Error('Financial ledger migration is missing: ' + fragment);
+            }
+          }
+          if (/create policy[\\s\\S]{0,180}for\\s+(insert|update|all)/i.test(ledger)) {
+            throw new Error('Client write policy detected in financial ledger migration');
+          }
           NODE
 
       - name: Configure Pages
