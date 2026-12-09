@@ -1,0 +1,55 @@
+# WhipSub production readiness and release gates
+
+**Status: NOT PRODUCTION READY.** The development branch has a tested website/backend foundation. This document separates completed repository checks from work that requires a legally authorised adult, external providers, production infrastructure or hands-on testing.
+
+## Completed in the development branch
+
+- Responsive, mobile-first customer website and proposed 16-service catalogue.
+- Customer email/password, verification and password-recovery UI.
+- Private owner dashboard wiring and role-specific notification/finance access controls.
+- Eight database migrations replay successfully from scratch in an isolated local Supabase environment.
+- 50 pgTAP assertions pass: 39 financial/permission checks, 8 role-isolation checks and 3 receipt ownership/client-write checks.
+- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders.
+- GitHub Pages release workflow is restricted to `main`, including manual dispatch.
+
+## Hard blockers before a real production launch
+
+| Gate | Current status | Required completion |
+|---|---|---|
+| Legal business/account holder | BLOCKED | Eligible adult/guardian must be the actual authorised account holder, complete identity/business checks and approve provider terms with qualified local advice. |
+| Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. |
+| VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
+| TV / electricity / broadband | DISABLED | Separate supplier approval and tested product coverage for each service. |
+| Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
+| Payout account security | BLOCKED | Replace the current text placeholder with reviewed authenticated encryption, managed keys, rotation and tightly restricted server-side decryption. |
+| Webhook processing | DISABLED | Implement provider-specific signature verification, timestamp/replay controls, schema validation, idempotent processing and reconciliation. |
+| Owner role | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity and provisions the first owner role through a trusted audited process. |
+| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–008 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
+| Email delivery | NOT VERIFIED | Configure approved production redirect URLs and reliable email delivery; test signup, verification, resend, reset, sign-out and session expiry. |
+| Hosting/security headers | NOT VERIFIED | Adult owner approves deployment; verify HTTPS and response headers including HSTS, nosniff, frame-ancestors and least-privilege Permissions-Policy. |
+| Customer policies/support | DRAFTS ONLY | Adult owner and qualified Nigerian counsel approve privacy, terms, refund, data-retention and support procedures/contact channels. |
+| Manual QA | NOT COMPLETE | Test supported Android/desktop browsers, keyboard/screen reader, CSP/network errors, PWA install/update/offline, receipts and private dashboard. |
+| Financial operations | NOT LIVE | Reconcile ledger, provider settlements, bank statements, reserves, supplier obligations, refunds and expenses before any withdrawal decision. |
+| Production release | BLOCKED | Complete all applicable gates, obtain adult account-holder sign-off and review a release candidate. |
+
+## Non-negotiable safety boundary
+
+- Checkout, wallet funding, withdrawals, airtime-to-cash and supplier fulfilment remain disabled.
+- The three Edge Function endpoints deliberately return HTTP 503 until their real integrations and controls exist.
+- Never accept customer money or claim a transaction succeeded based on a browser response, screenshot, manual status edit or unverified webhook.
+- An accounting estimate is not a live bank balance or proof that funds are withdrawable.
+- Never put service-role keys, provider secrets, passwords, OTPs, BVN/NIN details or recovery codes in frontend code, issues or chat.
+- A minor must not borrow an adult's identity or independently open regulated provider/banking accounts. The eligible adult must be the genuine account holder and operate those accounts.
+- Passing CI does not certify the production host, production database, suppliers, payment providers or legal compliance.
+
+## Release sequence
+
+1. Adult account holder completes business, identity and provider approvals.
+2. Review production hosting, Supabase project, secrets, database backup and migration history.
+3. Apply approved migrations once to the intended production database and verify access controls.
+4. Complete sandbox integrations for payment, supplier delivery, webhook verification, refunds and payouts; test failure, duplicate and reconciliation paths.
+5. Complete browser/device/accessibility/security QA and approve legal/support documents.
+6. Obtain explicit adult-owner release approval; only then consider merging to `main` and deploying.
+7. Enable one service at a time after its provider and end-to-end tests pass; monitor and reconcile before expanding.
+
+**Current decision: keep the development branch unpublished and all financial operations disabled.**

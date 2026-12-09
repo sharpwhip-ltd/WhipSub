@@ -1,6 +1,6 @@
 # WhipSub deployment checklist
 
-## Current package status
+## Current package status — development branch
 - [x] CI checks local links, static assets and in-page anchors across all published HTML pages
 - [x] Responsive frontend foundation
 - [x] Premium hero treatment, sticky glass navigation, refined service cards and responsive catalogue controls
@@ -17,6 +17,8 @@
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
 - [x] Existing Supabase project connected; original core migration applied once (do not rerun)
+- [x] All eight new migrations replayed successfully in an isolated local Supabase CI database; 50 pgTAP assertions passed
+- [ ] Apply reviewed migrations to the intended production project only after eligible-adult approval, backup, project/history confirmation and production-specific review
 - [ ] New customer receipt migration reviewed and applied once
 - [ ] Trusted receipt-creation migration (008) reviewed and applied once, after order guards and provider-event prerequisites
 - [ ] Owner access/notification migration reviewed and applied once
@@ -68,8 +70,8 @@
 - [ ] Production launch approval
 
 
-## Validation completed on 2026-12-09
-- [x] Fresh local Supabase database replayed the core migration and all eight new migrations in timestamp order.
+## Local CI validation completed on 2026-12-09 — not production approval
+- [x] Fresh disposable local Supabase database replayed the core migration and all eight new migrations in timestamp order. This is not an application to the connected production database.
 - [x] pgTAP suite passed: 39 financial/permission assertions, 8 runtime role-isolation assertions and 3 customer-receipt ownership/write-denial assertions (50 total).
 - [x] Owner, finance, support and ordinary-customer notification visibility tested using disposable local identities.
 - [x] Owner/finance access to financial-account definitions and support/customer denial tested under authenticated RLS.
@@ -98,7 +100,7 @@
 - [ ] Production deployment and payment activation remain blocked pending adult account-holder approval, provider approvals, signed webhook verification, payout-account encryption, and end-to-end sandbox tests.
 
 ## Launch rule
-Do not enable payments or accept customer funds until all relevant provider integrations are complete and end-to-end tested.
+Do not merge, deploy, enable payments, accept customer funds or enable withdrawals based solely on development CI. Production requires every applicable gate in `PRODUCTION_READINESS.md`, including eligible-adult account-holder approval, production migration review/backup, approved provider integrations, signed webhook verification, payout-account encryption, real-browser QA and end-to-end sandbox tests.
 
 
 ## Customer account and support UX follow-up

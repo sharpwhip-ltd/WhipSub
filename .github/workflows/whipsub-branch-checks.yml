@@ -78,5 +78,8 @@ jobs:
       - name: Check Edge Function fail-closed controls
         run: node scripts/check-edge-function-contract.mjs
 
+      - name: Check production release boundary
+        run: node scripts/check-production-readiness.mjs
+
       - name: Check protected database and dashboard wiring
         run: |
