@@ -375,16 +375,19 @@ jobs:
             throw new Error('Keyboard users must receive a visible focus indicator');
           }
           if (!html.includes('<nav class="mobile-nav" aria-label="Mobile navigation">') ||
-              !html.includes('<main')) {
-            throw new Error('Primary page landmarks and named mobile navigation are required');
+              !html.includes('<nav class="top-links" aria-label="Primary navigation">') ||
+              !html.includes('<main class="app-shell" id="mainContent" tabindex="-1">') ||
+              !html.includes('<a class="skip-link" href="#mainContent">Skip to main content</a>') ||
+              !mainStyles.includes('.skip-link:focus')) {
+            throw new Error('Named navigation, a focusable main landmark and a visible keyboard skip link are required');
           }
 
           for (const statusId of ['authMessage', 'transactionStatus', 'ownerDashboardStatus', 'ownerNotificationStatus']) {
             const statusTag = html.match(new RegExp('<[^>]+id="' + statusId + '"[^>]*>'));
             if (!statusTag || !statusTag[0].includes('role="status"') ||
-                !statusTag[0].includes('aria-live="polite"') ||
-                !statusTag[0].includes('aria-atomic="true"')) {
-              throw new Error('Accessible, atomic live status region missing: ' + statusId);
+                (statusTag[0].match(/aria-live="polite"/g) || []).length !== 1 ||
+                (statusTag[0].match(/aria-atomic="true"/g) || []).length !== 1) {
+              throw new Error('Accessible status region must have exactly one polite live and atomic attribute: ' + statusId);
             }
           }
           for (const selector of ['a:focus-visible', 'button:focus-visible', 'input:focus-visible',
