@@ -9,6 +9,8 @@ const onboarding = readFileSync("OWNER_ONBOARDING.md", "utf8");
 assert.match(migration, /auth\.jwt\(\)\s*->>\s*'aal'/,
   "database staff-role helper must inspect the signed JWT assurance claim");
 assert.match(migration, /'aal2'/, "database staff-role access must require AAL2");
+assert.match(migration, /coalesce\([\s\S]*?false\)/,
+  "a missing JWT assurance claim must return false rather than NULL");
 assert.match(migration, /revoke all on function public\.has_admin_role\(text\[\]\) from public, anon/i,
   "staff role helper must remain unavailable to public and anonymous callers");
 assert.match(app, /client\.auth\.mfa\.getAuthenticatorAssuranceLevel\(\)/,
