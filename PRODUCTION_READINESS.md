@@ -7,15 +7,15 @@
 - Responsive, mobile-first customer website and proposed 16-service catalogue.
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
-- Twelve database migrations replay successfully from scratch in an isolated local Supabase environment.
-- 84 pgTAP assertions pass across six files, including finance and owner access, receipt isolation and trusted receipt creation, transaction-auth storage boundaries, order-evidence immutability/chronology, and payout-account privacy.
-- Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials, but verification endpoints and customer confirmation are not implemented.
+- Thirteen database migrations replay successfully from scratch in an isolated local Supabase environment.
+- 93 pgTAP assertions across seven files after migration 013's nine new transaction-consumption assertions; CI must pass before this count is treated as verified.
+- Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
 - CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 
 ## Hard blockers before a real production launch
 
-| Customer purchase confirmation | REQUIRED / NOT IMPLEMENTED | Before checkout: server-verified transaction PIN or WebAuthn passkey with required user verification; order-bound, expiring, single-use confirmation; throttling, replay protection and full Android/browser tests. See CUSTOMER_TRANSACTION_CONFIRMATION.md. |
+| Customer purchase confirmation | REQUIRED / PARTIALLY IMPLEMENTED / NOT LIVE | The database can atomically consume a previously server-verified challenge; actual server-side Argon2id PIN or WebAuthn passkey verification, order-bound review preparation, throttling, credential recovery and full Android/browser tests are still required before checkout. See CUSTOMER_TRANSACTION_CONFIRMATION_IMPLEMENTATION.md. |
 
 | Gate | Current status | Required completion |
 |---|---|---|
@@ -28,7 +28,7 @@
 | Webhook processing | DISABLED | Implement provider-specific signature verification, timestamp/replay controls, schema validation, idempotent processing and reconciliation. |
 | Owner role and MFA | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity, enrols/verifies an authenticator to reach AAL2, and provisions the first owner role through a trusted audited process. AAL1 staff sessions are denied by RLS. |
 | MFA factor recovery/removal | PARTIAL | Owner workspace lists verified factors and permits removal only when another verified factor remains. Abandoned unverified setup cleanup, lost-device recovery and staff offboarding still require a tested trusted adult-admin process. |
-| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–012 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
+| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–013 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
 | Email delivery | NOT VERIFIED | Configure approved production redirect URLs and reliable email delivery; test signup, verification, resend, reset, sign-out and session expiry. |
 | Hosting/security headers | NOT VERIFIED | Adult owner approves deployment; verify HTTPS and response headers including HSTS, nosniff, frame-ancestors and least-privilege Permissions-Policy. |
 | Customer policies/support | DRAFTS ONLY | Adult owner and qualified Nigerian counsel approve privacy, terms, refund, data-retention and support procedures/contact channels. |
