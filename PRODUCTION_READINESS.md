@@ -8,9 +8,9 @@
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
 - Thirteen database migrations replay successfully from scratch in an isolated local Supabase environment.
-- **93 pgTAP assertions across seven files passed** in CI run #48388170826.
+- **95 pgTAP assertions across seven files passed** in CI run #48388480408.
 - Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
-- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow and fail-closed Edge Function placeholders. The database job starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
+- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow, fail-closed Edge Function placeholders and role-isolated owner notification rendering. The database job starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
 - The local Edge Runtime v1.80.0 source declares Deno 2.1.4. Current SimpleWebAuthn 14.2.0 requires Deno 2.4+, while built-in Deno Argon2id requires Deno 2.9; neither is available in the local runtime. Hosted runtime remains unverified. See TRANSACTION_AUTH_RUNTIME_REVIEW.md.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch.
 

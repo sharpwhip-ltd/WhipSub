@@ -13,7 +13,7 @@
   - `payment-webhook` returns HTTP 503 with `WEBHOOK_NOT_CONFIGURED`;
   - unauthenticated `create-order` returns HTTP 401;
   - `admin-update-order` returns HTTP 503 with `ADMIN_FLOW_NOT_CONFIGURED`.
-- Run #48388170826 passed both `validate` and `database-tests`. The database job reports **7 test files and 93 passing pgTAP assertions**.
+- Run #48388480408 passed both `validate` and `database-tests`. Before the additional admin-role assertions, the database job reported **7 test files and 93 passing pgTAP assertions**; the updated suite now adds two admin-role isolation assertions and will be verified by the next CI run.
 
 ## Cryptographic compatibility findings
 
