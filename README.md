@@ -16,7 +16,7 @@ No `npm install` or `npm run build` is required for this static HTML/CSS/JavaScr
 
 ## Supabase setup
 1. Create a Supabase project through an eligible account holder; an adult/guardian must handle age-restricted accounts and agreements.
-2. In Supabase SQL Editor, run `supabase/migrations/202612050001_whipsub_core.sql`.
+2. **Existing WhipSub project:** the core migration `supabase/migrations/202612050001_whipsub_core.sql` has already been applied once. Do not run it again. For a fresh, separate Supabase project only, review and apply the core migration once.
 3. Copy `public/config.example.js` to `public/config.js`, then fill in the Supabase project URL and anon/public key.
 4. Commit the configured `public/config.js` only if you understand it contains the public anon key (never service-role keys). Better use GitHub Actions secrets and a build step for production if you want to avoid committing configuration.
 5. In Supabase Authentication, enable email/password and set the published GitHub Pages URL as an allowed redirect URL.
@@ -30,7 +30,7 @@ A real VTU aggregator and approved payment provider must be selected. Add suppli
 - Expanded proposed catalogue: broadband, gift cards, domains, hosting, business email, online learning, authorised exam services, cloud storage, graphic design and international airtime; all remain unavailable until suppliers, permissions and delivery are verified.
 - PWA manifest and service worker: included; PWA behaviour depends on HTTPS hosting and browser support.
 - Supabase auth client: implemented but requires configuration and testing.
-- Database schema/RLS: supplied; must be run and reviewed in a Supabase project.
+- Database schema/RLS: the original core migration has already been applied once to the existing WhipSub Supabase project. New migrations remain unapplied and require review; never rerun the core migration.
 - Customer wallet balance/ledger: original schema only; no funding/withdrawal logic activated. A separate append-only double-entry business ledger is now prepared in a new migration.
 - Customer receipt history UI: prepared to read protected receipt records, print/save through the browser's PDF dialog, and share a receipt summary through WhatsApp. Requires the new receipt migration and a trusted delivery-confirmation function.
 - Airtime/data/TV/electricity: catalogue schema and UI descriptions only; supplier integration not activated.
