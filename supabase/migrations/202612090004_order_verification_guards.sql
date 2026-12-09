@@ -106,7 +106,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 declare
   event_action text;
 begin
@@ -141,7 +141,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 revoke all on function public.audit_verified_order_changes() from public, anon, authenticated;
 
