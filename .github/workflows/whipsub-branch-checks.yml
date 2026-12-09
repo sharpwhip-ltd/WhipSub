@@ -53,6 +53,7 @@ jobs:
           const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
           const receiptCreation = fs.readFileSync('supabase/migrations/202612090008_trusted_receipt_creation.sql', 'utf8');
           const databaseTests = fs.readFileSync('supabase/tests/financial_controls.test.sql', 'utf8');
+          const ownerAccessTests = fs.readFileSync('supabase/tests/owner_access.test.sql', 'utf8');
           const orderGuards = fs.readFileSync('supabase/migrations/202612090004_order_verification_guards.sql', 'utf8');
           const providerEvents = fs.readFileSync('supabase/migrations/202612090005_provider_event_processing.sql', 'utf8');
           const financeOps = fs.readFileSync('supabase/migrations/202612090006_finance_operations.sql', 'utf8');
@@ -171,6 +172,22 @@ jobs:
           ]) {
             if (!databaseTests.toLowerCase().includes(check.toLowerCase())) {
               throw new Error('Database regression test missing: ' + check);
+            }
+          }
+          const ownerAccessPlan = ownerAccessTests.match(/select\\s+plan\\((\\d+)\\)/i);
+          const ownerAccessAssertionCount = (ownerAccessTests.match(/select\\s+is\\s*\\(/gi) || []).length;
+          if (!ownerAccessPlan || Number(ownerAccessPlan[1]) !== ownerAccessAssertionCount) {
+            throw new Error('Owner access pgTAP plan must equal its assertion count');
+          }
+          for (const check of [
+            'owner can read notifications across staff roles',
+            'finance can read only finance notifications',
+            'support can read only support notifications',
+            'ordinary customer cannot read staff notifications',
+            'ordinary customer cannot read financial account definitions'
+          ]) {
+            if (!ownerAccessTests.toLowerCase().includes(check.toLowerCase())) {
+              throw new Error('Runtime RLS test missing: ' + check);
             }
           }
           const declaredPlan = databaseTests.match(/select\s+plan\((\d+)\)/i);
