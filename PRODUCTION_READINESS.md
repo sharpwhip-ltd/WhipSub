@@ -1,18 +1,18 @@
 # WhipSub production readiness and release gates
 
-**Status: NOT PRODUCTION READY.** The development branch has a tested website/backend foundation. This document separates completed repository checks from work that requires a legally authorised adult, external providers, production infrastructure or hands-on testing.
+**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The customer-facing website shell is deployed from `main` at https://sharpwhip-ltd.github.io/WhipSub/ (deployment run [#48440830271](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48440830271), commit `53e290c5713510e91da676cfbf5ec46660244ebb`). This confirms the static website release only; it does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
 
-## Completed in the development branch
+## Completed and deployed website foundation
 
-- Responsive, mobile-first customer website and proposed 16-service catalogue.
+- Responsive, mobile-first customer website and 16-service catalogue deployed to GitHub Pages. The tablet/mobile navigation and content-width correction is included in deployment commit `53e290c5713510e91da676cfbf5ec46660244ebb`.
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
 - Thirteen database migrations replay successfully from scratch in an isolated local Supabase environment.
-- **95 pgTAP assertions across seven files passed** in CI run [#48390412066](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48390412066); both `validate` and `database-tests` jobs completed successfully. The database job also completed the isolated Edge Runtime startup and fail-closed endpoint smoke tests.
+- **95 pgTAP assertions across seven files passed** in CI run [#48440808934](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48440808934); both `validate` and `database-tests` jobs completed successfully. The database job also completed isolated Edge Runtime startup and fail-closed endpoint smoke tests.
 - Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
 - CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow, fail-closed Edge Function placeholders and role-isolated owner notification rendering. The database job starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
 - The local Edge Runtime v1.80.0 source declares Deno 2.1.4. Current SimpleWebAuthn 14.2.0 requires Deno 2.4+, while built-in Deno Argon2id requires Deno 2.9; neither is available in the local runtime. Hosted runtime remains unverified. See TRANSACTION_AUTH_RUNTIME_REVIEW.md.
-- GitHub Pages release workflow is restricted to `main`, including manual dispatch.
+- GitHub Pages release workflow is restricted to `main`, including manual dispatch. The deployed website release completed successfully in run [#48440830271](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48440830271).
 
 ## Hard blockers before a real production launch
 
@@ -53,7 +53,7 @@
 3. Apply approved migrations once to the intended production database and verify access controls.
 4. Complete sandbox integrations for payment, supplier delivery, webhook verification, refunds and payouts; test failure, duplicate and reconciliation paths.
 5. Complete browser/device/accessibility/security QA and approve legal/support documents.
-6. Obtain explicit adult-owner release approval; only then consider merging to `main` and deploying.
-7. Enable one service at a time after its provider and end-to-end tests pass; monitor and reconcile before expanding.
+6. Obtain the responsible account holder's explicit release approval for each regulated provider and financial operation. The static website shell is already deployed; this does not authorise enabling money movement.
+7. Enable one service at a time only after its provider, security and end-to-end tests pass; monitor and reconcile before expanding.
 
-**Current decision: keep the development branch unpublished and all financial operations disabled.**
+**Current decision: the customer-facing website shell is published; keep all financial operations disabled.** Do not accept customer funds or represent the platform as a live VTU/payment service until the applicable provider, security, database, legal and end-to-end gates are independently completed.

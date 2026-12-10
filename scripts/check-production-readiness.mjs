@@ -50,7 +50,7 @@ assert.match(admin, /ADMIN_FLOW_NOT_CONFIGURED[\s\S]*?503/);
 assert.match(deploy, /branches:\s*\["main"\]/);
 assert.match(deploy, /if:\s*github\.ref == 'refs\/heads\/main'/);
 assert.match(readiness, /NOT PRODUCTION READY/i);
-assert.match(readiness, /keep the development branch unpublished and all financial operations disabled/i);
+assert.match(readiness, /customer-facing website shell is published; keep all financial operations disabled/i);
 
 assert.match(payoutAccess, /revoke all[\s\S]*?from public, anon, authenticated/i);
 assert.match(payoutAccess, /grant[\s\S]*?to service_role/i);
