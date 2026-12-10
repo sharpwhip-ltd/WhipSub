@@ -8,22 +8,22 @@ const functions = new Map();
 
 for (const file of files) {
   const sql = readFileSync(join(directory, file), "utf8");
-  const createPattern = /create\\s+(?:or\\s+replace\\s+)?function\\s+([a-z0-9_."]+)\\s*\\(/gi;
+  const createPattern = /create\s+(?:or\s+replace\s+)?function\s+([a-z0-9_."]+)\s*\(/gi;
   for (const match of sql.matchAll(createPattern)) {
     const start = match.index;
     const bodyStart = sql.indexOf("as $$", start);
     assert.ok(bodyStart >= 0, `Could not find function body delimiter in ${file}: ${match[1]}`);
     const header = sql.slice(start, bodyStart);
     const name = match[1].replaceAll('"', "").toLowerCase();
-    if (/\\bsecurity\\s+definer\\b/i.test(header)) {
-      const path = header.match(/set\\s+search_path\\s*=\\s*([^\\n]+)/i)?.[1]?.trim() ?? null;
+    if (/\bsecurity\s+definer\b/i.test(header)) {
+      const path = header.match(/set\s+search_path\s*=\s*([^\n]+)/i)?.[1]?.trim() ?? null;
       functions.set(name, { file, securityDefiner: true, path });
     } else if (!functions.has(name)) {
       functions.set(name, { file, securityDefiner: false, path: null });
     }
   }
 
-  const alterPattern = /alter\\s+function\\s+([a-z0-9_."]+)\\s*\\([\\s\\S]*?\\)\\s+set\\s+search_path\\s*=\\s*([^;]+);/gi;
+  const alterPattern = /alter\s+function\s+([a-z0-9_."]+)\s*\([\s\S]*?\)\s+set\s+search_path\s*=\s*([^;]+);/gi;
   for (const match of sql.matchAll(alterPattern)) {
     const name = match[1].replaceAll('"', "").toLowerCase();
     const existing = functions.get(name);
