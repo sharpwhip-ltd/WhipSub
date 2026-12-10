@@ -6,52 +6,736 @@
   const configured = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   const client = configured ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   let mode = "login";
+  let receiptRequest = 0;
+  let ownerRequest = 0;
+  let sessionRequest = 0;
+  let ownerMfaFactorId = null;
+  let ownerMfaMode = "challenge";
+
+  const serviceLabels = {
+    airtime: "Airtime",
+    data: "Data bundle",
+    tv: "TV subscription",
+    electricity: "Electricity",
+    airtime_cash: "Airtime to cash"
+  };
+
+  // Catalogue browsing only: every listed service remains unavailable until verified and enabled.
+  const serviceSearch = $("serviceSearch");
+  const serviceCards = [...document.querySelectorAll(".service-card[data-category]")];
+  const serviceFilters = [...document.querySelectorAll("[data-service-filter]")];
+  const serviceCount = $("serviceCount");
+  const serviceEmpty = $("serviceEmpty");
+  let activeServiceFilter = "all";
+
+  function filterServices() {
+    const query = serviceSearch.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    serviceCards.forEach(card => {
+      const matchesCategory = activeServiceFilter === "all" || card.dataset.category === activeServiceFilter;
+      const matchesSearch = !query || card.textContent.toLocaleLowerCase().includes(query);
+      const show = matchesCategory && matchesSearch;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    serviceCount.textContent = visible === serviceCards.length
+      ? `Showing all ${visible} services`
+      : `Showing ${visible} of ${serviceCards.length} services`;
+    serviceEmpty.hidden = visible !== 0;
+  }
+
+  serviceSearch.addEventListener("input", filterServices);
+  serviceFilters.forEach(button => button.addEventListener("click", () => {
+    activeServiceFilter = button.dataset.serviceFilter;
+    serviceFilters.forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    filterServices();
+  }));
+  filterServices();
 
   function message(text, error=false) {
     $("authMessage").textContent = text;
     $("authMessage").style.color = error ? "#ff9a9a" : "#d8b56d";
+    $("authMessage").setAttribute("role", error ? "alert" : "status");
+  }
+  function authErrorMessage(error, fallback="Authentication could not be completed. Please try again.") {
+    const code = String(error?.code || "").toLowerCase();
+    const details = String(error?.message || "").toLowerCase();
+    if (code === "invalid_credentials" || details.includes("invalid login credentials")) return "The email address or password is incorrect.";
+    if (code === "email_not_confirmed" || details.includes("email not confirmed")) return "Please verify your email address before signing in.";
+    if (code === "user_already_exists" || details.includes("user already registered")) return "An account may already exist for this email. Try signing in or resetting your password.";
+    if (code === "weak_password" || details.includes("password should be") || details.includes("at least 8 characters")) return "Choose a stronger password with at least 8 characters.";
+    if (details.includes("new passwords do not match")) return "The new passwords do not match. Check both fields and try again.";
+    if (Number(error?.status) === 429 || /rate.?limit|too many requests/.test(details)) return "Too many attempts. Please wait a little before trying again.";
+    return fallback;
   }
   function setMode(next) {
     mode = next;
-    $("authTitle").textContent = next === "login" ? "Sign in" : "Create account";
-    $("authSubmit").textContent = next === "login" ? "Sign in" : "Create account";
-    $("nameWrap").hidden = next === "login";
-    $("tabLogin").classList.toggle("active", next === "login");
-    $("tabRegister").classList.toggle("active", next === "register");
-    $("password").autocomplete = next === "login" ? "current-password" : "new-password";
+    const recoveryMode = next === "forgot" || next === "updatePassword";
+    const loginMode = next === "login";
+    const registerMode = next === "register";
+    $("authTitle").textContent = ({
+      login: "Sign in",
+      register: "Create account",
+      forgot: "Reset your password",
+      updatePassword: "Choose a new password"
+    })[next];
+    $("authSubmit").textContent = ({
+      login: "Sign in",
+      register: "Create account",
+      forgot: "Send reset link",
+      updatePassword: "Save new password"
+    })[next];
+    $("nameWrap").hidden = !registerMode;
+    $("passwordWrap").hidden = next === "forgot";
+    $("password").required = next !== "forgot";
+    $("confirmPasswordWrap").hidden = next !== "updatePassword";
+    $("confirmPassword").required = next === "updatePassword";
+    $("tabLogin").classList.toggle("active", loginMode);
+    $("tabRegister").classList.toggle("active", registerMode);
+    document.querySelector(".auth-tabs").hidden = recoveryMode;
+    $("forgotPassword").hidden = !loginMode;
+    $("resendSignupVerification").hidden = !loginMode;
+    $("password").autocomplete = loginMode ? "current-password" : "new-password";
     message("");
   }
   function openAuth(next="login") {
     setMode(next);
     $("authDialog").showModal();
   }
+  $("authDialog").addEventListener("close", () => {
+    // A dismissed modal must not leave credentials or personal form data in hidden fields.
+    $("password").value = "";
+    $("confirmPassword").value = "";
+    $("fullName").value = "";
+  });
   $("authOpen").addEventListener("click", () => openAuth("login"));
   $("heroAuth").addEventListener("click", () => openAuth("register"));
   $("accountSignIn").addEventListener("click", () => openAuth("login"));
   $("tabLogin").addEventListener("click", () => setMode("login"));
   $("tabRegister").addEventListener("click", () => setMode("register"));
 
-  async function refreshSession() {
-    if (!client) {
-      $("accountState").textContent = "Account service not configured.";
-      $("accountMessage").textContent = "Add your Supabase URL and anon key in public/config.js, then configure authentication.";
-      $("walletBalance").textContent = "Not connected";
+  function moneyFromKobo(value) {
+    if (value === null || value === undefined || value === "") return "Amount unavailable";
+    const amount = Number(value);
+    if (!Number.isSafeInteger(amount)) return "Amount unavailable";
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency", currency: "NGN", maximumFractionDigits: 2
+    }).format(amount / 100);
+  }
+  function displayDate(value) {
+    if (value === null || value === undefined || value === "") return "Date unavailable";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Date unavailable" :
+      date.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+  }
+  function displayReportPeriod(value, options, fallback) {
+    if (value === null || value === undefined || value === "") return fallback;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? fallback : date.toLocaleDateString("en-NG", options);
+  }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+  function receiptMarkup(receipt) {
+    const service = serviceLabels[receipt.service_type] || "Digital service";
+    return `
+      <article class="receipt-print">
+        <p class="receipt-brand">WHIPSUB</p>
+        <h1>Delivery receipt</h1>
+        <p class="receipt-number">${escapeHtml(receipt.receipt_number ?? "Receipt number unavailable")}</p>
+        <hr>
+        <p><strong>Service:</strong> ${escapeHtml(service)}</p>
+        <p><strong>Amount:</strong> ${escapeHtml(moneyFromKobo(receipt.amount_kobo))}</p>
+        <p><strong>Customer reference:</strong> ${escapeHtml(receipt.customer_reference ?? "Not provided")}</p>
+        <p><strong>Supplier reference:</strong> ${escapeHtml(receipt.supplier_reference ?? "Not provided")}</p>
+        <p><strong>Delivered:</strong> ${escapeHtml(displayDate(receipt.delivered_at))}</p>
+        <hr>
+        <p>This receipt records a supplier delivery confirmed by WhipSub.</p>
+      </article>`;
+  }
+  function printReceipt(receipt) {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      $("transactionStatus").textContent = "Allow pop-ups to print or save this receipt as PDF.";
       return;
     }
-    const { data: { session }, error } = await client.auth.getSession();
-    if (error) $("accountState").textContent = error.message;
+    printWindow.opener = null;
+    printWindow.addEventListener("load", () => {
+      printWindow.focus();
+      printWindow.print();
+    });
+    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>WhipSub receipt</title>
+      <style>body{font:15px Arial,sans-serif;color:#171717;padding:32px}.receipt-print{max-width:620px;margin:auto}.receipt-brand{font-weight:900;letter-spacing:3px;color:#8a682c}.receipt-number{font-family:monospace;color:#555}hr{border:0;border-top:1px solid #ddd;margin:22px 0}p{line-height:1.6}@media print{body{padding:0}}</style>
+      </head><body>${receiptMarkup(receipt)}</body></html>`);
+    printWindow.document.close();
+  }
+  function renderReceipts(receipts) {
+    const list = $("transactionList");
+    list.replaceChildren();
+    $("transactionEmpty").hidden = receipts.length > 0;
+    list.hidden = receipts.length === 0;
+
+    receipts.forEach(receipt => {
+      const service = serviceLabels[receipt.service_type] || "Digital service";
+      const card = document.createElement("article");
+      card.className = "receipt-card";
+
+      const heading = document.createElement("div");
+      heading.className = "receipt-heading";
+      const title = document.createElement("h3");
+      title.textContent = service;
+      const number = document.createElement("span");
+      number.className = "receipt-number";
+      number.textContent = receipt.receipt_number ?? "Receipt number unavailable";
+      heading.append(title, number);
+
+      const summary = document.createElement("p");
+      summary.className = "receipt-summary";
+      summary.textContent = moneyFromKobo(receipt.amount_kobo) + " · Delivered " + displayDate(receipt.delivered_at);
+
+      const reference = document.createElement("p");
+      reference.className = "receipt-reference";
+      reference.textContent = "Supplier reference: " + (receipt.supplier_reference ?? "Not provided");
+
+      const actions = document.createElement("div");
+      actions.className = "receipt-actions";
+      const printButton = document.createElement("button");
+      printButton.type = "button";
+      printButton.className = "btn btn-outline";
+      printButton.textContent = "Print / Save PDF";
+      printButton.setAttribute("aria-label", "Print or save receipt " + (receipt.receipt_number ?? "with unavailable number") + " as PDF");
+      printButton.addEventListener("click", () => printReceipt(receipt));
+
+      const share = document.createElement("a");
+      share.className = "btn btn-outline";
+      share.textContent = "Share on WhatsApp";
+      share.setAttribute("aria-label", "Share receipt " + (receipt.receipt_number ?? "with unavailable number") + " on WhatsApp");
+      share.target = "_blank";
+      share.rel = "noopener noreferrer";
+      const shareText = [
+        "WhipSub delivery receipt: " + (receipt.receipt_number ?? "Receipt number unavailable"),
+        "Service: " + service,
+        "Amount: " + moneyFromKobo(receipt.amount_kobo),
+        "Delivered: " + displayDate(receipt.delivered_at)
+      ].join("\n");
+      share.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+
+      actions.append(printButton, share);
+      card.append(heading, summary, reference, actions);
+      list.append(card);
+    });
+  }
+
+  async function loadReceipts(session) {
+    const requestId = ++receiptRequest;
+    if (!session || !client) {
+      renderReceipts([]);
+      $("transactionStatus").textContent = session
+        ? "Receipt history is not connected."
+        : "Sign in to view your delivered-service receipts.";
+      return;
+    }
+    $("transactionStatus").textContent = "Loading verified delivery receipts…";
+    let result;
+    try {
+      result = await client.from("customer_receipts")
+        .select("receipt_number,service_type,amount_kobo,customer_reference,supplier_reference,delivered_at")
+        .order("delivered_at", { ascending: false }).limit(20);
+    } catch {
+      if (requestId !== receiptRequest) return;
+      renderReceipts([]);
+      $("transactionStatus").textContent = "Receipt history could not be reached. Please try refreshing.";
+      return;
+    }
+    const { data, error } = result;
+    if (requestId !== receiptRequest) return;
+    if (error) {
+      renderReceipts([]);
+      $("transactionStatus").textContent =
+        "Receipt history is awaiting the database migration and verified delivery integration.";
+      return;
+    }
+    renderReceipts(data || []);
+    $("transactionStatus").textContent = data?.length
+      ? "Showing your latest verified supplier deliveries."
+      : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
+  }
+
+  function formatKobo(value) {
+    if (value === null || value === undefined || value === "") return "Amount unavailable";
+    const amount = Number(value);
+    if (!Number.isSafeInteger(amount)) return "Amount unavailable";
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency", currency: "NGN", maximumFractionDigits: 2
+    }).format(amount / 100);
+  }
+  function renderOwnerNotifications(rows) {
+    const list = $("ownerNotificationList");
+    list.replaceChildren();
+    if (!rows?.length) {
+      $("ownerNotificationStatus").textContent = "No owner notifications have been recorded.";
+      return;
+    }
+    $("ownerNotificationStatus").textContent = "Showing the latest " + rows.length + " private notification(s).";
+    rows.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "owner-notification";
+      const heading = document.createElement("div");
+      heading.className = "owner-notification-heading";
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const status = document.createElement("span");
+      status.className = item.verified ? "owner-verified" : "owner-unverified";
+      status.textContent = item.verified ? "Verified source" : "Not verified";
+      heading.append(title, status);
+      const messageText = document.createElement("p");
+      messageText.textContent = item.message;
+      const meta = document.createElement("small");
+      const parts = [String(item.category || "system").toUpperCase(), displayDate(item.created_at)];
+      if (item.source_provider) parts.push(item.source_provider);
+      if (item.amount_kobo !== null && item.amount_kobo !== undefined) parts.push(formatKobo(item.amount_kobo));
+      meta.textContent = parts.join(" · ");
+      card.append(heading, messageText, meta);
+      list.append(card);
+    });
+  }
+  function clearOwnerMfaSetup() {
+    ownerMfaFactorId = null;
+    ownerMfaMode = "challenge";
+    $("ownerMfaSetup").hidden = true;
+    $("ownerMfaManagement").hidden = true;
+    $("ownerMfaFactorList").replaceChildren();
+    $("ownerMfaFactorStatus").textContent = "Registered authenticators are hidden until MFA is verified.";
+    $("ownerMfaEnrollment").hidden = true;
+    $("ownerMfaQr").hidden = true;
+    $("ownerMfaQr").removeAttribute("src");
+    $("ownerMfaSecret").hidden = true;
+    $("ownerMfaSecret").textContent = "";
+    $("ownerMfaCode").value = "";
+    $("ownerMfaEnroll").hidden = false;
+    $("ownerMfaEnroll").disabled = false;
+    $("ownerMfaEnroll").textContent = "Set up authenticator";
+    $("ownerMfaVerify").disabled = false;
+    $("ownerMfaMessage").textContent = "";
+  }
+
+  async function prepareOwnerMfa(requestId) {
+    $("ownerMfaSetup").hidden = false;
+    $("ownerMfaInstructions").textContent = "Checking the authenticator factors linked to this staff account…";
+    $("ownerMfaMessage").textContent = "";
+    $("ownerMfaEnroll").hidden = true;
+    $("ownerMfaEnrollment").hidden = true;
+    let factorResult;
+    try {
+      factorResult = await client.auth.mfa.listFactors();
+    } catch {
+      if (requestId !== ownerRequest) return;
+      $("ownerMfaInstructions").textContent = "Authenticator setup could not be checked. Refresh the page before continuing.";
+      return;
+    }
+    if (requestId !== ownerRequest) return;
+    if (factorResult.error) {
+      $("ownerMfaInstructions").textContent = "Authenticator setup could not be checked. Refresh the page before continuing.";
+      return;
+    }
+    const totpFactors = Array.isArray(factorResult.data?.totp) ? factorResult.data.totp : [];
+    const verifiedFactor = totpFactors.find(factor => factor.status === "verified");
+    if (verifiedFactor?.id) {
+      ownerMfaFactorId = verifiedFactor.id;
+      ownerMfaMode = "challenge";
+      $("ownerMfaInstructions").textContent = "Enter the current six-digit code from the authenticator already linked to this staff account.";
+      $("ownerMfaEnrollment").hidden = false;
+      $("ownerMfaQr").hidden = true;
+      $("ownerMfaSecret").hidden = true;
+      $("ownerMfaVerify").textContent = "Verify and continue";
+      $("ownerMfaMessage").textContent = "The private workspace remains locked until the code is verified.";
+      return;
+    }
+    const hasPendingFactor = totpFactors.some(factor => factor.status === "unverified");
+    ownerMfaMode = "enroll";
+    if (hasPendingFactor) {
+      $("ownerMfaInstructions").textContent = "An unfinished authenticator setup was found, but its private setup key is no longer available. The authorised adult project administrator must clear that unverified factor through a trusted server-side process before a new setup can begin.";
+      $("ownerMfaMessage").textContent = "For safety, this browser will not remove or replace authenticator factors.";
+      return;
+    }
+    $("ownerMfaInstructions").textContent = "Set up an authenticator app on a device controlled by the adult account holder. Scan the QR code or enter the private setup key, then verify a current code.";
+    $("ownerMfaEnroll").textContent = "Set up authenticator";
+    $("ownerMfaEnroll").hidden = false;
+    $("ownerMfaMessage").textContent = "Never share the QR code, setup key or one-time code with anyone.";
+  }
+
+  async function loadOwnerMfaFactors(requestId) {
+    const section = $("ownerMfaManagement");
+    const list = $("ownerMfaFactorList");
+    const status = $("ownerMfaFactorStatus");
+    section.hidden = false;
+    list.replaceChildren();
+    status.textContent = "Loading registered authenticators…";
+    let result;
+    try {
+      result = await client.auth.mfa.listFactors();
+    } catch {
+      if (requestId === ownerRequest) status.textContent = "Registered authenticators could not be loaded.";
+      return;
+    }
+    if (requestId !== ownerRequest) return;
+    if (result.error) {
+      status.textContent = "Registered authenticators could not be loaded.";
+      return;
+    }
+    const verifiedFactors = (result.data?.totp || []).filter(factor => factor.status === "verified");
+    if (!verifiedFactors.length) {
+      status.textContent = "No verified authenticator is available. Keep the private workspace locked until setup is completed.";
+      return;
+    }
+    status.textContent = verifiedFactors.length > 1
+      ? "You may remove an authenticator only while at least one other verified factor remains."
+      : "One verified authenticator is active. Add and verify a replacement before removing this one.";
+    verifiedFactors.forEach(factor => {
+      const item = document.createElement("li");
+      item.className = "owner-mfa-factor-row";
+      const name = document.createElement("span");
+      name.textContent = factor.friendly_name || "Authenticator app";
+      const state = document.createElement("span");
+      state.textContent = "Verified";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-secondary";
+      remove.textContent = "Remove";
+      remove.disabled = verifiedFactors.length <= 1;
+      remove.addEventListener("click", async () => {
+        if (verifiedFactors.length <= 1 || requestId !== ownerRequest) return;
+        if (!window.confirm("Remove this authenticator? At least one other verified authenticator must remain.")) return;
+        remove.disabled = true;
+        status.textContent = "Removing authenticator…";
+        try {
+          const { error } = await client.auth.mfa.unenroll({ factorId: factor.id });
+          if (error) throw error;
+        } catch {
+          status.textContent = "The authenticator could not be removed. Your existing verified factors remain unchanged.";
+          remove.disabled = false;
+          return;
+        }
+        status.textContent = "Authenticator removed. Refreshing your security session…";
+        const { error: refreshError } = await client.auth.refreshSession();
+        if (refreshError) {
+          status.textContent = "Authenticator removed. Sign out and sign in again to refresh your security session.";
+          return;
+        }
+        await refreshSession();
+      });
+      item.append(name, state, remove);
+      list.append(item);
+    });
+  }
+
+  async function loadOwnerDashboard(session) {
+    const requestId = ++ownerRequest;
+    const panel = $("ownerDashboard");
+    const nav = $("ownerNavLink");
+    if (!panel || !nav) return;
+    clearOwnerMfaSetup();
+    panel.hidden = true;
+    nav.hidden = true;
+    $("ownerFinancialArea").hidden = true;
+    $("ownerRevenue").textContent = "—";
+    $("ownerRefunds").textContent = "—";
+    $("ownerCosts").textContent = "—";
+    $("ownerProfit").textContent = "—";
+    $("ownerBankCash").textContent = "—";
+    $("ownerAvailableCash").textContent = "—";
+    $("ownerReserves").textContent = "—";
+    $("ownerProviderClearing").textContent = "—";
+    $("ownerObligations").textContent = "—";
+    $("ownerSupplierFunds").textContent = "—";
+    // Clear every private list before checking the next session/role so stale
+    // financial or notification data cannot survive an account or role change.
+    $("ownerDailyActivity").replaceChildren();
+    $("ownerMonthlyActivity").replaceChildren();
+    $("ownerNotificationList").replaceChildren();
+    $("ownerNotificationStatus").textContent = "Checking private notification access…";
+    if (!session || !client) return;
+
+    $("ownerDashboardStatus").textContent = "Checking private workspace permissions…";
+    let roleResult;
+    try {
+      roleResult = await client.from("admin_users").select("role")
+        .eq("user_id", session.user.id).maybeSingle();
+    } catch {
+      if (requestId !== ownerRequest) return;
+      $("ownerDashboardStatus").textContent = "Private workspace access could not be checked.";
+      return;
+    }
+    const { data: roleRow, error: roleError } = roleResult;
+    if (requestId !== ownerRequest) return;
+    if (roleError) {
+      $("ownerDashboardStatus").textContent = "Private workspace access could not be checked.";
+      return;
+    }
+    if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) return;
+
+    let assuranceResult;
+    try {
+      assuranceResult = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    } catch {
+      if (requestId !== ownerRequest) return;
+      assuranceResult = { error: true };
+    }
+    if (requestId !== ownerRequest) return;
+    if (assuranceResult?.error) {
+      panel.hidden = false;
+      nav.hidden = false;
+      $("ownerDashboardStatus").textContent = "Multi-factor authentication status could not be verified. Private workspace data remains hidden.";
+      $("ownerNotificationStatus").textContent = "Private notifications are hidden until multi-factor authentication is verified.";
+      $("ownerNotificationList").replaceChildren();
+      return;
+    }
+    if (assuranceResult?.data?.currentLevel !== "aal2") {
+      panel.hidden = false;
+      nav.hidden = false;
+      $("ownerDashboardStatus").textContent = "Verified multi-factor authentication (AAL2) is required for staff access.";
+      $("ownerNotificationStatus").textContent = "Private notifications are hidden until multi-factor authentication is verified.";
+      $("ownerNotificationList").replaceChildren();
+      await prepareOwnerMfa(requestId);
+      return;
+    }
+
+    panel.hidden = false;
+    nav.hidden = false;
+    $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access and verified multi-factor authentication.";
+    await loadOwnerMfaFactors(requestId);
+
+    if (roleRow.role === "owner" || roleRow.role === "finance") {
+      $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
+      let summaryResult, dailyResult, monthlyResult;
+      try {
+        [summaryResult, dailyResult, monthlyResult] = await Promise.all([
+          client.from("owner_financial_summary").select("*").maybeSingle(),
+          client.from("owner_financial_daily_summary").select("*").order("business_date", { ascending: false }).limit(7),
+          client.from("owner_financial_monthly_summary").select("*").order("business_month", { ascending: false }).limit(12)
+        ]);
+      } catch {
+        if (requestId !== ownerRequest) return;
+        $("ownerDashboardStatus").textContent = "Financial reports could not be reached. Figures remain hidden until access is restored.";
+        summaryResult = { error: true };
+        dailyResult = { error: true };
+        monthlyResult = { error: true };
+      }
+      if (requestId !== ownerRequest) return;
+      if (summaryResult.error) {
+        $("ownerDashboardStatus").textContent = "Financial reports are awaiting the reviewed database migration and reconciled ledger entries.";
+      } else if (summaryResult.data) {
+        $("ownerFinancialArea").hidden = false;
+        const data = summaryResult.data;
+        $("ownerRevenue").textContent = formatKobo(data.gross_service_revenue_kobo);
+        $("ownerRefunds").textContent = formatKobo(data.refunds_and_reversals_kobo);
+        $("ownerCosts").textContent = formatKobo(data.operating_and_supplier_costs_kobo);
+        $("ownerProfit").textContent = formatKobo(data.net_income_kobo);
+        $("ownerBankCash").textContent = formatKobo(data.settled_bank_cash_kobo);
+        $("ownerAvailableCash").textContent = formatKobo(data.estimated_available_bank_cash_kobo);
+        $("ownerReserves").textContent = formatKobo(data.restricted_reserve_kobo);
+        $("ownerProviderClearing").textContent = formatKobo(data.provider_clearing_kobo);
+        $("ownerObligations").textContent = formatKobo(data.outstanding_obligations_kobo);
+        $("ownerSupplierFunds").textContent = formatKobo(data.supplier_prepaid_kobo);
+      }
+      const dailyList = $("ownerDailyActivity");
+      dailyList.replaceChildren();
+      if (dailyResult.error) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "Daily activity is not available until the ledger migration is applied.";
+        dailyList.append(note);
+      } else if (!dailyResult.data?.length) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "No posted financial activity yet.";
+        dailyList.append(note);
+      } else {
+        dailyResult.data.forEach(day => {
+          const row = document.createElement("div");
+          row.className = "owner-daily-row";
+          const date = document.createElement("strong");
+          date.textContent = displayReportPeriod(day.business_date + "T00:00:00", { dateStyle: "medium" }, "Date unavailable");
+          const figures = document.createElement("span");
+          figures.textContent = "Revenue " + formatKobo(day.service_revenue_kobo) +
+            " · Refunds " + formatKobo(day.refunds_kobo) +
+            " · Expenses " + formatKobo(day.expenses_kobo) +
+            " · Net profit " + formatKobo(day.net_profit_kobo);
+          row.append(date, figures);
+          dailyList.append(row);
+        });
+      }
+      const monthlyList = $("ownerMonthlyActivity");
+      monthlyList.replaceChildren();
+      if (monthlyResult.error) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "Monthly activity is not available until the ledger migration is applied.";
+        monthlyList.append(note);
+      } else if (!monthlyResult.data?.length) {
+        const note = document.createElement("p");
+        note.className = "small-note";
+        note.textContent = "No posted monthly financial activity yet.";
+        monthlyList.append(note);
+      } else {
+        monthlyResult.data.forEach(month => {
+          const row = document.createElement("div");
+          row.className = "owner-daily-row";
+          const date = document.createElement("strong");
+          date.textContent = displayReportPeriod(month.business_month + "T00:00:00", { month: "long", year: "numeric" }, "Month unavailable");
+          const figures = document.createElement("span");
+          figures.textContent = "Revenue " + formatKobo(month.service_revenue_kobo) +
+            " · Refunds " + formatKobo(month.refunds_kobo) +
+            " · Expenses " + formatKobo(month.expenses_kobo) +
+            " · Net profit " + formatKobo(month.net_profit_kobo);
+          row.append(date, figures);
+          monthlyList.append(row);
+        });
+      }
+    } else {
+      $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access. Financial reports are limited to owner and finance roles.";
+    }
+
+    let notificationResult;
+    try {
+      notificationResult = await client.from("owner_notifications")
+        .select("category,severity,title,message,source_provider,verified,amount_kobo,created_at")
+        .order("created_at", { ascending: false }).limit(20);
+    } catch {
+      if (requestId !== ownerRequest) return;
+      $("ownerNotificationStatus").textContent = "Notifications could not be reached. Please refresh later.";
+      $("ownerNotificationList").replaceChildren();
+      return;
+    }
+    const { data: notifications, error: notificationError } = notificationResult;
+    if (requestId !== ownerRequest) return;
+    if (notificationError) {
+      $("ownerNotificationStatus").textContent = "Notifications are awaiting the owner-access database migration.";
+      $("ownerNotificationList").replaceChildren();
+      return;
+    }
+    renderOwnerNotifications(notifications || []);
+  }
+
+  async function refreshSession() {
+    const requestId = ++sessionRequest;
+    if (!client) {
+      $("accountState").textContent = "Account service not configured.";
+      $("accountEmail").textContent = "Account email unavailable.";
+      $("accountVerification").textContent = "Account setup is not connected.";
+      $("accountResendVerification").hidden = true;
+      $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
+      $("walletBalance").textContent = "Not connected";
+      await loadReceipts(null);
+      await loadOwnerDashboard(null);
+      return;
+    }
+    let sessionResult;
+    try {
+      sessionResult = await client.auth.getSession();
+    } catch {
+      if (requestId !== sessionRequest) return;
+      $("accountState").textContent = "Sign-in status unavailable.";
+      $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
+      $("accountVerification").textContent = "Refresh the page before using account features.";
+      $("accountResendVerification").hidden = true;
+      $("signOut").hidden = true;
+      $("accountSignIn").hidden = true;
+      $("walletBalance").textContent = "Unavailable";
+      $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
+      await loadReceipts(null);
+      await loadOwnerDashboard(null);
+      return;
+    }
+    const { data: { session }, error } = sessionResult;
+    if (requestId !== sessionRequest) return;
+    if (error) {
+      $("accountState").textContent = "Sign-in status unavailable.";
+      $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
+      $("accountVerification").textContent = "Refresh the page before using account features.";
+      $("accountResendVerification").hidden = true;
+      $("signOut").hidden = true;
+      $("accountSignIn").hidden = true;
+      $("walletBalance").textContent = "Unavailable";
+      $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
+      await loadReceipts(null);
+      await loadOwnerDashboard(null);
+      return;
+    }
     if (session) {
-      $("accountState").textContent = `Signed in as ${session.user.email}`;
+      const email = session.user.email || "Email unavailable";
+      const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
+      $("accountState").textContent = "Signed in";
+      $("accountEmail").textContent = email;
+      $("accountVerification").textContent = verified
+        ? "Email address verified."
+        : "Email not verified. Verify it before using account features.";
+      $("accountResendVerification").hidden = verified;
       $("signOut").hidden = false;
       $("accountSignIn").hidden = true;
-      $("walletBalance").textContent = "Wallet service not activated";
-      const { data: profile } = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
-      if (profile?.full_name) $("accountState").textContent = `${profile.full_name} — ${session.user.email}`;
+      $("walletBalance").textContent = "Not activated";
+      let profileResult;
+      try {
+        profileResult = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+      } catch {
+        if (requestId !== sessionRequest) return;
+        $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      }
+      if (requestId !== sessionRequest) return;
+      if (profileResult?.data?.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
+      if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      else $("accountMessage").textContent = "Keep your password private. WhipSub wallet funding and withdrawals remain disabled.";
+      await loadReceipts(session);
+      await loadOwnerDashboard(session);
     } else {
       $("accountState").textContent = "You are not signed in.";
+      $("accountEmail").textContent = "Sign in to view your account email.";
+      $("accountVerification").textContent = "Email verification is required for a complete account.";
+      $("accountResendVerification").hidden = true;
       $("signOut").hidden = true;
       $("accountSignIn").hidden = false;
-      $("walletBalance").textContent = "Sign in to view";
+      $("walletBalance").textContent = "Not activated";
+      await loadReceipts(null);
+      await loadOwnerDashboard(null);
+    }
+  }
+
+  async function resendVerificationEmail(email, feedbackTarget = "auth") {
+    const report = (text, error = false) => {
+      if (feedbackTarget === "account") {
+        $("accountMessage").textContent = text;
+        $("accountMessage").style.color = error ? "#ff9a9a" : "#d8b56d";
+      } else message(text, error);
+    };
+    if (!client) {
+      report("Account setup is not connected yet.", true);
+      return;
+    }
+    const normalizedEmail = String(email || "").trim();
+    if (!normalizedEmail) {
+      report("Enter the email address used to create your account.", true);
+      $("email").focus();
+      return;
+    }
+    $("resendSignupVerification").disabled = true;
+    $("accountResendVerification").disabled = true;
+    report("Sending verification email…");
+    try {
+      const { error } = await client.auth.resend({ type: "signup", email: normalizedEmail });
+      if (error) throw error;
+      report("If this address has an unverified account, a new verification email will be sent. Check your inbox.");
+      $("accountVerification").textContent = "Verification email requested. Check your inbox.";
+    } catch (err) {
+      report(authErrorMessage(err, "Could not request a verification email. Please try again later."), true);
+    } finally {
+      $("resendSignupVerification").disabled = false;
+      $("accountResendVerification").disabled = false;
     }
   }
 
@@ -64,9 +748,24 @@
     const email = $("email").value.trim();
     const password = $("password").value;
     $("authSubmit").disabled = true;
+    $("authForm").setAttribute("aria-busy", "true");
     message("Please wait…");
     try {
-      if (mode === "register") {
+      if (mode === "forgot") {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) throw error;
+        message("If an account exists for that address, a password-reset link will be sent. Check your inbox.");
+      } else if (mode === "updatePassword") {
+        if (password.length < 8) throw new Error("Use at least 8 characters for your new password.");
+        if (password !== $("confirmPassword").value) throw new Error("The new passwords do not match.");
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        $("authForm").reset();
+        setMode("login");
+        message("Your password has been updated. You can now sign in.");
+      } else if (mode === "register") {
         const fullName = $("fullName").value.trim();
         const { data, error } = await client.auth.signUp({
           email, password,
@@ -81,20 +780,146 @@
       }
       await refreshSession();
     } catch (err) {
-      message(err.message || "Authentication failed.", true);
+      message(authErrorMessage(err), true);
     } finally {
+      $("password").value = "";
+      $("confirmPassword").value = "";
       $("authSubmit").disabled = false;
+      $("authForm").removeAttribute("aria-busy");
+    }
+  });
+
+  $("ownerMfaEnroll").addEventListener("click", async () => {
+    if (!client || $("ownerMfaSetup").hidden) return;
+    const button = $("ownerMfaEnroll");
+    button.disabled = true;
+    $("ownerMfaMessage").textContent = "Preparing authenticator setup…";
+    try {
+      const factorResult = await client.auth.mfa.listFactors();
+      if (factorResult.error) throw factorResult.error;
+      if ((factorResult.data?.totp || []).some(factor => factor.status !== "verified")) {
+        $("ownerMfaMessage").textContent = "An unfinished authenticator setup must be cleared by the authorised adult project administrator before restarting.";
+        return;
+      }
+      const { data, error } = await client.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "WhipSub staff authenticator"
+      });
+      if (error) throw error;
+      if (!data?.id || !data?.totp?.qr_code || !data?.totp?.secret) {
+        throw new Error("Authenticator setup response was incomplete.");
+      }
+      ownerMfaFactorId = data.id;
+      ownerMfaMode = "enroll";
+      $("ownerMfaQr").src = data.totp.qr_code;
+      $("ownerMfaQr").hidden = false;
+      $("ownerMfaSecret").textContent = "Manual setup key: " + data.totp.secret + ". Keep this key private and remove it from view after verification.";
+      $("ownerMfaSecret").hidden = false;
+      $("ownerMfaInstructions").textContent = "Scan this QR code with an authenticator app, or enter the setup key manually. Then enter the current six-digit code below.";
+      $("ownerMfaEnrollment").hidden = false;
+      $("ownerMfaEnroll").hidden = true;
+      $("ownerMfaVerify").textContent = "Verify and enable";
+      $("ownerMfaMessage").textContent = "The QR code and setup key are sensitive. Do not share or screenshot them.";
+    } catch {
+      $("ownerMfaMessage").textContent = "Authenticator setup could not be started. Please refresh and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("ownerMfaVerify").addEventListener("click", async () => {
+    if (!client || !ownerMfaFactorId || $("ownerMfaSetup").hidden) return;
+    const code = $("ownerMfaCode").value.trim();
+    if (!/^\d{6}$/.test(code)) {
+      $("ownerMfaMessage").textContent = "Enter the six-digit code from your authenticator app.";
+      $("ownerMfaCode").focus();
+      return;
+    }
+    const button = $("ownerMfaVerify");
+    button.disabled = true;
+    $("ownerMfaMessage").textContent = "Verifying authenticator…";
+    try {
+      const { data: challenge, error: challengeError } = await client.auth.mfa.challenge({ factorId: ownerMfaFactorId });
+      if (challengeError || !challenge?.id) throw challengeError || new Error("Challenge could not be created.");
+      const { error: verifyError } = await client.auth.mfa.verify({
+        factorId: ownerMfaFactorId,
+        challengeId: challenge.id,
+        code
+      });
+      if (verifyError) throw verifyError;
+      clearOwnerMfaSetup();
+      $("ownerDashboardStatus").textContent = "Authenticator verified. Checking private workspace access…";
+      await refreshSession();
+    } catch {
+      $("ownerMfaCode").value = "";
+      $("ownerMfaMessage").textContent = "The authenticator code could not be verified. Check the time on your device and try again.";
+    } finally {
+      button.disabled = false;
     }
   });
 
   $("signOut").addEventListener("click", async () => {
     if (!client) return;
-    const { error } = await client.auth.signOut();
-    if (error) $("accountState").textContent = error.message;
-    await refreshSession();
+    $("signOut").disabled = true;
+    try {
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      await refreshSession();
+    } catch (error) {
+      $("accountMessage").textContent = authErrorMessage(error, "Could not sign out. Please try again.");
+    } finally {
+      $("signOut").disabled = false;
+    }
   });
 
-  if (client) client.auth.onAuthStateChange(() => refreshSession());
+  $("forgotPassword").addEventListener("click", () => setMode("forgot"));
+  $("resendSignupVerification").addEventListener("click", () => resendVerificationEmail($("email").value));
+  $("accountResendVerification").addEventListener("click", async () => {
+    if (!client) {
+      $("accountMessage").textContent = "Account setup is not connected yet.";
+      return;
+    }
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      const email = session?.user?.email || "";
+      if (!email) {
+        $("accountMessage").textContent = "Please sign in again before requesting another verification email.";
+        return;
+      }
+      await resendVerificationEmail(email, "account");
+    } catch (error) {
+      $("accountMessage").textContent = authErrorMessage(error, "Could not check your account. Refresh the page and try again.");
+    }
+  });
+  $("refreshReceipts").addEventListener("click", async () => {
+    if (!client) {
+      $("transactionStatus").textContent = "Receipt history is not connected yet.";
+      return;
+    }
+    $("refreshReceipts").disabled = true;
+    $("refreshReceipts").textContent = "Refreshing…";
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      await loadReceipts(session);
+    } catch {
+      $("transactionStatus").textContent = "Could not refresh receipt history. Please try again.";
+    } finally {
+      $("refreshReceipts").disabled = false;
+      $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
+
+  if (client) client.auth.onAuthStateChange(event => {
+    if (event === "PASSWORD_RECOVERY") {
+      openAuth("updatePassword");
+    } else if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED", "USER_UPDATED"].includes(event)) {
+      // Run session queries after the auth callback returns to avoid re-entering
+      // Supabase Auth while its internal event/lock handling is still active.
+      window.setTimeout(() => { void refreshSession(); }, 0);
+    }
+  });
   refreshSession();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

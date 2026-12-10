@@ -1,0 +1,59 @@
+# WhipSub production readiness and release gates
+
+**Status: NOT PRODUCTION READY.** The development branch has a tested website/backend foundation. This document separates completed repository checks from work that requires a legally authorised adult, external providers, production infrastructure or hands-on testing.
+
+## Completed in the development branch
+
+- Responsive, mobile-first customer website and proposed 16-service catalogue.
+- Customer email/password, verification and password-recovery UI.
+- Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
+- Thirteen database migrations replay successfully from scratch in an isolated local Supabase environment.
+- **95 pgTAP assertions across seven files passed** in CI run [#48390412066](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48390412066); both `validate` and `database-tests` jobs completed successfully. The database job also completed the isolated Edge Runtime startup and fail-closed endpoint smoke tests.
+- Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
+- CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow, fail-closed Edge Function placeholders and role-isolated owner notification rendering. The database job starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
+- The local Edge Runtime v1.80.0 source declares Deno 2.1.4. Current SimpleWebAuthn 14.2.0 requires Deno 2.4+, while built-in Deno Argon2id requires Deno 2.9; neither is available in the local runtime. Hosted runtime remains unverified. See TRANSACTION_AUTH_RUNTIME_REVIEW.md.
+- GitHub Pages release workflow is restricted to `main`, including manual dispatch.
+
+## Hard blockers before a real production launch
+
+| Gate | Current status | Required completion |
+|---|---|---|
+| Customer purchase confirmation | REQUIRED / PARTIALLY IMPLEMENTED / NOT LIVE | The database can atomically consume a previously server-verified challenge; actual server-side Argon2id PIN or WebAuthn passkey verification, order-bound review preparation, throttling, credential recovery and full Android/browser tests are still required before checkout. See CUSTOMER_TRANSACTION_CONFIRMATION_IMPLEMENTATION.md. |
+| Legal business/account holder | BLOCKED | Eligible adult/guardian must be the actual authorised account holder, complete identity/business checks and approve provider terms with qualified local advice. |
+| Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. |
+| VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
+| TV / electricity / broadband | DISABLED | Separate supplier approval and tested product coverage for each service. |
+| Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
+| Payout account security | BLOCKED / PARTIALLY RESTRICTED | Direct browser table access is revoked and covered by CI, but the legacy `account_number_encrypted` field still stores plaintext. Review the [payout-account encryption migration plan](PAYOUT_ACCOUNT_ENCRYPTION_PLAN.md); no speculative migration or payout activation is permitted. |
+| Webhook processing | DISABLED | Implement provider-specific signature verification, timestamp/replay controls, schema validation, idempotent processing and reconciliation. |
+| Owner role and MFA | NOT PROVISIONED | Adult account holder creates a dedicated MFA-protected identity, enrols/verifies an authenticator to reach AAL2, and provisions the first owner role through a trusted audited process. AAL1 staff sessions are denied by RLS. |
+| MFA factor recovery/removal | PARTIAL | Owner workspace lists verified factors and permits removal only when another verified factor remains. Abandoned unverified setup cleanup, lost-device recovery and staff offboarding still require a tested trusted adult-admin process. |
+| Production database | NOT MIGRATED | Back up and inspect the exact production project/history; review migrations 001–013 and apply once in dependency order with rollback/recovery plan. Do not rerun core migration 001 from 2026-12-05. |
+| Email delivery | NOT VERIFIED | Configure approved production redirect URLs and reliable email delivery; test signup, verification, resend, reset, sign-out and session expiry. |
+| Hosting/security headers | NOT VERIFIED | Adult owner approves deployment; verify HTTPS and response headers including HSTS, nosniff, frame-ancestors and least-privilege Permissions-Policy. |
+| Customer policies/support | DRAFTS ONLY | Adult owner and qualified Nigerian counsel approve privacy, terms, refund, data-retention and support procedures/contact channels. |
+| Manual QA | NOT COMPLETE | Test supported Android/desktop browsers, keyboard/screen reader, CSP/network errors, PWA install/update/offline, receipts and private dashboard. |
+| Financial operations | NOT LIVE | Reconcile ledger, provider settlements, bank statements, reserves, supplier obligations, refunds and expenses before any withdrawal decision. |
+| Production release | BLOCKED | Complete all applicable gates, obtain adult account-holder sign-off and review a release candidate. |
+
+## Non-negotiable safety boundary
+
+- Checkout, wallet funding, withdrawals, airtime-to-cash and supplier fulfilment remain disabled.
+- The three Edge Function endpoints deliberately return HTTP 503 until their real integrations and controls exist.
+- Never accept customer money or claim a transaction succeeded based on a browser response, screenshot, manual status edit or unverified webhook.
+- An accounting estimate is not a live bank balance or proof that funds are withdrawable.
+- Never put service-role keys, provider secrets, passwords, OTPs, BVN/NIN details or recovery codes in frontend code, issues or chat.
+- A minor must not borrow an adult's identity or independently open regulated provider/banking accounts. The eligible adult must be the genuine account holder and operate those accounts.
+- Passing CI does not certify the production host, production database, suppliers, payment providers or legal compliance.
+
+## Release sequence
+
+1. Adult account holder completes business, identity and provider approvals.
+2. Review production hosting, Supabase project, secrets, database backup and migration history.
+3. Apply approved migrations once to the intended production database and verify access controls.
+4. Complete sandbox integrations for payment, supplier delivery, webhook verification, refunds and payouts; test failure, duplicate and reconciliation paths.
+5. Complete browser/device/accessibility/security QA and approve legal/support documents.
+6. Obtain explicit adult-owner release approval; only then consider merging to `main` and deploying.
+7. Enable one service at a time after its provider and end-to-end tests pass; monitor and reconcile before expanding.
+
+**Current decision: keep the development branch unpublished and all financial operations disabled.**

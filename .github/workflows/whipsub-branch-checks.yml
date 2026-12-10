@@ -1,0 +1,119 @@
+name: WhipSub development branch checks
+
+concurrency:
+  group: whipsub-branch-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - codex/whipsub-coordinated-upgrade-2026-12-09
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  database-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Start isolated local Supabase stack
+        run: supabase start --exclude studio,logflare,vector,imgproxy,supavisor
+
+      - name: Smoke-test fail-closed Edge Functions in the local Deno runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase functions serve --no-verify-jwt > /tmp/whipsub-edge-functions.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            status=$(curl -sS -o /tmp/webhook-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/payment-webhook || true)
+            if [ "$status" = "503" ]; then break; fi
+            sleep 2
+          done
+          test "$status" = "503"
+          grep -q 'WEBHOOK_NOT_CONFIGURED' /tmp/webhook-response.json
+          create_status=$(curl -sS -o /tmp/create-order-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/create-order)
+          test "$create_status" = "401"
+          grep -q 'Authentication required' /tmp/create-order-response.json
+          admin_status=$(curl -sS -o /tmp/admin-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/admin-update-order)
+          test "$admin_status" = "503"
+          grep -q 'ADMIN_FLOW_NOT_CONFIGURED' /tmp/admin-response.json
+          echo "Edge Runtime smoke tests passed; all financial endpoints remain fail-closed."
+
+      - name: Execute migrations and pgTAP database tests
+        run: supabase test db
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check PWA manifest and icon contract
+        run: node scripts/check-pwa-manifest.mjs
+
+      - name: Validate GitHub Pages deployment workflow
+        run: node scripts/check-deployment-workflow.mjs
+
+      - name: Check frontend syntax and manifest
+        run: |
+          node --check public/app.js
+          node --check public/sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
+
+      - name: Check service-worker privacy and offline behaviour
+        run: node scripts/check-service-worker-contract.mjs
+
+      - name: Check static-page security policies
+        run: node scripts/check-static-page-security.mjs
+
+      - name: Check static-page local links and anchors
+        run: node scripts/check-static-links.mjs
+
+      - name: Check customer authentication safety contract
+        run: node scripts/check-auth-contract.mjs
+
+      - name: Check keyboard accessibility and reduced-motion support
+        run: node scripts/check-accessibility-contract.mjs
+
+      - name: Check DOM wiring and button semantics
+        run: node scripts/check-dom-contract.mjs
+
+      - name: Check browser configuration and CSP contract
+        run: node scripts/check-browser-security-contract.mjs
+
+      - name: Check Edge Function fail-closed controls
+        run: node scripts/check-edge-function-contract.mjs
+
+      - name: Check production release boundary
+        run: node scripts/check-production-readiness.mjs
+      - name: Check customer transaction confirmation security contract
+        run: node scripts/check-customer-transaction-confirmation.mjs
+
+      - name: Check customer-facing trust and availability
+        run: node scripts/check-customer-trust-contract.mjs
+
+      - name: Check privileged staff MFA enforcement
+        run: node scripts/check-staff-mfa-contract.mjs
+
+      - name: Check owner financial data isolation
+        run: node scripts/check-owner-data-isolation.mjs
+
+      - name: Check protected database and dashboard wiring
+        run: |

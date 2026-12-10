@@ -16,7 +16,7 @@ No `npm install` or `npm run build` is required for this static HTML/CSS/JavaScr
 
 ## Supabase setup
 1. Create a Supabase project through an eligible account holder; an adult/guardian must handle age-restricted accounts and agreements.
-2. In Supabase SQL Editor, run `supabase/migrations/202612050001_whipsub_core.sql`.
+2. **Existing WhipSub project:** the core migration `supabase/migrations/202612050001_whipsub_core.sql` has already been applied once. Do not run it again. For a fresh, separate Supabase project only, review and apply the core migration once.
 3. Copy `public/config.example.js` to `public/config.js`, then fill in the Supabase project URL and anon/public key.
 4. Commit the configured `public/config.js` only if you understand it contains the public anon key (never service-role keys). Better use GitHub Actions secrets and a build step for production if you want to avoid committing configuration.
 5. In Supabase Authentication, enable email/password and set the published GitHub Pages URL as an allowed redirect URL.
@@ -26,15 +26,128 @@ No `npm install` or `npm run build` is required for this static HTML/CSS/JavaScr
 A real VTU aggregator and approved payment provider must be selected. Add supplier/payment calls only in server-side Edge Functions. Validate webhook signatures, use idempotency keys, verify payments before fulfilment, reconcile supplier status, implement refunds and fraud controls, and test in sandbox. TV/electricity require supported provider products. Airtime-to-cash and bank payouts require separate provider approval and risk checks. Phone OTP requires an SMS provider. Never put service-role keys or provider secrets in browser code.
 
 ## Current feature status
-- Website layout and responsive navigation: implemented.
-- PWA manifest and service worker: included; PWA behaviour depends on HTTPS hosting and browser support.
-- Supabase auth client: implemented but requires configuration and testing.
-- Database schema/RLS: supplied; must be run and reviewed in a Supabase project.
-- Wallet balance/ledger: schema only; no funding/withdrawal logic activated.
+- Website layout, responsive navigation and additive dashboard style compatibility layer: implemented in the development branch.
+- Expanded proposed catalogue: broadband, gift cards, domains, hosting, business email, online learning, authorised exam services, cloud storage, graphic design and international airtime; all remain unavailable until suppliers, permissions and delivery are verified.
+- PWA manifest and service worker: included. The service worker now prefers fresh navigation and app assets when online and falls back to the cached shell offline; PWA behaviour depends on HTTPS hosting and browser support.
+- Supabase auth client: email/password registration and sign-in are implemented; password-reset requests and secure recovery-link password updates are now included. Authentication errors now use customer-safe messages, and account/receipt details are cleared when session status cannot be verified; a source-level regression check runs in CI. This automated check validates source contracts only; it does not replace live inbox, browser, or screen-reader testing. The authentication regression check also covers safe password-confirmation feedback, clearing password fields after submission, resilient verification resend handling, and catalogue search result announcements. Configure the published URL in Supabase Auth's redirect allowlist and test real email delivery before launch.
+- Database schema/RLS: the original core migration has already been applied once to the existing WhipSub Supabase project. All nine new migrations have now replayed successfully from scratch in disposable local CI and passed the 54-assertion pgTAP suite. They have NOT been applied to the production project; an eligible adult must review the exact production target, backup and migration history before any production migration. Never rerun the core migration.
+- Customer wallet balance/ledger: original schema only; no funding/withdrawal logic activated. A separate append-only double-entry business ledger is now prepared in a new migration.
+- Customer receipt history UI: prepared to read protected receipt records, print/save through the browser's PDF dialog, and share a receipt summary through WhatsApp. Receipt schema/RLS pass isolated local CI; production migration and a trusted live payment-plus-delivery confirmation integration remain pending.
 - Airtime/data/TV/electricity: catalogue schema and UI descriptions only; supplier integration not activated.
 - Airtime-to-cash and bank payout: schema only; provider integration not activated.
 - Referral programme: schema only; eligibility/crediting logic not activated.
-- Admin portal: not included as a finished admin interface.
+- Owner dashboard: a role-gated private dashboard shell reads protected financial summary, daily/monthly activity and notifications. Owner/finance roles can see financial reports; admin/support roles see only permitted notifications. Staff role-based RLS access and the browser dashboard now require verified Supabase MFA assurance level AAL2; AAL1-only sessions cannot read privileged records. Production MFA enrollment, secure adult role provisioning, real provider events and browser QA remain pending.
+- Receipt database migration: `supabase/migrations/202612090001_customer_receipts.sql` has passed isolated local CI replay but has not been applied to production. It allows customers to read only their own receipts; client-side inserts are denied. A trusted server function must create a receipt only after a successful order and confirmed supplier delivery.
+- Owner access/notification migration: `supabase/migrations/202612090002_owner_access_notifications.sql` adds a security-definer role-check helper, role-limited read policies, and private role-targeted notifications. It has passed isolated local CI replay; production application remains pending. No client can assign admin roles or create notifications. The first owner role must be provisioned by an eligible adult through a trusted, audited Supabase administrative process; never expose service-role credentials in the browser.
+- The existing `payout_accounts.account_number_encrypted` field is not encrypted despite its name, so it is deliberately excluded from privileged dashboard reads. A proper encrypted payout-account design is still required.
+- Financial ledger migration: `supabase/migrations/202612090003_financial_ledger.sql` adds immutable double-entry journal entries, balanced debit/credit validation, idempotent server-only posting, role-limited read access, and lifetime, daily and monthly reporting views, including net profit after refunds and all recorded expenses. It has passed isolated local CI migration replay and the pgTAP suite; it has NOT been applied to production. Net profit subtracts refunds, supplier costs, payment fees and operating expenses; the available-bank-cash figure is an accounting estimate based only on posted entries, not a live bank balance and cannot authorise withdrawals by itself.
+- Order verification guard migration: `supabase/migrations/202612090004_order_verification_guards.sql` adds separate payment-verification and supplier-delivery evidence fields, unique provider-reference protections, immutable evidence after first verification, a database trigger that blocks a new successful order unless both sides are confirmed, and audit-log entries for security-relevant order changes. It also tightens receipt creation. It has passed isolated local CI migration and pgTAP tests; production application still requires eligible-adult review, backup and approval.
+- Provider event processing migration: `supabase/migrations/202612090005_provider_event_processing.sql` adds a server-only idempotency registry with payload-digest mismatch detection, expiring processing leases, fresh claim tokens to prevent stale workers completing a reclaimed event, and restricted event visibility. It stores a digest and outcome code rather than raw webhook payloads. It has passed isolated local CI migration replay and covered pgTAP assertions; production application and true concurrent-worker/provider sandbox testing remain pending. It does not enable any provider.
+- Refund/expense workflow migration: `supabase/migrations/202612090006_finance_operations.sql` adds auditable refund and expense requests, amount/order checks, separation between requester and reviewer, owner-only settlement confirmation, and server-only mutations. Settlement can be recorded only when linked to a processed provider-event receipt with the explicit `settlement_succeeded` outcome; callers cannot supply arbitrary settlement references. It does not itself move money or post ledger entries. It has passed isolated local CI migration and pgTAP tests; production application and real-provider workflow tests remain pending.
+- Financial event reconciliation migration: `supabase/migrations/202612090007_financial_event_reconciliation.sql` adds an owner/finance read-only view matching provider-event records to financial journal entries and flagging unmatched events or journals. This is internal reconciliation only, not a bank statement or proof of withdrawable cash. It has passed isolated local CI migration and pgTAP tests; it has not been applied to production.
+- Trusted receipt creation migration: `supabase/migrations/202612090008_trusted_receipt_creation.sql` adds a service-role-only, idempotent function that accepts only an order ID and derives every receipt field from the order. It refuses to create a receipt unless payment verification and supplier delivery evidence are both present. It passed isolated local CI migration replay and pgTAP tests; production application remains pending.
+- Database regression tests: `supabase/tests/financial_controls.test.sql` uses pgTAP to run 39 assertions covering receipt access, server-only ledger posting, append-only journal guards, provider-event claim/completion permissions, finance-operation mutation permissions, owner-dashboard table grants and RLS policies, invoker-secure financial views, and a controlled cash/reserve/obligation example. `supabase/config.toml` provides an isolated local Supabase configuration with seed data disabled. Run `supabase start` followed by `supabase test db` and then `supabase stop`; the development-branch GitHub Actions workflow now starts a disposable local Supabase stack, applies the migrations and executes pgTAP. A second pgTAP file, `supabase/tests/owner_access.test.sql`, creates disposable local identities and checks ten runtime RLS/MFA outcomes: owner, finance, support and ordinary-customer visibility. Together the suite contains 54 assertions: 39 financial/permission assertions, 12 runtime role/MFA-isolation assertions, and 3 customer-receipt ownership/write-denial assertions. The latest full CI run completed successfully. The new test creates two disposable customers, creates a receipt through the trusted function, and checks owner-only visibility plus client-write denial. This verifies local migration execution and the covered RLS scenarios, not the connected production project.
+- The order-verification migration's audit-trigger SQL delimiter was corrected after manual source review; the earlier static checks had not detected that syntax issue. All nine new migrations (001–009) have now been replayed successfully from scratch in the isolated local Supabase CI environment. Production review and an authorised deployment remain separate steps.
+- Owner dashboard UI: the private workspace is hidden unless the signed-in user has an authorised role in `admin_users`. The browser only reads protected Supabase views and role-scoped notifications; it cannot post ledger entries or assign roles. Financial values remain unavailable until migrations are reviewed/applied and verified entries are posted.
+- Ledger account categories separate service revenue, refunds/reversals, supplier costs, payment fees, operating expenses, provider clearing, unrestricted settled bank cash, restricted reserves, supplier prepaid balances, customer wallet liabilities, supplier payables and payout obligations. A transfer into the separate restricted-reserve account reduces unrestricted bank cash; the available-cash estimate subtracts outstanding obligations but does not deduct that reserve a second time. Owner drawings are classified as equity movements, not business expenses.
 - OTP via SMS: not included; email verification can be configured through Supabase.
 
-See `DEPLOYMENT_CHECKLIST.md` before launch.
+**Release boundary:** a green development CI run validates only repository source and disposable local database tests. It does not authorise production migrations, publish the site, activate checkout, accept funds, or enable withdrawals. See `PRODUCTION_READINESS.md` for the exact remaining external gates.
+
+The GitHub Pages workflow now grants `actions: read` so the deploy action can query the uploaded `github-pages` artifact. The earlier failed run successfully uploaded the artifact but the deploy step could not see it through the Actions API. Re-run after merging the workflow fix to verify.
+
+A development-branch GitHub Actions workflow checks JavaScript syntax, migration safeguards, finance-operation controls, reconciliation view, protected dashboard data connections, owner-summary columns, pgTAP assertion-count consistency and the 16-card catalogue. A separate CI job starts a disposable local Supabase stack, applies all migrations from scratch and runs pgTAP; this does not touch the connected production Supabase project and does not deploy the branch to the live site. Do not treat the static validation job alone as proof that migrations execute successfully. Apply all nine new migrations only once and in timestamp order after review; migration 008 depends on receipt table 001 and verification columns from 004; migration 009 requires AAL2 claims for all staff role-based reads. Do not rerun the core migration. See `DEPLOYMENT_CHECKLIST.md` before launch.
+
+
+## Customer account and support experience
+- Customer account overview displays the signed-in state, email address, email-verification status, and profile name where available. Customers can request a verification email through Supabase Auth without exposing privileged credentials.
+- Receipt history includes a manual refresh control and continues to show only trusted receipts created after verified payment and supplier delivery. Pending and failed orders are never presented as completed receipts.
+- The Help Centre is linked from the homepage. It clearly states that support is not yet accepting tickets and that no official support email or phone number has been verified; no fake contact details or unmonitored form are presented.
+- Privacy, terms and refund pages are draft templates only. They are not effective policies and must be completed and approved by the adult business owner and qualified Nigerian counsel before customer data collection or live services.
+
+### Resilience follow-up
+Account verification feedback is shown in the account area when requested there. Thrown session, receipt-history and owner-permission request failures are handled safely; private account and owner data remain hidden when access cannot be verified. These source-level checks still require real-browser network interruption testing.
+
+The follow-up also handles thrown profile, owner-financial-summary and owner-notification requests. Financial figures remain hidden when report queries cannot be completed. CI's static contract accepts the verification-resend feedback-target parameter and checks these exception paths.
+
+
+### Service-worker privacy hardening
+The service worker caches only the public application shell and its allowlisted static assets. Dynamic same-origin pages and API responses bypass Cache Storage so private account data cannot be retained by the offline cache. CI runs a Node-based service-worker contract test for private-response cache bypass, shell asset refresh, and offline homepage fallback. This remains a source-level simulation; real-device install/update/offline QA is still required.
+
+
+### Static-page security policy
+The 404, Help Centre, privacy, terms and refund pages now apply a restrictive meta Content Security Policy that disallows scripts and network connections, plus a strict-origin referrer policy. CI checks these policies for every static information page. The main application has a separate policy allowing only its required Supabase and CDN connections. Hosting-level HTTP response headers remain a production configuration task.
+
+
+### Authentication event handling
+Supabase auth-state events schedule the account/session refresh after the auth callback returns. This avoids re-entering Supabase Auth while its internal event/lock handling is active. CI checks this source-level contract; a real-browser sign-in, sign-out and recovery-link walkthrough is still required.
+
+
+### Authentication dialog privacy
+Closing the customer authentication dialog clears password, password-confirmation and registration-name fields. CI checks that dismissal cleanup remains in place.
+
+
+### Owner report date handling
+Daily and monthly report periods are validated before display. Missing or malformed period values show clear unavailable labels instead of browser-specific invalid-date text; CI checks both report paths.
+
+
+### Receipt sharing and accessibility
+Receipt print and WhatsApp actions expose receipt-specific accessible labels. WhatsApp shares include only the receipt summary, not customer or supplier references; printed receipt fields are HTML-escaped.
+
+
+### Accessibility and motion preferences
+The public stylesheet keeps visible keyboard focus indicators and honours the operating system's reduced-motion preference by disabling smooth scrolling and minimising transitions, animations and hover movement. CI checks these accessibility contracts.
+
+
+### DOM wiring and form safety
+Every JavaScript ID lookup is checked against the page markup, duplicate HTML IDs are rejected, and every button declares an explicit type so controls cannot accidentally submit a surrounding form. These contracts run in CI.
+
+
+## Accessibility and DOM regression checks
+The development-branch CI verifies unique element IDs, JavaScript-to-DOM lookups, explicit button types, document language and mobile viewport metadata, main and primary-navigation landmarks, the authentication dialog's accessible title, and the integrity of ARIA and explicit label references. These source-level checks complement, but do not replace, keyboard, screen-reader and real-device testing.
+
+
+## Browser configuration security checks
+Development CI verifies that the browser configuration uses HTTPS and a Supabase publishable key only, rejects privileged-key/token patterns, and checks the main-page Content Security Policy for same-origin defaults, blocked objects, restricted forms/base URLs, no wildcard or unsafe-eval scripts, and explicit Supabase API/realtime origins. The Supabase client remains loaded from the explicitly allowlisted jsDelivr package path; production browser QA and response-header configuration are still required.
+
+
+## Edge Function release guard
+CI checks that order creation requires POST and a valid authenticated session, and that order creation, payment webhooks and admin order mutation remain explicit HTTP 503 fail-closed placeholders. The checks also reject provider/network calls and database mutation methods in these unconfigured endpoint scaffolds. Replace these guards only alongside approved providers, server-side signature verification, role authorization, audit logging and sandbox/end-to-end tests.
+
+
+CI also verifies that local links, assets and in-page anchors used by the static HTML pages resolve to files and targets inside the public website directory.
+
+
+- PWA release checks validate the relative install scope, standalone display mode, same-origin icon assets, icon metadata and main-page manifest wiring. Service-worker tests also verify that POST requests and cross-origin requests bypass the app cache, stale WhipSub caches are removed, and unrelated caches are preserved.
+
+
+### PWA shell asset integrity
+The PWA contract also parses the service worker's explicit public-shell allowlist and verifies every listed path resolves to a unique file inside the public directory. The service-worker simulation confirms private same-origin requests use their network response and fail closed while offline rather than receiving a cached application shell. This does not replace real-browser offline and update testing.
+
+
+### GitHub Pages release workflow validation
+Development CI executes the exact embedded Node validation block from the GitHub Pages deployment workflow. This catches workflow-script syntax errors and stale HTML selectors before a release attempt, and verifies that automatic and manual deployment remain restricted to the main branch. It does not deploy the development branch.
+
+
+### Customer-facing trust and availability regression checks
+A dedicated CI contract checks that all 16 catalogue cards remain visibly unavailable, the wallet and withdrawals remain disabled, policy pages remain marked as unapproved drafts with completion placeholders, and the Help Centre does not imply that tickets or unverified contact channels are active. These are source-level release safeguards, not a substitute for legal approval or customer support operations.
+
+
+### Privileged staff MFA enforcement
+Migration `202612090009_staff_mfa_enforcement.sql` strengthens the shared role-check helper so every policy using staff roles requires the signed-in JWT to carry `aal2`; the owner dashboard independently verifies the Supabase Auth assurance level before requesting any financial report or staff notification. Local pgTAP tests verify an owner with AAL1 cannot access financial accounts and existing role isolation still works with AAL2. An eligible adult must still enrol and verify authenticator MFA for the real production owner/staff accounts.
+
+
+### Owner dashboard stale-data isolation
+Monthly financial activity is contained inside the owner/finance-only financial area. Every owner dashboard refresh clears prior daily/monthly figures and staff notifications before checking the next session and role, preventing old private content from remaining visible after an account switch or staff-role change. CI checks this DOM boundary and reset ordering; browser QA remains required.
+
+
+### Staff MFA enrollment and sign-in challenge
+The private staff workspace now provides an adult-account-holder TOTP setup flow (QR code or manual setup key), verification, and a sign-in challenge for an already enrolled authenticator. Unverified abandoned setup factors can be restarted; verified factors are not silently removed. The QR code and setup key are cleared when the dashboard context changes. AAL2 remains enforced by RLS. The adult account holder must still test enrollment, challenge, factor recovery and account offboarding in the real production Auth configuration.
+
+The verified-factor management panel lists staff authenticators and permits removal only when at least one other verified factor remains, with explicit confirmation and session refresh. Abandoned unverified setup and lost-device recovery still require a trusted adult-admin process. See the official [Supabase MFA guide](https://supabase.com/docs/guides/auth/auth-mfa).
+
+The MFA management panel requires AAL2 and prevents removal of the last verified factor. Lost-device and abandoned unverified-factor recovery still require a trusted adult-admin process. See the official [Supabase MFA guide](https://supabase.com/docs/guides/auth/auth-mfa).
+
+
+### Customer transaction confirmation (required before checkout)
+Checkout does not exist yet. The first implementation must require a server-verified transaction PIN or WebAuthn passkey/device biometric user-verification before order submission, bind approval to the exact order details and prevent replay. Biometrics stay on-device; WhipSub must never collect biometric templates. Receipts remain available only after verified payment and confirmed supplier delivery. See CUSTOMER_TRANSACTION_CONFIRMATION.md. This is a required design gate, not a live feature; order and webhook endpoints remain HTTP 503 placeholders.

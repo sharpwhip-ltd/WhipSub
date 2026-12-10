@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(path, "utf8");
+const html = read("public/index.html");
+const config = read("public/config.js");
+const css = read("public/styles.css");
+const compatCss = read("public/whipsub-compat.css");
+const createOrder = read("supabase/functions/create-order/index.ts");
+const webhook = read("supabase/functions/payment-webhook/index.ts");
+const admin = read("supabase/functions/admin-update-order/index.ts");
+const deploy = read(".github/workflows/deploy.yml");
+const readiness = read("PRODUCTION_READINESS.md");
+const payoutPlan = read("PAYOUT_ACCOUNT_ENCRYPTION_PLAN.md");
+const payoutAccess = read("supabase/migrations/202612090012_lock_payout_account_access.sql");
+const payoutTests = read("supabase/tests/payout_account_privacy.test.sql");
+const orderGuards = read("supabase/migrations/202612090011_order_event_chronology.sql");
+const orderTests = read("supabase/tests/order_verification_guards.test.sql");
+const transactionAuth = read("supabase/migrations/202612090010_customer_transaction_auth.sql");
+const transactionConsume = read("supabase/migrations/202612090013_atomic_transaction_consumption.sql");
+const transactionConsumeTests = read("supabase/tests/transaction_confirmation_consumption.test.sql");
+
+// Preserve the six customer-facing dashboard improvements and the existing Supabase auth wiring.
+assert.match(html, /<section class="welcome-row" id="dashboard"/i);
+assert.match(css + compatCss, /--gold:\s*#d8b56d/i);
+assert.match(css + compatCss, /\.welcome-row[\s\S]*?linear-gradient/i);
+const grid = html.match(/<div class="service-grid"[^>]*>([\s\S]*?)<\/section>/i);
+assert.ok(grid, "service catalogue grid must exist");
+const cards = [...grid[1].matchAll(/<article class="service-card"([\s\S]*?)<\/article>/gi)];
+assert.equal(cards.length, 16, "all proposed service cards must remain present");
+for (const [index, [, card]] of cards.entries()) {
+  assert.match(card, /class="service-icon"/i, `service card ${index + 1} must have a visible icon`);
+  assert.match(card, /Coming soon|Not activated/i, `service card ${index + 1} must not imply an active service`);
+}
+assert.match(html, /WHIPSUB WALLET[\s\S]*?Not activated[\s\S]*?Wallet funding and withdrawals are disabled/i);
+assert.match(html, /id="activity"[\s\S]*?id="transactionList"/i);
+assert.match(html, /id="account"[\s\S]*?id="accountEmail"/i);
+assert.match(html, /<nav class="mobile-nav"[\s\S]*?href="#account"/i);
+assert.match(compatCss, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.mobile-nav\{display:flex\}/i);
+for (const id of ["authOpen", "heroAuth", "accountSignIn", "authDialog", "authForm"]) {
+  assert.match(html, new RegExp(`id="${id}"`));
+}
+assert.match(config, /sb_publishable_/);
+assert.doesNotMatch(config, /service_role|secret|private_key/i);
+
+// Financial release boundary remains closed until approved providers and adult-owner release checks.
+assert.match(createOrder, /VENDING_NOT_CONFIGURED[\s\S]*?503/);
+assert.match(webhook, /WEBHOOK_NOT_CONFIGURED[\s\S]*?503/);
+assert.match(admin, /ADMIN_FLOW_NOT_CONFIGURED[\s\S]*?503/);
+assert.match(deploy, /branches:\s*\["main"\]/);
+assert.match(deploy, /if:\s*github\.ref == 'refs\/heads\/main'/);
+assert.match(readiness, /NOT PRODUCTION READY/i);
+assert.match(readiness, /keep the development branch unpublished and all financial operations disabled/i);
+
+assert.match(payoutAccess, /revoke all[\s\S]*?from public, anon, authenticated/i);
+assert.match(payoutAccess, /grant[\s\S]*?to service_role/i);
+assert.match(payoutTests, /cannot read bank-account records/i);
+assert.match(readiness, /PAYOUT_ACCOUNT_ENCRYPTION_PLAN\.md/);
+assert.match(payoutPlan, /DESIGN ONLY \/ NOT IMPLEMENTED/i);
+assert.match(payoutPlan, /still contains plaintext/i);
+assert.match(payoutPlan, /Keep all payout and withdrawal operations disabled/i);
+assert.match(orderGuards, /Verified payment evidence is immutable[\s\S]*?Confirmed supplier delivery evidence is immutable/i);
+assert.match(orderGuards, /supplier_delivered_at < new.payment_verified_at/i);
+assert.match(orderTests, /cannot be swapped[\s\S]*?cannot be rewritten/i);
+assert.match(transactionAuth, /pin_hash like[\s\S]*?webauthn_public_key/i);
+assert.match(transactionConsume, /security definer[\s\S]*?for update[\s\S]*?verified_at[\s\S]*?expires_at[\s\S]*?awaiting_payment[\s\S]*?consumed_at/i);
+assert.match(transactionConsume, /revoke all on function[\s\S]*?from public, anon, authenticated[\s\S]*?grant execute[\s\S]*?to service_role/i);
+assert.match(transactionConsumeTests, /browser roles cannot consume transaction approvals[\s\S]*?retries cannot create a duplicate order/i);
+assert.match(readiness, /95 pgTAP assertions across seven files/i);
+assert.match(readiness, /atomic, service-role-only function now consumes a server-verified/i);
+
+console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");

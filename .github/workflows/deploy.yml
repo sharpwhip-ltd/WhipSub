@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -16,6 +17,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Manual dispatches are allowed only from main; never publish a development branch.
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -23,6 +26,100 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate frontend files
+        run: |
+          test -s public/index.html
+          test -s public/whipsub-compat.css
+          node --check public/app.js
+          node --check public/sw.js
+          node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const migration = fs.readFileSync('supabase/migrations/202612090002_owner_access_notifications.sql', 'utf8');
+          const required = [
+            'security definer',
+            'set search_path = pg_catalog, public, auth',
+            'revoke all on function public.has_admin_role(text[]) from public, anon',
+            'alter table public.owner_notifications enable row level security',
+            'grant select, insert, update on public.owner_notifications to service_role'
+          ];
+          for (const fragment of required) {
+            if (!migration.toLowerCase().includes(fragment.toLowerCase())) {
+              throw new Error('Owner security migration is missing: ' + fragment);
+            }
+          }
+          if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(migration)) {
+            throw new Error('Client write policy detected in owner security migration');
+          }
+          const receipts = fs.readFileSync('supabase/migrations/202612090001_customer_receipts.sql', 'utf8');
+          if (!receipts.includes('grant execute on function public.validate_customer_receipt_order() to service_role')) {
+            throw new Error('Receipt validation is not restricted to service_role');
+          }
+          const ledger = fs.readFileSync('supabase/migrations/202612090003_financial_ledger.sql', 'utf8');
+          const ledgerChecks = [
+            'create table public.financial_journal_entries',
+            'create table public.financial_journal_lines',
+            'v_debits <> v_credits',
+            'Idempotency key was already used with different journal data',
+            'Financial ledger records are immutable',
+            'grant execute on function public.post_financial_journal(text,text,jsonb,text,text)',
+            'with (security_invoker = true)',
+            'estimated_available_bank_cash_kobo',
+            'owner_financial_daily_summary',
+            'owner_financial_monthly_summary',
+            'net_profit_kobo'
+          ];
+          for (const fragment of ledgerChecks) {
+            if (!ledger.toLowerCase().includes(fragment.toLowerCase())) {
+              throw new Error('Financial ledger migration is missing: ' + fragment);
+            }
+          }
+          if (/create policy[\s\S]{0,180}for\s+(insert|update|all)/i.test(ledger)) {
+            throw new Error('Client write policy detected in financial ledger migration');
+          }
+          const html = fs.readFileSync('public/index.html', 'utf8');
+          const app = fs.readFileSync('public/app.js', 'utf8');
+          const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
+          if (!csp || !csp[1].includes("default-src 'self'") || !csp[1].includes("object-src 'none'") || !csp[1].includes("base-uri 'self'") || !csp[1].includes("https://cdn.jsdelivr.net") || !csp[1].includes("https://kymzqwnhviwouggtuilc.supabase.co")) {
+            throw new Error('Frontend must declare a restrictive Content Security Policy for its documented runtime dependencies');
+          }
+          if (!html.includes('name="referrer" content="strict-origin-when-cross-origin"')) {
+            throw new Error('Frontend referrer policy is missing');
+          }
+          if (/unsafe-eval|script-src[^;]*\*/i.test(csp[1])) {
+            throw new Error('Content Security Policy must not allow eval or wildcard script sources');
+          }
+          const externalBlankLinks = [...html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gi)];
+          if (externalBlankLinks.some(([tag]) => !/rel="[^"]*noopener[^"]*"/i.test(tag))) {
+            throw new Error('New-tab links must include rel="noopener"');
+          }
+          if (app.includes('share.target = "_blank"') && !app.includes('share.rel = "noopener noreferrer"')) {
+            throw new Error('Programmatically created new-tab receipt links must isolate the opener');
+          }
+          const dashboardChecks = [
+            html.includes('id="ownerDashboard"'),
+            html.includes('id="ownerNavLink"'),
+            html.includes('id="ownerAvailableCash"'),
+            html.includes('id="ownerNotificationList"'),
+            app.includes('.from("admin_users")'),
+            app.includes('.from("owner_financial_summary")'),
+            app.includes('.from("owner_financial_daily_summary")'),
+            app.includes('.from("owner_notifications")')
+          ];
+          if (dashboardChecks.some(check => !check)) {
+            throw new Error('Private owner dashboard is missing a required protected data connection');
+          }
+          const serviceGridStart = html.indexOf('<div class="service-grid"');
+          if (serviceGridStart < 0) {
+            throw new Error('Service catalogue grid is missing');
+          }
+          const serviceGridEnd = html.indexOf('</section>', serviceGridStart);
+          const serviceGrid = html.slice(serviceGridStart, serviceGridEnd);
+          if ((serviceGrid.match(/class="service-card"/g) || []).length !== 16) {
+            throw new Error('Expected all 16 proposed service cards inside the service grid');
+          }
+          NODE
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -5,31 +5,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0d12">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://kymzqwnhviwouggtuilc.supabase.co wss://kymzqwnhviwouggtuilc.supabase.co; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="WhipSub — your everyday digital services in one place.">
+  <meta property="og:title" content="WhipSub — Your Digital Hub">
+  <meta property="og:description" content="Explore everyday digital services from one convenient hub. Service availability is clearly shown.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./icon.svg">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./whipsub-compat.css">
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 
 <header class="topbar">
   <a class="brand" href="#dashboard">
     <span class="brand-mark">W</span>
     <span>WHIP<span class="brand-gold">SUB</span></span>
   </a>
-  <nav class="top-links">
+  <nav class="top-links" aria-label="Primary navigation">
     <a href="#dashboard">Home</a>
     <a href="#services">Services</a>
     <a href="#activity">Transactions</a>
+    <a href="#faq">FAQs</a>
   </nav>
   <div class="top-actions">
     <a class="help-link" href="#support">Help & support</a>
-    <button class="btn btn-gold" id="authOpen">Sign in</button>
+    <button class="btn btn-gold" id="authOpen" type="button">Sign in</button>
   </div>
 </header>
 
-<main class="app-shell">
+<main class="app-shell" id="mainContent" tabindex="-1">
 
   <aside class="sidebar">
     <p class="side-label">WORKSPACE</p>
@@ -37,9 +46,11 @@
     <a class="side-link" href="#services"><span>▦</span> All services</a>
     <a class="side-link" href="#activity"><span>◷</span> Transactions</a>
     <a class="side-link" href="#account"><span>○</span> My account</a>
+    <a class="side-link" id="ownerNavLink" href="#ownerDashboard" hidden><span>◇</span> Owner centre</a>
     <div class="sidebar-divider"></div>
     <p class="side-label">HELP CENTRE</p>
-    <a class="side-link" href="#support"><span>?</span> Help & support</a>
+    <a class="side-link" href="#faq"><span>?</span> FAQs</a>
+    <a class="side-link" href="#support"><span>◉</span> Help & support</a>
     <div class="sidebar-note">
       <span class="sidebar-note-icon">✦</span>
       <strong>WhipSub</strong>
@@ -56,7 +67,7 @@
         <p class="welcome-text">Welcome to WhipSub. Manage your essential digital services from one convenient place.</p>
       </div>
       <div class="welcome-buttons">
-        <button class="btn btn-gold" id="heroAuth">Create account <span>↗</span></button>
+        <button class="btn btn-gold" id="heroAuth" type="button">Create account <span>↗</span></button>
         <span class="platform-status"><i></i> Platform setup in progress</span>
       </div>
     </section>
@@ -66,14 +77,14 @@
         <div class="wallet-heading">
           <div>
             <span class="wallet-kicker">WHIPSUB WALLET</span>
-            <p class="wallet-title">Your balance</p>
+            <p class="wallet-title">Wallet status</p>
           </div>
           <span class="wallet-icon">₦</span>
         </div>
-        <strong class="wallet-amount" id="walletBalance">Sign in to view</strong>
+        <strong class="wallet-amount" id="walletBalance">Not activated</strong>
         <div class="wallet-footer">
-          <span>Wallet funding is not activated yet.</span>
-          <span class="wallet-status">● Not activated</span>
+          <span>Wallet funding and withdrawals are disabled.</span>
+          <span class="wallet-status">● Disabled</span>
         </div>
       </article>
 
@@ -86,15 +97,75 @@
           </div>
         </div>
         <p id="accountState">You are not signed in.</p>
+        <p class="account-email" id="accountEmail">Sign in to view your account email.</p>
+        <p class="account-verification" id="accountVerification" role="status" aria-live="polite" aria-atomic="true">Email verification status will appear here.</p>
+        <button class="auth-link" id="accountResendVerification" type="button" hidden>Resend verification email</button>
         <div class="account-actions">
-          <button class="btn btn-gold" id="accountSignIn">Sign in / Register</button>
-          <button class="btn btn-outline" id="signOut" hidden>Sign out</button>
+          <button class="btn btn-gold" id="accountSignIn" type="button">Sign in / Register</button>
+          <button class="btn btn-outline" id="signOut" hidden type="button">Sign out</button>
         </div>
-        <p class="small-note" id="accountMessage">Your account information will appear here.</p>
+        <p class="small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
       </article>
     </section>
 
-    <section class="quick-section">
+    <section class="owner-section" id="ownerDashboard" hidden aria-labelledby="ownerDashboardTitle">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">PRIVATE WORKSPACE</span>
+        <h2 id="ownerDashboardTitle">Owner control centre</h2>
+      </div>
+      <span class="tag">Authorised access only</span>
+    </div>
+    <p class="small-note" id="ownerDashboardStatus" role="status" aria-live="polite" aria-atomic="true">Checking account permissions…</p>
+    <div class="owner-mfa-setup" id="ownerMfaSetup" hidden>
+      <h3>Secure staff sign-in</h3>
+      <p class="small-note" id="ownerMfaInstructions">A verified authenticator is required to open this private workspace.</p>
+      <button class="btn btn-gold" id="ownerMfaEnroll" type="button">Set up authenticator</button>
+      <div id="ownerMfaEnrollment" hidden>
+        <img id="ownerMfaQr" alt="QR code for WhipSub staff authenticator setup" hidden>
+        <p class="small-note" id="ownerMfaSecret" hidden></p>
+        <label for="ownerMfaCode">Six-digit authenticator code</label>
+        <input id="ownerMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="ownerMfaMessage">
+        <button class="btn btn-gold" id="ownerMfaVerify" type="button">Verify and continue</button>
+      </div>
+      <p class="small-note" id="ownerMfaMessage" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+    <div class="owner-mfa-setup" id="ownerMfaManagement" hidden>
+      <h3>Registered authenticators</h3>
+      <p class="small-note" id="ownerMfaFactorStatus" role="status" aria-live="polite" aria-atomic="true">Loading registered authenticators…</p>
+      <ul id="ownerMfaFactorList" class="owner-mfa-factor-list"></ul>
+    </div>
+    <div id="ownerFinancialArea" hidden>
+      <div class="owner-metrics">
+        <article class="owner-metric"><span>Service revenue</span><strong id="ownerRevenue">—</strong></article>
+        <article class="owner-metric"><span>Refunds & reversals</span><strong id="ownerRefunds">—</strong></article>
+        <article class="owner-metric"><span>Supplier & operating costs</span><strong id="ownerCosts">—</strong></article>
+        <article class="owner-metric"><span>Net profit to date</span><strong id="ownerProfit">—</strong></article>
+        <article class="owner-metric"><span>Settled bank cash</span><strong id="ownerBankCash">—</strong></article>
+        <article class="owner-metric"><span>Estimated available bank cash</span><strong id="ownerAvailableCash">—</strong></article>
+        <article class="owner-metric"><span>Restricted reserves</span><strong id="ownerReserves">—</strong></article>
+        <article class="owner-metric"><span>Provider clearing balance</span><strong id="ownerProviderClearing">—</strong></article>
+        <article class="owner-metric"><span>Outstanding customer & supplier obligations</span><strong id="ownerObligations">—</strong></article>
+        <article class="owner-metric"><span>Supplier prepaid balance</span><strong id="ownerSupplierFunds">—</strong></article>
+      </div>
+      <p class="small-note">Figures are calculated only from posted ledger entries. Available cash is an accounting estimate, not a live bank balance or withdrawal approval. Reconcile it against verified bank and provider statements.</p>
+      <div class="owner-daily">
+        <h3>Recent daily activity</h3>
+        <div id="ownerDailyActivity" class="owner-daily-list"></div>
+      </div>
+    <div class="owner-daily">
+      <h3>Monthly activity</h3>
+      <div id="ownerMonthlyActivity" class="owner-daily-list"></div>
+    </div>
+    </div>
+    <div class="owner-notifications">
+      <h3>Private notifications</h3>
+      <p class="small-note" id="ownerNotificationStatus" role="status" aria-atomic="true" aria-live="polite">Loading notifications…</p>
+      <div id="ownerNotificationList" class="owner-notification-list"></div>
+    </div>
+  </section>
+
+  <section class="quick-section">
       <div class="section-heading">
         <div>
           <span class="eyebrow">QUICK ACCESS</span>
@@ -115,48 +186,76 @@
       <div class="section-heading">
         <div>
           <span class="eyebrow">EXPLORE WHIPSUB</span>
-          <h2>Our services</h2>
+          <h2>Find your service</h2>
         </div>
-        <span class="section-caption">Your essentials, in one place</span>
+        <span class="section-caption">Browse the services being prepared for launch</span>
       </div>
 
-      <div class="service-grid">
-        <article class="service-card">
+      <div class="service-tools">
+        <label class="service-search" for="serviceSearch">
+          <span>Search the catalogue</span>
+          <input id="serviceSearch" type="search" placeholder="Try airtime, electricity, hosting…" autocomplete="off" aria-describedby="serviceCount" aria-controls="serviceGrid">
+        </label>
+        <div class="service-filters" role="group" aria-label="Filter services by category" aria-controls="serviceGrid">
+          <button class="filter-chip active" type="button" data-service-filter="all" aria-pressed="true">All services</button>
+          <button class="filter-chip" type="button" data-service-filter="mobile" aria-pressed="false">Mobile</button>
+          <button class="filter-chip" type="button" data-service-filter="bills" aria-pressed="false">Bills & utilities</button>
+          <button class="filter-chip" type="button" data-service-filter="digital" aria-pressed="false">Digital</button>
+        </div>
+        <p class="service-count" id="serviceCount" role="status" aria-live="polite" aria-atomic="true">Showing all 16 services</p>
+      </div>
+
+      <div class="service-grid" id="serviceGrid">
+        <article class="service-card" data-category="mobile">
           <span class="service-icon">↗</span>
           <h3>Airtime</h3>
           <p>Top up supported Nigerian mobile networks.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="mobile">
           <span class="service-icon">▤</span>
           <h3>Data bundles</h3>
           <p>Explore data plans from supported networks.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="bills">
           <span class="service-icon">▣</span>
           <h3>TV subscriptions</h3>
           <p>Manage supported television subscriptions.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="bills">
           <span class="service-icon">ϟ</span>
           <h3>Electricity bills</h3>
           <p>Prepaid and postpaid services where supported.</p>
           <span class="tag">Coming soon</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="mobile">
           <span class="service-icon">⇄</span>
           <h3>Airtime to cash</h3>
           <p>Request conversion and eligible bank payouts.</p>
           <span class="tag">Not activated</span>
         </article>
-        <article class="service-card">
+        <article class="service-card" data-category="digital">
           <span class="service-icon">◷</span>
           <h3>Wallet & records</h3>
           <p>View wallet activity and transaction records.</p>
           <span class="tag">Not activated</span>
         </article>
+        <article class="service-card" data-category="bills"><span class="service-icon">⌁</span><h3>Broadband subscriptions</h3><p>Internet plans from verified connectivity providers.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▧</span><h3>Gift cards</h3><p>Eligible digital gift cards from authorised sources.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">⌘</span><h3>Domains</h3><p>Domain registration and renewal services.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▤</span><h3>Website hosting</h3><p>Hosting plans with clear renewal information.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">✉</span><h3>Business email</h3><p>Professional email subscriptions for businesses.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▣</span><h3>Online learning</h3><p>Access to verified learning platforms and plans.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">▥</span><h3>Exam services</h3><p>Authorised WAEC, NECO and JAMB services only.</p><span class="tag">Coming soon · authorisation pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">☁</span><h3>Cloud storage</h3><p>Storage subscriptions from supported providers.</p><span class="tag">Coming soon · supplier pending</span></article>
+        <article class="service-card" data-category="digital"><span class="service-icon">✎</span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
+        <article class="service-card" data-category="mobile"><span class="service-icon">◎</span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
+      </div>
+      <div class="service-empty" id="serviceEmpty" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <strong>No matching services</strong>
+        <p>Try another search term or choose a different category.</p>
       </div>
     </section>
 
@@ -166,13 +265,15 @@
           <span class="eyebrow">ACCOUNT ACTIVITY</span>
           <h2>Recent transactions</h2>
         </div>
-        <span class="tag">Not available yet</span>
+        <div class="transaction-actions"><button class="btn btn-outline" id="refreshReceipts" type="button">Refresh history</button><span class="tag">Verified receipts only</span></div>
       </div>
-      <div class="empty-state">
+      <p class="small-note" id="transactionStatus" role="status" aria-atomic="true" aria-live="polite">Only verified supplier deliveries will appear as completed receipts.</p>
+      <div id="transactionEmpty" class="empty-state">
         <span class="empty-icon">◷</span>
         <h3>Your activity will appear here</h3>
-        <p>Confirmed orders, payments and receipts will be displayed here when transaction services are activated.</p>
+        <p>Delivered orders and their receipts will appear here after payment and supplier delivery are both confirmed.</p>
       </div>
+      <div id="transactionList" class="receipt-list" hidden></div>
     </section>
 
     <section class="steps-section">
@@ -186,17 +287,59 @@
       </div>
     </section>
 
+    <section class="faq-section" id="faq" aria-labelledby="faqTitle">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">GOOD TO KNOW</span>
+          <h2 id="faqTitle">Frequently asked questions</h2>
+        </div>
+        <span class="section-caption">Clear answers while we prepare for launch</span>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Can I place an order right now?</summary>
+          <p>Not yet. Purchases remain disabled while approved service providers, integrations and end-to-end tests are being completed.</p>
+        </details>
+        <details class="faq-item">
+          <summary>When will an order count as completed?</summary>
+          <p>Only after payment is verified by the payment provider and delivery is confirmed by the service supplier. A customer receipt is created from that verified record.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I fund or withdraw from my WhipSub wallet?</summary>
+          <p>No. Wallet funding and withdrawals are not active. The balance area is informational until the required financial services are approved and tested.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are all services in the catalogue available?</summary>
+          <p>No. Items marked Coming soon or Not activated are not available to purchase. Availability depends on verified suppliers and any required authorisations.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Where can I get help?</summary>
+          <p>Customer support details will be published here before services are opened to customers. Do not send passwords, one-time codes or banking credentials to anyone claiming to represent WhipSub.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="support-section" id="support">
       <div>
         <span class="eyebrow">WE'RE BUILDING FOR YOU</span>
         <h2>Need a hand?</h2>
-        <p>Customer support and order assistance will be provided as the platform is completed.</p>
+        <p>Customer support and order assistance will be provided as the platform is completed. No verified support channel is accepting requests yet.</p>
+        <a class="btn btn-outline" href="./support.html">Visit Help Centre</a>
       </div>
       <span class="support-symbol">W</span>
     </section>
 
     <footer class="page-footer">
       <a class="brand" href="#dashboard"><span class="brand-mark">W</span><span>WHIP<span class="brand-gold">SUB</span></span></a>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#services">Services</a>
+        <a href="#activity">Transactions</a>
+        <a href="#faq">FAQs</a>
+        <a href="./support.html">Help centre</a>
+        <a href="./privacy.html">Privacy draft</a>
+        <a href="./terms.html">Terms draft</a>
+        <a href="./refunds.html">Refund draft</a>
+      </nav>
       <p>© <span id="year"></span> WhipSub. All rights reserved.</p>
       <p class="footer-note">Only use services that are explicitly enabled and verified.</p>
     </footer>
@@ -208,26 +351,29 @@
   <a href="#dashboard"><span>⌂</span>Home</a>
   <a href="#services"><span>▦</span>Services</a>
   <a href="#activity"><span>◷</span>Activity</a>
+  <a href="#faq"><span>?</span>FAQs</a>
   <a href="#account"><span>○</span>Account</a>
 </nav>
 
-<dialog id="authDialog">
+<dialog id="authDialog" aria-labelledby="authTitle">
   <form method="dialog" class="dialog-head">
     <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
-    <button class="close" aria-label="Close">×</button>
+    <button class="close" type="submit" aria-label="Close">×</button>
   </form>
-  <div class="auth-tabs">
+  <div class="auth-tabs" role="group" aria-label="Choose account access mode">
     <button class="tab active" id="tabLogin" type="button">Sign in</button>
     <button class="tab" id="tabRegister" type="button">Create account</button>
   </div>
   <form id="authForm">
-    <label>Email address<input type="email" id="email" autocomplete="email" required></label>
-    <label>Password<input type="password" id="password" minlength="8" autocomplete="current-password" required></label>
+    <label>Email address<input type="email" id="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="authMessage" required></label>
+    <label id="passwordWrap">Password<input type="password" id="password" minlength="8" autocomplete="current-password" aria-describedby="authMessage" required></label>
+    <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password" aria-describedby="authMessage"></label>
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
-    <p id="authMessage" class="small-note" aria-live="polite"></p>
+    <div class="auth-links"><button class="auth-link" id="forgotPassword" type="button">Forgot password?</button><button class="auth-link" id="resendSignupVerification" type="button">Resend verification email</button></div>
+    <p id="authMessage" class="small-note" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
-  <p class="small-note">Email verification and password reset depend on your authentication settings.</p>
+  <p class="small-note">Password reset uses a secure email link. Configure the approved redirect URL in Supabase Auth before launch.</p>
 </dialog>
 
 <script src="./config.js"></script>
