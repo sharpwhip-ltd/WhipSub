@@ -270,3 +270,33 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Prevent long labels and narrow controls from widening tablet/mobile layouts. */
+@media (max-width: 760px) {
+  .main-content,
+  .overview-grid > *,
+  .service-tools,
+  .service-card,
+  .section-heading,
+  .transaction-actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .service-card,
+  .wallet-footer,
+  .account-email,
+  .section-caption {
+    overflow-wrap: anywhere;
+  }
+  .welcome-row h1 {
+    overflow-wrap: anywhere;
+  }
+  .service-filters {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .filter-chip {
+    min-width: 0;
+    white-space: normal;
+  }
+}
