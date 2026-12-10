@@ -300,3 +300,27 @@
     white-space: normal;
   }
 }
+
+
+/* Approved premium journey diagram and persistent owner entry point. */
+.owner-entry-link,.footer-owner-entry{color:var(--gold-light);font-size:12px;font-weight:750;letter-spacing:.15px}
+.owner-entry-link{padding:9px 12px;border:1px solid #806b43;border-radius:8px}
+.owner-entry-link:hover,.footer-owner-entry:hover{color:#fff;border-color:var(--gold)}
+.journey-section{padding:52px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.journey-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:10px}
+.journey-step{min-width:0;padding:20px 15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#191c22,#101216)}
+.journey-step>b{display:block;margin-top:15px;color:var(--gold);font-size:10px;letter-spacing:1.5px}
+.journey-step h3{margin:6px 0;font-size:14px}
+.journey-step p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.journey-art{display:grid;place-items:center;width:54px;height:54px;border:1px solid #d8b56d45;border-radius:15px;background:#d8b56d12;color:var(--gold)}
+.journey-art svg{width:33px;height:33px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.journey-arrow{align-self:center;color:var(--gold);font-size:21px}
+.auth-security-note{padding:10px 12px;border-left:2px solid var(--gold);background:#d8b56d12;color:var(--gold-light);font-size:11px;line-height:1.6}
+@media(max-width:850px){.journey-flow{grid-template-columns:1fr 1fr;gap:12px}.journey-arrow{display:none}}
+@media(max-width:680px){.top-actions{gap:9px}.owner-entry-link{padding:8px;font-size:10px}.journey-section{padding:38px 0}.journey-step{padding:15px 12px}.journey-step h3{font-size:13px}}
+@media(max-width:380px){.owner-entry-link{font-size:9px;padding:7px}}
+
+
+/* Crisp gold line illustrations for the service catalogue. */
+.service-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.service-icon{flex:0 0 43px}

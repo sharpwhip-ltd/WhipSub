@@ -102,10 +102,18 @@
     $("password").autocomplete = loginMode ? "current-password" : "new-password";
     message("");
   }
-  function openAuth(next="login") {
+  function openAuth(next="login", audience="customer") {
     setMode(next);
+    $("authContextLabel").textContent = audience === "owner" ? "OWNER & STAFF ACCESS" : "CUSTOMER ACCOUNT";
+    $("authSecurityNote").hidden = audience !== "owner";
     $("authDialog").showModal();
   }
+  function openOwnerAuth(event) {
+    event?.preventDefault();
+    openAuth("login", "owner");
+  }
+  $("ownerLoginOpen").addEventListener("click", openOwnerAuth);
+  $("footerOwnerLogin").addEventListener("click", openOwnerAuth);
   $("authDialog").addEventListener("close", () => {
     // A dismissed modal must not leave credentials or personal form data in hidden fields.
     $("password").value = "";
@@ -476,9 +484,13 @@
     if (requestId !== ownerRequest) return;
     if (roleError) {
       $("ownerDashboardStatus").textContent = "Private workspace access could not be checked.";
+      $("accountMessage").textContent = "Owner access could not be verified. Refresh the page and try again.";
       return;
     }
-    if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) return;
+    if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) {
+      $("accountMessage").textContent = "This account is not provisioned for WhipSub owner or staff access. The authorised adult account holder must securely provision the role before this private workspace can open.";
+      return;
+    }
 
     let assuranceResult;
     try {
