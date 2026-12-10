@@ -2,7 +2,7 @@
 -- Fixtures are disposable and all changes roll back after the assertions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -90,6 +90,18 @@ select ok(
    from pg_catalog.pg_proc
    where oid = 'public.validate_customer_receipt_order()'::regprocedure),
   'receipt trigger uses a trusted, explicit search_path'
+);
+
+select ok(
+  (select prosecdef from pg_catalog.pg_proc
+   where oid = 'public.handle_new_user()'::regprocedure),
+  'new-user trigger remains SECURITY DEFINER'
+);
+select ok(
+  (select proconfig @> array['search_path=pg_catalog, public']
+   from pg_catalog.pg_proc
+   where oid = 'public.handle_new_user()'::regprocedure),
+  'new-user trigger uses a trusted, explicit search_path'
 );
 select * from finish();
 rollback;
