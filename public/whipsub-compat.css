@@ -319,3 +319,8 @@
 @media(max-width:850px){.journey-flow{grid-template-columns:1fr 1fr;gap:12px}.journey-arrow{display:none}}
 @media(max-width:680px){.top-actions{gap:9px}.owner-entry-link{padding:8px;font-size:10px}.journey-section{padding:38px 0}.journey-step{padding:15px 12px}.journey-step h3{font-size:13px}}
 @media(max-width:380px){.owner-entry-link{font-size:9px;padding:7px}}
+
+
+/* Crisp gold line illustrations for the service catalogue. */
+.service-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.service-icon{flex:0 0 43px}
