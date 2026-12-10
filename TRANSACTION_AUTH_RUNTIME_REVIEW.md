@@ -13,7 +13,7 @@
   - `payment-webhook` returns HTTP 503 with `WEBHOOK_NOT_CONFIGURED`;
   - unauthenticated `create-order` returns HTTP 401;
   - `admin-update-order` returns HTTP 503 with `ADMIN_FLOW_NOT_CONFIGURED`.
-- CI run [#48447259335](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447259335) completed successfully on 2026-12-10: both `validate` and `database-tests` passed. The database suite passed **95 pgTAP assertions across seven files**, replayed all 13 migrations from scratch, and completed isolated Edge Runtime startup and fail-closed endpoint smoke tests. This does not test PIN/passkey verification because no cryptographic verifier is implemented.
+- CI run [#48447683327](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447683327) completed successfully on 2026-12-10: both `validate` and `database-tests` passed. The database suite passed **95 pgTAP assertions across seven files**, replayed all 13 migrations from scratch, and completed isolated Edge Runtime startup and fail-closed endpoint smoke tests. This does not test PIN/passkey verification because no cryptographic verifier is implemented.
 
 ## Cryptographic compatibility findings
 
