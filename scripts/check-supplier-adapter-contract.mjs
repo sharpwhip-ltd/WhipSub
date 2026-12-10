@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 const architecture = readFileSync("SUPPLIER_ADAPTER_ARCHITECTURE.md", "utf8");
 const readiness = readFileSync("PRODUCTION_READINESS.md", "utf8");
 
-// Keep the provider-neutral boundary explicit and complete.
 for (const operation of [
   "capabilities()", "validateRequest(order)", "submit(order, idempotencyKey)",
   "lookup(providerReference)", "verifyWebhook(rawBody, headers)",
@@ -13,7 +12,6 @@ for (const operation of [
   assert.ok(architecture.includes(operation), "supplier adapter must define " + operation);
 }
 
-// A provider acknowledgement or timeout must never be mistaken for delivery.
 for (const state of [
   "`awaiting_payment`", "`payment_verified`", "`supplier_submitted`",
   "`supplier_pending`", "`fulfilled`", "`failed`",
@@ -30,11 +28,10 @@ assert.match(architecture, /constant-time comparison/i);
 assert.match(architecture, /All supplier calls, secret keys, webhook verification and provider lookups run server-side/i);
 assert.match(architecture, /Never commit credentials or place them in browser JavaScript/i);
 
-// Provider status and legal ownership are release-critical, not implementation assumptions.
 assert.match(architecture, /VTU\.ng: \*\*PAUSED/i);
 assert.match(architecture, /Paybeta: \*\*EVALUATION ONLY/i);
 assert.match(architecture, /eligible adult legal account holder/i);
-assert.match(architecture, /Supplier adapter runtime: \*\*NOT IMPLEMENTED\*\*/i);
+assert.ok(architecture.includes("Supplier adapter runtime: **NOT IMPLEMENTED**"));
 assert.match(architecture, /This architecture is a safe implementation plan, not evidence that any supplier integration is working/i);
 assert.match(readiness, /Checkout, wallet funding, withdrawals, airtime-to-cash and supplier fulfilment remain disabled/i);
 
