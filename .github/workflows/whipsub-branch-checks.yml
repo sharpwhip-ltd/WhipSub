@@ -8,6 +8,9 @@ on:
   push:
     branches:
       - codex/whipsub-coordinated-upgrade-2026-12-09
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
