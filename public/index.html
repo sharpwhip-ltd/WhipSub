@@ -33,6 +33,7 @@
     <a href="#faq">FAQs</a>
   </nav>
   <div class="top-actions">
+    <a class="owner-entry-link" id="ownerLoginOpen" href="#owner-login">Owner login</a>
     <a class="help-link" href="#support">Help & support</a>
     <button class="btn btn-gold" id="authOpen" type="button">Sign in</button>
   </div>
@@ -276,6 +277,22 @@
       <div id="transactionList" class="receipt-list" hidden></div>
     </section>
 
+    <section class="journey-section" aria-labelledby="journeyTitle">
+      <div class="section-heading">
+        <div><span class="eyebrow">THE WHIPSUB EXPERIENCE</span><h2 id="journeyTitle">One simple journey. Fully verified.</h2></div>
+        <span class="section-caption">A clear path from account to confirmed delivery</span>
+      </div>
+      <div class="journey-flow" role="list" aria-label="WhipSub service journey">
+        <article class="journey-step" role="listitem"><span class="journey-art art-account" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="21" r="10"/><path d="M12 54c2-12 9-18 20-18s18 6 20 18"/></svg></span><b>01</b><h3>Your account</h3><p>Register, verify your email and sign in securely.</p></article>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+        <article class="journey-step" role="listitem"><span class="journey-art art-service" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="10" y="10" width="18" height="18" rx="4"/><rect x="36" y="10" width="18" height="18" rx="4"/><rect x="10" y="36" width="18" height="18" rx="4"/><rect x="36" y="36" width="18" height="18" rx="4"/></svg></span><b>02</b><h3>Choose a service</h3><p>Browse only services approved and enabled for customers.</p></article>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+        <article class="journey-step" role="listitem"><span class="journey-art art-secure" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="13" y="27" width="38" height="29" rx="6"/><path d="M21 27v-8a11 11 0 0 1 22 0v8M32 38v8"/></svg></span><b>03</b><h3>Confirm securely</h3><p>Review the order and approve it with protected confirmation.</p></article>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+        <article class="journey-step" role="listitem"><span class="journey-art art-receipt" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 9h30v46l-7-5-8 5-8-5-7 5zM24 22h16M24 31h16M24 40h10"/></svg></span><b>04</b><h3>Verified delivery</h3><p>Track the result and receive a receipt only after confirmed delivery.</p></article>
+      </div>
+    </section>
+
     <section class="steps-section">
       <span class="eyebrow">SIMPLE AND STRAIGHTFORWARD</span>
       <h2>How WhipSub works</h2>
@@ -336,6 +353,7 @@
         <a href="#activity">Transactions</a>
         <a href="#faq">FAQs</a>
         <a href="./support.html">Help centre</a>
+        <a class="footer-owner-entry" id="footerOwnerLogin" href="#owner-login">Owner login</a>
         <a href="./privacy.html">Privacy draft</a>
         <a href="./terms.html">Terms draft</a>
         <a href="./refunds.html">Refund draft</a>
@@ -357,7 +375,7 @@
 
 <dialog id="authDialog" aria-labelledby="authTitle">
   <form method="dialog" class="dialog-head">
-    <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
+    <div><p class="eyebrow" id="authContextLabel">CUSTOMER ACCOUNT</p><h2 id="authTitle">Sign in</h2></div>
     <button class="close" type="submit" aria-label="Close">×</button>
   </form>
   <div class="auth-tabs" role="group" aria-label="Choose account access mode">
@@ -373,6 +391,7 @@
     <div class="auth-links"><button class="auth-link" id="forgotPassword" type="button">Forgot password?</button><button class="auth-link" id="resendSignupVerification" type="button">Resend verification email</button></div>
     <p id="authMessage" class="small-note" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
+  <p class="auth-security-note" id="authSecurityNote">Owner access is restricted to an account that has been provisioned with the correct role and verified multi-factor authentication.</p>
   <p class="small-note">Password reset uses a secure email link. Configure the approved redirect URL in Supabase Auth before launch.</p>
 </dialog>
 
