@@ -34,7 +34,8 @@ assert.match(architecture, /Never commit credentials or place them in browser Ja
 assert.match(architecture, /VTU\.ng: \*\*PAUSED/i);
 assert.match(architecture, /Paybeta: \*\*EVALUATION ONLY/i);
 assert.match(architecture, /eligible adult legal account holder/i);
-assert.match(architecture, /no supplier integration or live transactions enabled/i);
+assert.match(architecture, /Supplier adapter runtime: \*\*NOT IMPLEMENTED\*\*/i);
+assert.match(architecture, /This architecture is a safe implementation plan, not evidence that any supplier integration is working/i);
 assert.match(readiness, /Real payment, supplier fulfilment, wallet funding, successful receipts and withdrawals: \*\*DISABLED\*\*/i);
 
 console.log("WhipSub supplier adapter, idempotency, webhook, fulfilment and release-boundary contract passed.");
