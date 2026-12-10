@@ -31,7 +31,7 @@ assert.match(architecture, /Never commit credentials or place them in browser Ja
 assert.match(architecture, /VTU\.ng: \*\*PAUSED/i);
 assert.match(architecture, /Paybeta: \*\*EVALUATION ONLY/i);
 assert.match(architecture, /eligible adult legal account holder/i);
-assert.ok(architecture.includes("Supplier adapter runtime: **NOT IMPLEMENTED**"));
+assert.ok(architecture.includes("Supplier adapter runtime: **NOT IMPLEMENTED."));
 assert.match(architecture, /This architecture is a safe implementation plan, not evidence that any supplier integration is working/i);
 assert.match(readiness, /Checkout, wallet funding, withdrawals, airtime-to-cash and supplier fulfilment remain disabled/i);
 
