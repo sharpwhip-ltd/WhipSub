@@ -1,6 +1,6 @@
 # Transaction-authentication runtime compatibility review
 
-**Review date:** 2026-12-09  
+**Review date:** 2026-12-10  
 **Decision:** PARTIALLY VERIFIED; cryptographic compatibility remains BLOCKED. Customer checkout remains disabled.
 
 ## Verified local runtime
@@ -13,7 +13,7 @@
   - `payment-webhook` returns HTTP 503 with `WEBHOOK_NOT_CONFIGURED`;
   - unauthenticated `create-order` returns HTTP 401;
   - `admin-update-order` returns HTTP 503 with `ADMIN_FLOW_NOT_CONFIGURED`.
-- CI run [#48390412066](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48390412066) completed successfully: both `validate` and `database-tests` passed. The updated database suite passed **95 pgTAP assertions across seven files**, including the two additional admin-role isolation assertions. This run also completed the isolated Edge Runtime startup and fail-closed endpoint smoke tests.
+- CI run [#48447259335](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447259335) completed successfully on 2026-12-10: both `validate` and `database-tests` passed. The database suite passed **95 pgTAP assertions across seven files**, replayed all 13 migrations from scratch, and completed isolated Edge Runtime startup and fail-closed endpoint smoke tests. This does not test PIN/passkey verification because no cryptographic verifier is implemented.
 
 ## Cryptographic compatibility findings
 
