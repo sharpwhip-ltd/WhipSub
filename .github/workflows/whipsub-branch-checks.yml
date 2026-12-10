@@ -117,3 +117,4 @@ jobs:
 
       - name: Check protected database and dashboard wiring
         run: |
+          node scripts/check-security-definer-search-path.mjs
