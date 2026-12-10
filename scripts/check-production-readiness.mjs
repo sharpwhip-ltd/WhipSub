@@ -66,7 +66,7 @@ assert.match(transactionAuth, /pin_hash like[\s\S]*?webauthn_public_key/i);
 assert.match(transactionConsume, /security definer[\s\S]*?for update[\s\S]*?verified_at[\s\S]*?expires_at[\s\S]*?awaiting_payment[\s\S]*?consumed_at/i);
 assert.match(transactionConsume, /revoke all on function[\s\S]*?from public, anon, authenticated[\s\S]*?grant execute[\s\S]*?to service_role/i);
 assert.match(transactionConsumeTests, /browser roles cannot consume transaction approvals[\s\S]*?retries cannot create a duplicate order/i);
-assert.match(readiness, /95 pgTAP assertions across seven files/i);
+assert.match(readiness, /99 pgTAP assertions across seven files/i);
 assert.match(readiness, /atomic, service-role-only function now consumes a server-verified/i);
 
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");
