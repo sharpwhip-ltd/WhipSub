@@ -20,7 +20,7 @@
 |---|---|---|
 | Customer purchase confirmation | REQUIRED / PARTIALLY IMPLEMENTED / NOT LIVE | The database can atomically consume a previously server-verified challenge; actual server-side Argon2id PIN or WebAuthn passkey verification, order-bound review preparation, throttling, credential recovery and full Android/browser tests are still required before checkout. See CUSTOMER_TRANSACTION_CONFIRMATION_IMPLEMENTATION.md. |
 | Legal business/account holder | BLOCKED | Eligible adult/guardian must be the actual authorised account holder, complete identity/business checks and approve provider terms with qualified local advice. |
-| Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. |
+| Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. See [provider integration readiness](PROVIDER_INTEGRATION_READINESS.md) for the current Paystack/VTU.ng requirements and sandbox acceptance matrix. |
 | VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
 | TV / electricity / broadband | DISABLED | Separate supplier approval and tested product coverage for each service. |
 | Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
