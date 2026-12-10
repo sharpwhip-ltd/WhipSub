@@ -102,10 +102,18 @@
     $("password").autocomplete = loginMode ? "current-password" : "new-password";
     message("");
   }
-  function openAuth(next="login") {
+  function openAuth(next="login", audience="customer") {
     setMode(next);
+    $("authContextLabel").textContent = audience === "owner" ? "OWNER & STAFF ACCESS" : "CUSTOMER ACCOUNT";
+    $("authSecurityNote").hidden = audience !== "owner";
     $("authDialog").showModal();
   }
+  function openOwnerAuth(event) {
+    event?.preventDefault();
+    openAuth("login", "owner");
+  }
+  $("ownerLoginOpen").addEventListener("click", openOwnerAuth);
+  $("footerOwnerLogin").addEventListener("click", openOwnerAuth);
   $("authDialog").addEventListener("close", () => {
     // A dismissed modal must not leave credentials or personal form data in hidden fields.
     $("password").value = "";
