@@ -2,7 +2,7 @@
 -- Fixtures are disposable and all changes roll back after the assertions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(9);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -79,5 +79,17 @@ reset role;
 
 select ok(not has_table_privilege('authenticated','public.customer_receipts','INSERT'),
   'customers cannot directly insert or forge delivery receipts');
+
+select ok(
+  (select prosecdef from pg_catalog.pg_proc
+   where oid = 'public.validate_customer_receipt_order()'::regprocedure),
+  'receipt trigger validation remains SECURITY DEFINER'
+);
+select ok(
+  (select proconfig @> array['search_path=pg_catalog, public']
+   from pg_catalog.pg_proc
+   where oid = 'public.validate_customer_receipt_order()'::regprocedure),
+  'receipt trigger uses a trusted, explicit search_path'
+);
 select * from finish();
 rollback;
