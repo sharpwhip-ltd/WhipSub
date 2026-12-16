@@ -19,7 +19,14 @@ assert.match(config, /\[functions\.vtuagent-data-plans\][\s\S]*?verify_jwt = tru
 assert.match(workflow, /Check VTUAgent read-only integration contract[\s\S]*?check-vtuagent-readonly\.mjs/);
 
 assert.match(endpoint, /Unable to verify the signed-in session/);
-assert.match(endpoint, /candidate: unknown/);
-assert.ok(endpoint.includes("Array.isArray(candidate)"));
+assert.match(endpoint, /function isSafePlan\(candidate: unknown\)/);
+assert.match(endpoint, /MAX_RESPONSE_BYTES = 1_000_000/);
+assert.match(endpoint, /MAX_PLANS = 500/);
+assert.match(endpoint, /byteLength > MAX_RESPONSE_BYTES/);
+assert.match(endpoint, /Number\(plan\.price\) <= 0/);
+assert.match(endpoint, /plan\.name\.length > 120/);
+assert.match(endpoint, /plan\.is_active !== true/);
+assert.match(endpoint, /invalid catalogue response/);
+assert.match(endpoint, /catalogue contains too many plans/);
 
-console.log("VTUAgent read-only catalogue endpoint contract passed; no purchase route or wallet debit is present.");
+console.log("VTUAgent read-only catalogue contract passed: authenticated, bounded, validated, and no purchase route or wallet debit.");
