@@ -1,11 +1,11 @@
 # Payment and supplier integration readiness
 
-**Status: RESEARCHED / DESIGN ONLY / NOT CONNECTED.** This document records the currently published onboarding and API requirements for the two shortlisted providers. It does not establish approval, an active account, a working integration, or permission to accept customer money. Checkout, supplier fulfilment and payouts remain disabled.
+**Status: PARTIALLY CONNECTED FOR READ-ONLY CATALOGUE ONLY.** Paystack remains the candidate customer-payment gateway. VTUAgent is the selected supplier integration path and its authenticated read-only data catalogue has been tested. No payment collection, supplier purchase, fulfilment, refund or payout integration is live. VTU.ng is retained below as an alternative provider research option, not the currently connected supplier.
 
 ## Provider roles
 
 - **Paystack** is the candidate customer-payment gateway. It collects customer payments and sends payment events; it does not supply airtime or utility products.
-- **VTU.ng** is the candidate supplier/aggregator for airtime, data, electricity and cable-TV bill payments. It is not a substitute for the customer-payment gateway.
+- **VTUAgent** is the selected supplier/aggregator path for the current WhipSub build. **VTU.ng** is an alternative researched supplier, not the active integration. Neither supplier replaces the customer-payment gateway.
 
 The providers are candidates only. The genuine adult legal business owner must review current terms, eligibility, fees, settlement timing, supported business types, limits, support arrangements and refund/dispute responsibilities before creating or authorising accounts.
 
@@ -30,7 +30,25 @@ Implementation requirements before any live payment:
 5. Record provider event IDs and idempotency keys in a durable ledger. Reconcile webhook events against provider transaction lookups and settlement reports.
 6. Implement refund/dispute handling and explicit pending, failed, reversed and successful states before production.
 
-## VTU.ng — KYC tiers, sandbox and supplier events
+## VTUAgent — current supplier integration
+
+Current verified project state:
+- The VTUAgent API account application was approved and API access was granted. The account operator generated an API key and stored the supplier credential as a server-side Supabase Edge Function secret; the secret itself must never be copied into this document, browser code, GitHub or chat.
+- The deployed `vtuagent-data-plans` function calls only `GET https://api.vtuagent.com/v1/data/plans`. It requires an authenticated Supabase user session and returned 144 active plans in a signed-in website test.
+- This proves read-only catalogue access. It does **not** prove that the provider wallet is funded, purchase credentials are active, any transaction endpoint works, a purchase is fulfilled, or refunds/webhooks/reconciliation are configured.
+- PR #18 is adding stricter response-size and plan-field validation. It is not yet merged or deployed.
+- The account holder must review VTUAgent's current API terms, permitted business use, wallet funding rules, purchase limits, fees, support, webhook signatures and refund process directly in the official account documentation before any write operation is implemented.
+- Never place the VTUAgent API key in the frontend. Never test a live purchase as a substitute for documented sandbox testing.
+
+Required next steps before supplier purchases:
+1. Confirm the legal adult account holder and business eligibility directly with VTUAgent.
+2. Confirm the provider's documented test/sandbox environment and test credentials, if offered.
+3. Implement a server-only adapter with idempotency, strict input validation, provider-reference persistence and safe timeout reconciliation.
+4. Verify webhook signature rules from current official documentation before accepting supplier events.
+5. Test successful, pending, failed, duplicate, timeout, replay and refund outcomes without customer funds.
+6. Keep live supplier writes disabled until provider approval, payment verification, customer confirmation and reconciliation have all passed.
+
+## VTU.ng — alternative provider research (not connected)
 
 Official references:
 - [VTU.ng developer documentation](https://developer.vtu.ng/docs)
@@ -85,7 +103,8 @@ Use only provider-documented sandbox test cases. Do not run live-money tests unt
 ## WhipSub implementation blockers
 
 - No Paystack account, approval, secret, webhook or settlement integration is configured.
-- No VTU.ng account approval, sandbox key, supplier secret, Agent Tier or webhook is configured.
+- VTUAgent: authenticated read-only catalogue only; purchase, supplier webhook, refund and reconciliation integrations are not configured or verified.
+- VTU.ng: no account approval, sandbox key, supplier secret, Agent Tier or webhook is configured.
 - `payment-webhook` deliberately returns 503 until signed payment event handling is implemented.
 - `create-order` deliberately returns 503 until payment and supplier integrations are approved and wired.
 - `admin-update-order` deliberately returns 503 until audited server-side operations exist.

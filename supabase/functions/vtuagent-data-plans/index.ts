@@ -1,4 +1,5 @@
-// Read-only VTUAgent connectivity check. This endpoint never purchases or debits.
+// Authenticated, bounded, read-only VTUAgent catalogue retrieval.
+// This endpoint never purchases, debits a supplier wallet, or creates an order.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -6,6 +7,8 @@ const allowedOrigins = new Set([
   "https://sharpwhip-ltd.github.io",
   "http://127.0.0.1:3000",
 ]);
+const MAX_RESPONSE_BYTES = 1_000_000;
+const MAX_PLANS = 500;
 const corsHeaders = (origin: string | null) => ({
   "Cache-Control": "no-store",
   ...(origin && allowedOrigins.has(origin)
@@ -19,6 +22,25 @@ const corsHeaders = (origin: string | null) => ({
 });
 const json = (body: Record<string, unknown>, status = 200, origin: string | null = null) =>
   Response.json(body, { status, headers: corsHeaders(origin) });
+
+function isSafePlan(candidate: unknown): candidate is Record<string, unknown> {
+  if (typeof candidate !== "object" || candidate === null || Array.isArray(candidate)) return false;
+  const plan = candidate as Record<string, unknown>;
+  if (
+    typeof plan.plan_id !== "string" ||
+    !/^[A-Za-z0-9._:-]{1,80}$/.test(plan.plan_id) ||
+    typeof plan.network !== "string" ||
+    !/^[A-Za-z0-9 ._-]{1,32}$/.test(plan.network) ||
+    typeof plan.name !== "string" ||
+    plan.name.trim().length < 1 ||
+    plan.name.length > 120 ||
+    typeof plan.price !== "string" ||
+    !/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(plan.price) ||
+    Number(plan.price) <= 0 ||
+    plan.is_active !== true
+  ) return false;
+  return true;
+}
 
 serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -77,36 +99,66 @@ serve(async (req) => {
       return json({ error: "VTUAgent catalogue request failed", providerStatus: response.status }, 502, origin);
     }
 
-    const payload = await response.json();
+    const contentLength = Number(response.headers.get("content-length") || 0);
+    if (contentLength > MAX_RESPONSE_BYTES) {
+      return json({ error: "VTUAgent catalogue response is too large" }, 502, origin);
+    }
+    if (!response.body) {
+      return json({ error: "VTUAgent catalogue response is empty" }, 502, origin);
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        return json({ error: "VTUAgent catalogue response is too large" }, 502, origin);
+      }
+      chunks.push(value);
+    }
+    const responseBytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      responseBytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const responseText = new TextDecoder().decode(responseBytes);
+
+    let payload: unknown;
+    try {
+      payload = JSON.parse(responseText);
+    } catch {
+      return json({ error: "VTUAgent returned an invalid catalogue response" }, 502, origin);
+    }
     if (
       !payload ||
-      payload.status !== "success" ||
-      !Array.isArray(payload.data)
+      typeof payload !== "object" ||
+      Array.isArray(payload) ||
+      (payload as Record<string, unknown>).status !== "success" ||
+      !Array.isArray((payload as Record<string, unknown>).data)
     ) {
       return json({ error: "VTUAgent returned an unexpected catalogue response" }, 502, origin);
     }
 
-    const plans = payload.data
-      .filter((candidate: unknown): candidate is Record<string, unknown> => {
-        if (typeof candidate !== "object" || candidate === null || Array.isArray(candidate)) {
-          return false;
-        }
-        const plan = candidate as Record<string, unknown>;
-        return typeof plan.plan_id === "string" &&
-          typeof plan.network === "string" &&
-          typeof plan.name === "string" &&
-          typeof plan.price === "string" &&
-          typeof plan.is_active === "boolean" &&
-          plan.is_active;
-      })
-      .map((plan: Record<string, unknown>) => ({
-        plan_id: plan.plan_id,
-        network: plan.network,
-        name: plan.name,
-        plan_name: typeof plan.plan_name === "string" ? plan.plan_name : plan.name,
-        price: plan.price,
-        validity: typeof plan.validity === "string" ? plan.validity : null,
-      }));
+    const rawPlans = (payload as { data: unknown[] }).data;
+    if (rawPlans.length > MAX_PLANS) {
+      return json({ error: "VTUAgent catalogue contains too many plans" }, 502, origin);
+    }
+    const plans = rawPlans.filter(isSafePlan).map((plan) => ({
+      plan_id: plan.plan_id,
+      network: plan.network,
+      name: plan.name,
+      plan_name: typeof plan.plan_name === "string" && plan.plan_name.trim().length > 0 && plan.plan_name.length <= 120
+        ? plan.plan_name
+        : plan.name,
+      price: plan.price,
+      validity: typeof plan.validity === "string" && plan.validity.length <= 60
+        ? plan.validity
+        : null,
+    }));
 
     return json({
       connected: true,
