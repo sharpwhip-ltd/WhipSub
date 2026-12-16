@@ -101,3 +101,13 @@ Receipt requested before payment, before fulfilment, for another user, with alte
 - Payout bank-account encryption: not implemented; payouts remain disabled.
 
 **Release decision: NO LIVE CHECKOUT, NO CUSTOMER MONEY COLLECTION, NO SUPPLIER PURCHASES, NO SUCCESS RECEIPTS, NO PAYOUTS.**
+
+
+## Verified engineering status — 2026-12-16
+
+- PR #20 merged with four credential-storage database assertions; CI run #300 passed both validation and database tests.
+- PR #21 merged to record the scope and limitations of those tests; CI run #302 passed both validation and database tests.
+- These merges do not implement PIN hashing/verification, WebAuthn assertion verification, payment processing, supplier purchases, refunds or payouts.
+- The current local Edge Runtime's Deno 2.1.4 compatibility gap remains unresolved. Hosted runtime version is not verified. Do not add an unreviewed cryptographic dependency or write a custom cryptographic implementation.
+- The read-only VTUAgent catalogue is the only supplier integration demonstrated. The latest hardened function still needs separate production Supabase redeployment confirmation.
+- All write/financial endpoints remain fail-closed. The release decision remains unchanged: no live checkout, no customer money collection, no supplier purchase, no successful receipt and no payout.
