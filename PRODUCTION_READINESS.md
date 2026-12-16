@@ -1,6 +1,6 @@
 # WhipSub production readiness and release gates
 
-**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (latest verified Pages deployment [#26](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49716938120), completed successfully on 2026-12-16 after merge commit `11694ca823dcecbec7cbf3f1311d94661f0857b6`). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
+**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (latest verified Pages deployment is tracked separately from the current source merge; PR #18 merge commit `8e5f4d10b791f0b6a978f1cd1da562389ff3eb65` is awaiting Pages deployment run [#27](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49718378982)). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
 
 ## Completed and deployed website foundation
 
@@ -16,10 +16,10 @@
 
 ## VTUAgent integration progress — verified as of 2026-12-16
 
-- PR #14 (read-only supplier catalogue Edge Function), PR #15 (website catalogue panel), PR #16 (catalogue error handling) and PR #17 (transaction-safety specification and regression gate) are merged.
+- PR #14 (read-only supplier catalogue Edge Function), PR #15 (website catalogue panel), PR #16 (catalogue error handling), PR #17 (transaction-safety specification and regression gate) and PR #18 (bounded streaming response and strict supplier-plan validation) are merged.
 - The adult project operator deployed the read-only `vtuagent-data-plans` function in the production Supabase project. A signed-in website test returned **144 active data plans**. This verifies authenticated catalogue retrieval only.
-- PR #16's improved session-error and malformed-plan handling is present in the repository, but a redeployment of that updated function version in production Supabase has not been confirmed.
-- PR #18 is open and adds bounded streaming response reads, strict supplier-plan validation and a CI Edge Runtime smoke test. It is not merged or deployed.
+- PR #16 and PR #18 contain the latest repository-side error handling and response validation. Redeployment of the latest Edge Function version in production Supabase has not been confirmed.
+- PR #18 is merged after both `validate` and `database-tests` passed. It adds bounded streaming response reads, strict supplier-plan validation and a CI Edge Runtime smoke test. The latest function code still requires a separate production Supabase deployment, which is not confirmed.
 - No supplier purchase, supplier-wallet debit, payment webhook, customer order creation, fulfilment, refund, successful receipt or payout has been verified or activated. The catalogue endpoint is GET-only and read-only.
 - The website's successful Pages deployment does not deploy Supabase Edge Functions. Function deployments and secret configuration must be handled separately in the intended production Supabase project.
 

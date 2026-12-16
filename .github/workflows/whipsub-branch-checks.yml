@@ -10,6 +10,7 @@ on:
       - codex/whipsub-coordinated-upgrade-2026-12-09
       - codex/whipsub-transaction-safety-foundation
       - codex/whipsub-vtuagent-catalogue-hardening
+      - codex/whipsub-pr18-release-status
   pull_request:
     branches:
       - main
@@ -133,3 +134,6 @@ jobs:
 
       - name: Check five-stage transaction safety specification
         run: node scripts/check-transaction-safety-spec.mjs
+
+      - name: Check PR #18 release documentation status
+        run: node scripts/check-pr18-release-status.mjs
