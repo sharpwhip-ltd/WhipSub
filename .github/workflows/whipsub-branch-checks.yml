@@ -51,7 +51,10 @@ jobs:
           admin_status=$(curl -sS -o /tmp/admin-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/admin-update-order)
           test "$admin_status" = "503"
           grep -q 'ADMIN_FLOW_NOT_CONFIGURED' /tmp/admin-response.json
-          echo "Edge Runtime smoke tests passed; all financial endpoints remain fail-closed."
+          catalogue_status=$(curl -sS -o /tmp/catalogue-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/vtuagent-data-plans)
+          test "$catalogue_status" = "401"
+          grep -q 'Authentication required' /tmp/catalogue-response.json
+          echo "Edge Runtime smoke tests passed; the catalogue function loads and remains authenticated, and all financial endpoints remain fail-closed."
 
       - name: Execute migrations and pgTAP database tests
         run: supabase test db
