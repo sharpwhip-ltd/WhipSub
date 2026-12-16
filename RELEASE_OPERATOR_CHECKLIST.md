@@ -7,12 +7,15 @@ This checklist separates repository work from actions that require the genuine a
 
 ## A. Repository and CI evidence
 
-- [x] PR #14–#21 merged; PR #21 merge commit: `2d5716297fbe68446d5d4b14e9ce6c44196a9367`.
-- [x] PR #21 validation job passed.
-- [x] PR #21 isolated database job passed, including migration replay and fail-closed Edge Function smoke tests.
+- [x] PR #14–#22 merged. PR #22 refreshed the production-readiness snapshot; merge commit: `6764823c412a8765e6cc27094da54c3a57875146`.
+- [x] PR #21 validation and isolated database jobs passed.
+- [x] PR #22 documentation validation passed.
+- [x] PR #24 release operator checklist merged at `9fedd275a337f3d1637d19f795fc915ef884268c`; CI run #306 passed both `validate` and `database-tests`: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49884900741.
+- [x] PR #23 was closed unmerged because its branch had diverged; its checklist was recreated cleanly in PR #24.
 - [x] Credential-storage constraints are tested. These tests do not implement PIN hashing or passkey verification.
 - [x] `create-order`, `payment-webhook` and `admin-update-order` remain fail-closed.
 - [x] VTUAgent catalogue endpoint is GET-only, authenticated and read-only.
+- [ ] The Pages deployment triggered by the PR #24 merge (run #32) is still being verified; a merge is not proof of a successful deployment.
 
 ## B. Adult account-holder and provider gates
 
