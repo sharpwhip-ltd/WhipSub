@@ -24,7 +24,7 @@ for (const heading of [
 
 assert.match(specification, /Never treat a browser redirect, client callback, screenshot or frontend success flag as payment evidence/);
 assert.match(specification, /A supplier acknowledgement or HTTP 2xx is not delivery/);
-assert.match(specification, /Do not blindly submit a second purchase/);
+assert.match(specification, /Never blindly submit a second purchase/);
 assert.match(specification, /Do not mark `refunded` based only on a request being accepted/);
 assert.match(specification, /Generate a receipt only after the payment is verified and supplier fulfilment is final/);
 assert.match(specification, /NO LIVE CHECKOUT, NO CUSTOMER MONEY COLLECTION, NO SUPPLIER PURCHASES/);
