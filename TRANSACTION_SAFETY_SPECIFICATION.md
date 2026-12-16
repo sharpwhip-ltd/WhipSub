@@ -91,7 +91,7 @@ Receipt requested before payment, before fulfilment, for another user, with alte
 ## Current WhipSub status
 
 - VTUAgent catalogue: authenticated read-only catalogue call returned 144 active plans in the user's deployed site. This proves catalogue retrieval only.
-- PR #16: merged after both `validate` and `database-tests` passed. The updated Edge Function still needs redeployment in Supabase before its new error-handling code is live.
+- PR #16 and PR #18: merged after both `validate` and `database-tests` passed. PR #18 adds bounded streaming reads and strict plan-field validation. The latest Edge Function version still needs separate deployment in Supabase.
 - `create-order`: deliberately returns 503 `VENDING_NOT_CONFIGURED`.
 - `payment-webhook`: deliberately returns 503 `WEBHOOK_NOT_CONFIGURED`.
 - `admin-update-order`: deliberately returns 503 `ADMIN_FLOW_NOT_CONFIGURED`.
