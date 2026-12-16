@@ -18,4 +18,8 @@ assert.doesNotMatch(endpoint, /console\.(log|error).*supplierKey|console\.(log|e
 assert.match(config, /\[functions\.vtuagent-data-plans\][\s\S]*?verify_jwt = true/);
 assert.match(workflow, /Check VTUAgent read-only integration contract[\s\S]*?check-vtuagent-readonly\.mjs/);
 
+assert.match(endpoint, /Unable to verify the signed-in session/);
+assert.match(endpoint, /candidate: unknown/);
+assert.match(endpoint, /Array\\.isArray\\(candidate\\)/);
+
 console.log("VTUAgent read-only catalogue endpoint contract passed; no purchase route or wallet debit is present.");
