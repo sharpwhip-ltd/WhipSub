@@ -1,7 +1,7 @@
 name: WhipSub development branch checks
 
 concurrency:
-  group: whipsub-branch-checks-\${{ github.ref }}
+  group: whipsub-branch-checks-${{ github.ref }}
   cancel-in-progress: true
 
 on:
