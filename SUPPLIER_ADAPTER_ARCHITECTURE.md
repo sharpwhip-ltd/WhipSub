@@ -100,6 +100,7 @@ A provider adapter cannot be considered ready until automated tests cover:
 - VTU.ng: **PAUSED — awaiting provider support on its verification issue.**
 - Paybeta: **EVALUATION ONLY — enquiry sent; no response or approval confirmed.**
 - Other providers: **NOT YET VERIFIED.**
+- VTUAgent read-only catalogue diagnostic: **IMPLEMENTED IN CODE / NOT YET DEPLOYED OR LIVE-VERIFIED** (PR #14). It calls only `GET /v1/data/plans`; it does not place purchases or debit the provider wallet.
 - Supplier adapter runtime: **NOT IMPLEMENTED.**
 - Real payment, supplier fulfilment, wallet funding, successful receipts and withdrawals: **DISABLED.**
 
