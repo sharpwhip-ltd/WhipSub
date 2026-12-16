@@ -1,6 +1,6 @@
 # WhipSub production readiness and release gates
 
-**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (latest verified Pages deployment is tracked separately from the current source merge; PR #18 merge commit `8e5f4d10b791f0b6a978f1cd1da562389ff3eb65` is awaiting Pages deployment run [#27](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49718378982)). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
+**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (PR #18's Pages deployment run [#27](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49718378982) and the subsequent documentation-only PR #19 Pages run [#28](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49719030975) both completed successfully; later PR #20–#22 changes are documentation/database-test changes and do not deploy Edge Functions). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
 
 ## Completed and deployed website foundation
 
@@ -66,3 +66,18 @@
 7. Enable one service at a time only after its provider, security and end-to-end tests pass; monitor and reconcile before expanding.
 
 **Current decision: the customer-facing website shell is published; keep all financial operations disabled.** Do not accept customer funds or represent the platform as a live VTU/payment service until the applicable provider, security, database, legal and end-to-end gates are independently completed.
+
+
+## Verified release snapshot — 2026-12-16
+
+This dated snapshot supersedes older PR-status statements above where they conflict. It does not change any production switch or activate financial operations.
+
+- PR #20 (credential-storage database assertions) is merged. Merge commit: `9c58dc7962555ba90320ba0e1f613e080d7d3b28`. CI run #300 passed both `validate` and `database-tests`: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49719525499.
+- PR #21 (documentation of PR #20 evidence) is merged. Merge commit: `2d5716297fbe68446d5d4b14e9ce6c44196a9367`. CI run #302 passed both `validate` and `database-tests`: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49720035334.
+- PR #20's four added database assertions check accepted Argon2id-formatted storage, plaintext rejection, passkey public-credential storage and rejection of a second active PIN. They do not perform or prove cryptographic PIN/passkey verification.
+- The repository's isolated local Supabase Edge Runtime remains v1.80.0 / Deno 2.1.4. The hosted production runtime has not been independently verified. No cryptographic library has passed the required compatibility and known-answer gates.
+- The latest source for `vtuagent-data-plans` includes bounded response streaming and strict plan validation. Its production Supabase redeployment remains unconfirmed. The previously observed 144-plan response proves only authenticated, read-only catalogue retrieval.
+- `create-order`, `payment-webhook` and `admin-update-order` remain fail-closed. No customer payment, supplier purchase, fulfilment, refund, successful receipt or payout is verified as live.
+- Production database migration, provider approval, owner provisioning/MFA, payout-account encryption, email delivery, security-header verification, legal policy approval and end-to-end device/sandbox testing remain release gates.
+
+**Release decision remains NO LIVE CHECKOUT and NO CUSTOMER FUNDS.** An authorised adult legal account holder must own and approve regulated provider, bank, production database and deployment operations. Never use a minor's identity or bypass provider eligibility.

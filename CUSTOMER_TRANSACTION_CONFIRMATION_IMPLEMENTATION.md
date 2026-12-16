@@ -44,3 +44,10 @@ CI run #300 verifies repository code in an isolated local environment. It does n
 ## Release boundary
 
 The parent/guardian who is the genuine legal account holder must complete regulated provider and bank onboarding. Production database migration requires backup, migration-history review and explicit release approval. No production migration, merge or deployment is performed by this documentation update.
+
+
+## Documentation release update — 2026-12-16
+
+PR #21 is merged (merge commit `2d5716297fbe68446d5d4b14e9ce6c44196a9367`). Its CI run #302 passed both `validate` and `database-tests`: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49720035334.
+
+PR #21 records the PR #20 credential-storage test evidence. It does not add an authentication endpoint or cryptographic implementation. The local runtime compatibility issue remains unresolved, the hosted runtime remains unverified, and no PIN/passkey verifier is approved. The existing database function must only be called after a trusted server has independently verified the credential and order-bound challenge. Checkout remains disabled.
