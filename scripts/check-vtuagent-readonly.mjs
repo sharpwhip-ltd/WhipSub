@@ -6,10 +6,10 @@ const config = readFileSync("supabase/config.toml", "utf8");
 const workflow = readFileSync(".github/workflows/whipsub-branch-checks.yml", "utf8");
 
 assert.match(endpoint, /Deno\.env\.get\("VTUAGENT_API_KEY"\)/);
-assert.match(endpoint, /Authorization: `Bearer \\?\$\{supplierKey\}`/);
+assert.ok(endpoint.includes("Authorization: `Bearer ${supplierKey}`"));
 assert.match(endpoint, /https:\/\/api\.vtuagent\.com\/v1\/data\/plans/);
 assert.match(endpoint, /method: "GET"/);
-assert.match(endpoint, /https:\\/\\/sharpwhip-ltd\\.github\\.io/);
+assert.ok(endpoint.includes("https://sharpwhip-ltd.github.io"));
 assert.match(endpoint, /Access-Control-Allow-Methods/);
 assert.match(endpoint, /supabase\.auth\.getUser\(\)/);
 assert.match(endpoint, /purchaseOperationsPerformed: false/);
