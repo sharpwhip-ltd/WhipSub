@@ -103,10 +103,29 @@ serve(async (req) => {
     if (contentLength > MAX_RESPONSE_BYTES) {
       return json({ error: "VTUAgent catalogue response is too large" }, 502, origin);
     }
-    const responseText = await response.text();
-    if (new TextEncoder().encode(responseText).byteLength > MAX_RESPONSE_BYTES) {
-      return json({ error: "VTUAgent catalogue response is too large" }, 502, origin);
+    if (!response.body) {
+      return json({ error: "VTUAgent catalogue response is empty" }, 502, origin);
     }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        return json({ error: "VTUAgent catalogue response is too large" }, 502, origin);
+      }
+      chunks.push(value);
+    }
+    const responseBytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      responseBytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const responseText = new TextDecoder().decode(responseBytes);
 
     let payload: unknown;
     try {
