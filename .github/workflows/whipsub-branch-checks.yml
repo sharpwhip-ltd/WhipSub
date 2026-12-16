@@ -11,6 +11,7 @@ on:
       - codex/whipsub-transaction-safety-foundation
       - codex/whipsub-vtuagent-catalogue-hardening
       - codex/whipsub-pr18-release-status
+      - codex/whipsub-transaction-credential-db-tests
   pull_request:
     branches:
       - main
