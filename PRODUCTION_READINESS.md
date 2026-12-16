@@ -1,6 +1,6 @@
 # WhipSub production readiness and release gates
 
-**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (latest deployment run [#48447770054](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447770054), completed successfully on 2026-12-10 after merge commit `b02260dcbafc75a2ed08488acf85cb44a8a5e523`). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
+**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (latest verified Pages deployment [#26](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49716938120), completed successfully on 2026-12-16 after merge commit `11694ca823dcecbec7cbf3f1311d94661f0857b6`). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
 
 ## Completed and deployed website foundation
 
@@ -14,9 +14,14 @@
 - The local Edge Runtime v1.80.0 source declares Deno 2.1.4. Current SimpleWebAuthn 14.2.0 requires Deno 2.4+, while built-in Deno Argon2id requires Deno 2.9; neither is available in the local runtime. Hosted runtime remains unverified. See TRANSACTION_AUTH_RUNTIME_REVIEW.md.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch. The latest deployed website release completed successfully in run [#48447770054](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447770054).
 
-## VTUAgent integration progress
+## VTUAgent integration progress — verified as of 2026-12-16
 
-- An authenticated, server-side, read-only catalogue diagnostic has been added in PR #14. It calls only `GET /v1/data/plans`, requires a valid Supabase user session, reads `VTUAGENT_API_KEY` from Edge Function secrets, applies a timeout and origin allowlist, and returns only selected active plan fields. It has not yet passed CI, been deployed to the production Supabase project, or been live-tested against the user's VTUAgent account. It does not implement supplier purchases, webhook processing, payment verification or fulfilment.
+- PR #14 (read-only supplier catalogue Edge Function), PR #15 (website catalogue panel), PR #16 (catalogue error handling) and PR #17 (transaction-safety specification and regression gate) are merged.
+- The adult project operator deployed the read-only `vtuagent-data-plans` function in the production Supabase project. A signed-in website test returned **144 active data plans**. This verifies authenticated catalogue retrieval only.
+- PR #16's improved session-error and malformed-plan handling is present in the repository, but a redeployment of that updated function version in production Supabase has not been confirmed.
+- PR #18 is open and adds bounded streaming response reads, strict supplier-plan validation and a CI Edge Runtime smoke test. It is not merged or deployed.
+- No supplier purchase, supplier-wallet debit, payment webhook, customer order creation, fulfilment, refund, successful receipt or payout has been verified or activated. The catalogue endpoint is GET-only and read-only.
+- The website's successful Pages deployment does not deploy Supabase Edge Functions. Function deployments and secret configuration must be handled separately in the intended production Supabase project.
 
 ## Hard blockers before a real production launch
 
