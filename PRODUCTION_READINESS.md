@@ -14,6 +14,10 @@
 - The local Edge Runtime v1.80.0 source declares Deno 2.1.4. Current SimpleWebAuthn 14.2.0 requires Deno 2.4+, while built-in Deno Argon2id requires Deno 2.9; neither is available in the local runtime. Hosted runtime remains unverified. See TRANSACTION_AUTH_RUNTIME_REVIEW.md.
 - GitHub Pages release workflow is restricted to `main`, including manual dispatch. The latest deployed website release completed successfully in run [#48447770054](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447770054).
 
+## VTUAgent integration progress
+
+- An authenticated, server-side, read-only catalogue diagnostic has been added in PR #14. It calls only `GET /v1/data/plans`, requires a valid Supabase user session, reads `VTUAGENT_API_KEY` from Edge Function secrets, applies a timeout and origin allowlist, and returns only selected active plan fields. It has not yet passed CI, been deployed to the production Supabase project, or been live-tested against the user's VTUAgent account. It does not implement supplier purchases, webhook processing, payment verification or fulfilment.
+
 ## Hard blockers before a real production launch
 
 | Gate | Current status | Required completion |
