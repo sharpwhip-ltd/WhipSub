@@ -44,6 +44,96 @@
     serviceEmpty.hidden = visible !== 0;
   }
 
+  const dataCatalogueButton = $("loadDataCatalogue");
+  const dataCatalogueStatus = $("dataCatalogueStatus");
+  const dataCatalogueResults = $("dataCatalogueResults");
+
+  function setDataCatalogueSession(session) {
+    if (!dataCatalogueButton) return;
+    dataCatalogueButton.disabled = !session;
+    dataCatalogueButton.textContent = session ? "Load live data plans" : "Sign in to view supplier plans";
+    if (!session && dataCatalogueStatus) {
+      dataCatalogueStatus.textContent = "Sign in to your WhipSub account to request the read-only supplier catalogue.";
+      dataCatalogueResults.replaceChildren();
+    }
+  }
+
+  function renderDataPlans(plans) {
+    dataCatalogueResults.replaceChildren();
+    if (!plans.length) {
+      dataCatalogueStatus.textContent = "The supplier connection responded, but no active plans were returned.";
+      return;
+    }
+    const groups = new Map();
+    plans.forEach(plan => {
+      const network = String(plan.network || "Other network");
+      if (!groups.has(network)) groups.set(network, []);
+      groups.get(network).push(plan);
+    });
+    groups.forEach((networkPlans, network) => {
+      const group = document.createElement("section");
+      group.className = "data-plan-network";
+      const heading = document.createElement("h3");
+      heading.textContent = network;
+      group.append(heading);
+      const list = document.createElement("div");
+      list.className = "data-plan-list";
+      networkPlans.forEach(plan => {
+        const item = document.createElement("article");
+        item.className = "data-plan-item";
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = String(plan.plan_name || plan.name || "Data plan");
+        const validity = document.createElement("p");
+        validity.textContent = plan.validity ? String(plan.validity) : "Validity not supplied";
+        details.append(name, validity);
+        const price = document.createElement("strong");
+        price.textContent = "₦" + String(plan.price);
+        item.append(details, price);
+        list.append(item);
+      });
+      group.append(list);
+      dataCatalogueResults.append(group);
+    });
+    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${plans.length} active data plans retrieved. Read-only catalogue; purchases remain disabled.`;
+  }
+
+  if (dataCatalogueButton) {
+    dataCatalogueButton.addEventListener("click", async () => {
+      if (!client) {
+        dataCatalogueStatus.textContent = "Supabase account service is not configured.";
+        return;
+      }
+      dataCatalogueButton.disabled = true;
+      dataCatalogueButton.textContent = "Checking supplier catalogue…";
+      dataCatalogueStatus.textContent = "Checking your signed-in session and requesting the supplier catalogue. No purchase will be made.";
+      dataCatalogueResults.replaceChildren();
+      try {
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData?.session) {
+          dataCatalogueStatus.textContent = "Your session has expired. Sign in again before loading plans.";
+          return;
+        }
+        const { data, error } = await client.functions.invoke("vtuagent-data-plans", { method: "GET" });
+        if (error) {
+          dataCatalogueStatus.textContent = "Catalogue request failed. Check the deployed function, its secret and the supplier response, then try again.";
+          return;
+        }
+        if (!data || data.connected !== true || !Array.isArray(data.plans)) {
+          dataCatalogueStatus.textContent = "The supplier returned an unexpected response. No plans have been enabled for purchase.";
+          return;
+        }
+        renderDataPlans(data.plans);
+      } catch {
+        dataCatalogueStatus.textContent = "Could not complete the catalogue check. Please sign in again and retry.";
+      } finally {
+        const { data: latest } = await client.auth.getSession();
+        setDataCatalogueSession(latest?.session || null);
+      }
+    });
+  }
+
   serviceSearch.addEventListener("input", filterServices);
   serviceFilters.forEach(button => button.addEventListener("click", () => {
     activeServiceFilter = button.dataset.serviceFilter;
@@ -680,6 +770,7 @@
       await loadOwnerDashboard(null);
       return;
     }
+    setDataCatalogueSession(session || null);
     if (session) {
       const email = session.user.email || "Email unavailable";
       const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
