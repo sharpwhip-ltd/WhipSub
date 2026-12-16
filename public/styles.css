@@ -674,3 +674,35 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .owner-mfa-factor-row > span:first-child { flex: 1 1 150px; font-weight: 600; }
 .owner-mfa-factor-row > span:nth-child(2) { color: var(--muted); font-size: .9rem; }
+
+
+/* Read-only VTUAgent catalogue */
+.data-catalogue-panel {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(216,181,109,.28);
+  border-radius: 16px;
+  background: rgba(255,255,255,.025);
+}
+.data-catalogue-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.data-catalogue-heading h3 { margin: .25rem 0; }
+.data-catalogue-results { display: grid; gap: 1rem; margin-top: 1rem; }
+.data-plan-network h3 { margin: .25rem 0 .65rem; color: var(--gold, #d8b56d); }
+.data-plan-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .65rem; }
+.data-plan-item {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  padding: .85rem; border: 1px solid rgba(255,255,255,.1); border-radius: 12px;
+  background: rgba(0,0,0,.16);
+}
+.data-plan-item p { margin: .3rem 0 0; color: var(--muted, #a8a8a8); font-size: .88rem; }
+.data-plan-item > strong { white-space: nowrap; color: var(--gold, #d8b56d); }
+@media (max-width: 560px) {
+  .data-catalogue-panel { padding: 1rem; }
+  .data-plan-item { align-items: flex-start; }
+}

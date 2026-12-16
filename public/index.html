@@ -255,6 +255,16 @@
         <article class="service-card" data-category="digital"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m4 17 4-4 3 2 6-7"/><path d="M14 8h3v3"/></svg></span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
         <article class="service-card" data-category="mobile"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18"/></svg></span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
       </div>
+      <section class="data-catalogue-panel" aria-labelledby="dataCatalogueTitle">
+        <div class="data-catalogue-heading">
+          <div><span class="eyebrow">SUPPLIER CONNECTION CHECK</span><h3 id="dataCatalogueTitle">Live data plans</h3></div>
+          <span class="tag">Read-only · Purchases disabled</span>
+        </div>
+        <p class="small-note">Load current active data plans returned by VTUAgent. This check does not place orders, charge customers or debit the supplier wallet.</p>
+        <button class="btn btn-gold" id="loadDataCatalogue" type="button" disabled>Sign in to view supplier plans</button>
+        <p class="small-note" id="dataCatalogueStatus" role="status" aria-live="polite">Sign in to your WhipSub account to request the read-only supplier catalogue.</p>
+        <div id="dataCatalogueResults" class="data-catalogue-results"></div>
+      </section>
       <div class="service-empty" id="serviceEmpty" role="status" aria-live="polite" aria-atomic="true" hidden>
         <strong>No matching services</strong>
         <p>Try another search term or choose a different category.</p>
@@ -398,7 +408,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js"></script>
+<script src="./app.js?v=vtu-catalogue-1"></script>
 
 </body>
 </html>
