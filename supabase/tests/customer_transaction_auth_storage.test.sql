@@ -2,7 +2,7 @@
 -- Tests schema and access boundaries only; no authentication endpoint is live.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(18);
 
 select ok(to_regclass('public.customer_transaction_credentials') is not null,
   'private transaction credential table exists');
@@ -41,6 +41,66 @@ select ok(exists(select 1 from pg_indexes where schemaname='public'
 select ok(exists(select 1 from pg_indexes where schemaname='public'
   and indexname='customer_confirmation_challenges_expiry_idx'),
   'unconsumed expiring challenges have a cleanup index');
+
+
+insert into auth.users
+  (id,aud,role,email,encrypted_password,email_confirmed_at,
+   raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+values
+  ('23000000-0000-4000-8000-000000000001','authenticated','authenticated',
+   'whipsub-credential-storage-test@example.invalid','',now(),
+   '{"provider":"email","providers":["email"]}'::jsonb,'{}'::jsonb,now(),now());
+
+set local role service_role;
+
+select lives_ok(
+  $insert into public.customer_transaction_credentials
+    (user_id,method,pin_hash)
+    values (
+      '23000000-0000-4000-8000-000000000001',
+      'pin',
+      '$argon2id$v=19$m=65536,t=3,p=1$c2FsdA$dmVyaWZpZXI'
+    )$,
+  'a PIN credential with an Argon2id verifier is accepted'
+);
+
+select throws_ok(
+  $insert into public.customer_transaction_credentials
+    (user_id,method,pin_hash)
+    values (
+      '23000000-0000-4000-8000-000000000001',
+      'pin',
+      '123456'
+    )$,
+  '23514', null,
+  'plaintext PIN values are rejected by the credential constraint'
+);
+
+select lives_ok(
+  $insert into public.customer_transaction_credentials
+    (user_id,method,webauthn_credential_id,webauthn_public_key)
+    values (
+      '23000000-0000-4000-8000-000000000001',
+      'passkey',
+      'credential-id-test-001',
+      'test-public-key-material'
+    )$,
+  'a passkey credential stores a credential identifier and public key only'
+);
+
+select throws_ok(
+  $insert into public.customer_transaction_credentials
+    (user_id,method,pin_hash)
+    values (
+      '23000000-0000-4000-8000-000000000001',
+      'pin',
+      '$argon2id$v=19$m=65536,t=3,p=1$c2FsdA$dmVyaWZpZXI'
+    )$,
+  '23505', null,
+  'a user cannot register a second active transaction PIN'
+);
+
+reset role;
 
 select * from finish();
 rollback;
