@@ -8,13 +8,29 @@ Migration 013 adds `verified_at` to private challenges and the `consume_customer
 
 This function does **not** perform Argon2id PIN verification, WebAuthn signature verification, or payment. It must only be called after a maintained server-side cryptographic verifier succeeds. Never expose the service-role key or grant this function to browser roles.
 
-## Runtime and CI evidence (2026-12-10)
+## Credential storage tests — PR #20
 
-Successful CI runs use the local Supabase Edge Runtime image `v1.80.0`. The official tag's source manifest declares embedded Deno **2.1.4**. Edge Runtime v1.81.0 also declares Deno 2.1.4. See [v1.80.0 source](https://github.com/supabase/edge-runtime/blob/v1.80.0/deno/Cargo.toml) and [v1.81.0 source](https://github.com/supabase/edge-runtime/blob/v1.81.0/deno/Cargo.toml).
+PR #20 is merged: https://github.com/sharpwhip-ltd/WhipSub/pull/20
+
+Merge commit: `9c58dc7962555ba90320ba0e1f613e080d7d3b28`
+
+CI run #300 completed successfully: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49719525499
+
+Both `validate` and `database-tests` passed. The database job successfully started the isolated Supabase stack, smoke-tested fail-closed Edge Functions, replayed migrations and executed pgTAP tests. PR #20 adds four database assertions covering:
+- acceptance of an Argon2id-formatted PIN verifier;
+- rejection of a plaintext PIN value;
+- storage of a passkey credential identifier and public key;
+- rejection of a second active PIN for the same user.
+
+These are **storage constraint tests only**. The sample Argon2id-formatted string is a fixture, not proof that a real Argon2id hash was generated or verified. Passkey storage is not proof that WebAuthn assertions are verified. The PR does not add a cryptographic verifier, authentication endpoint, payment flow or purchase flow.
+
+## Runtime and CI evidence
+
+Successful CI runs use the local Supabase Edge Runtime image `v1.80.0`. Its official source manifest declares embedded Deno **2.1.4**. Edge Runtime v1.81.0 also declares Deno 2.1.4. See [v1.80.0 source](https://github.com/supabase/edge-runtime/blob/v1.80.0/deno/Cargo.toml) and [v1.81.0 source](https://github.com/supabase/edge-runtime/blob/v1.81.0/deno/Cargo.toml).
 
 The current `@simplewebauthn/server` 14.2.0 listing requires Deno 2.4 or newer, so it is not compatible with the local Deno 2.1.4 runtime. Deno's built-in Argon2id arrived in Deno 2.9, so it is also unavailable in this local runtime. Hosted runtime compatibility remains unknown until the authorised adult project owner checks actual Edge Function logs.
 
-CI run [#48448965744](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48448965744) passed both `validate` and `database-tests`, including **99 pgTAP assertions across seven files**. The database job replayed all **14 migrations** from scratch, started the isolated Edge Runtime and passed fail-closed Edge Function smoke tests. These tests do not test cryptographic libraries or a hosted production runtime.
+CI run #300 verifies repository code in an isolated local environment. It does not certify the hosted production runtime, production database, or cryptographic verification. See [the runtime compatibility review](TRANSACTION_AUTH_RUNTIME_REVIEW.md).
 
 ## Remaining required implementation
 
