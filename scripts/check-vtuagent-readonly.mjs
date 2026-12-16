@@ -9,6 +9,8 @@ assert.match(endpoint, /Deno\.env\.get\("VTUAGENT_API_KEY"\)/);
 assert.match(endpoint, /Authorization: `Bearer \\?\$\{supplierKey\}`/);
 assert.match(endpoint, /https:\/\/api\.vtuagent\.com\/v1\/data\/plans/);
 assert.match(endpoint, /method: "GET"/);
+assert.match(endpoint, /https:\\/\\/sharpwhip-ltd\\.github\\.io/);
+assert.match(endpoint, /Access-Control-Allow-Methods/);
 assert.match(endpoint, /supabase\.auth\.getUser\(\)/);
 assert.match(endpoint, /purchaseOperationsPerformed: false/);
 assert.doesNotMatch(endpoint, /\/airtime\/purchase|\/data\/purchase|\/cabletv\/purchase|\/electricity\/purchase/);
