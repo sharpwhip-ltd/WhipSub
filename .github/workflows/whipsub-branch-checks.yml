@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - codex/whipsub-coordinated-upgrade-2026-12-09
+      - codex/whipsub-transaction-safety-foundation
   pull_request:
     branches:
       - main
@@ -125,3 +126,6 @@ jobs:
       - name: Check protected database and dashboard wiring
         run: |
           node scripts/check-security-definer-search-path.mjs
+
+      - name: Check five-stage transaction safety specification
+        run: node scripts/check-transaction-safety-spec.mjs
