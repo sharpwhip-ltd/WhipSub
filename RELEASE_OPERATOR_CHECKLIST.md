@@ -15,7 +15,10 @@ This checklist separates repository work from actions that require the genuine a
 - [x] Credential-storage constraints are tested. These tests do not implement PIN hashing or passkey verification.
 - [x] `create-order`, `payment-webhook` and `admin-update-order` remain fail-closed.
 - [x] VTUAgent catalogue endpoint is GET-only, authenticated and read-only.
-- [ ] The Pages deployment triggered by the PR #24 merge (run #32) is still being verified; a merge is not proof of a successful deployment.
+- [x] PR #26 fixed GitHub Pages artifact naming so reruns use a unique artifact name; validation and isolated database tests passed.
+- [x] GitHub Pages deployment run #32 initially failed, but retry run #33 succeeded.
+- [x] Latest GitHub Pages deployment run #34 succeeded: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49886760131. All six deployment steps passed and artifact `github-pages-49886760131-1` was created.
+- [ ] The latest deployed website has not yet had independent visual and end-to-end browser QA; a successful Pages workflow proves deployment, not full product correctness.
 
 ## B. Adult account-holder and provider gates
 
@@ -60,6 +63,6 @@ These steps require the genuine eligible adult account holder. Do not use a mino
 
 ## Current verified boundary
 
-The deployed site and authenticated read-only VTUAgent catalogue are not a vending platform. The earlier signed-in catalogue test returned 144 active data plans, but that does not prove purchase permissions, provider wallet funding, supplier fulfilment or refunds. The latest hardened catalogue function still needs a separate production Supabase redeployment; GitHub Pages deployment does not deploy Edge Functions.
+The GitHub Pages workflow has successfully deployed the current repository revision, and the authenticated VTUAgent catalogue is read-only. The earlier signed-in catalogue test returned 144 active data plans, but that does not prove purchase permissions, provider wallet funding, supplier fulfilment or refunds. The latest hardened catalogue function still needs a separate production Supabase redeployment; GitHub Pages deployment does not deploy Edge Functions.
 
 **Never mark a gate complete from a screenshot of a UI alone. Record the exact test, environment, timestamp, result and reviewer. If any gate is unknown or fails, keep the related financial operation disabled.**
