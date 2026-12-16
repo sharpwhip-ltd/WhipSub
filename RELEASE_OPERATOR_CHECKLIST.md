@@ -1,0 +1,62 @@
+# WhipSub release operator checklist
+
+**Snapshot date:** 2026-12-16  
+**Release decision:** CUSTOMER CHECKOUT, PAYMENT COLLECTION, SUPPLIER PURCHASES, REFUNDS, SUCCESS RECEIPTS AND PAYOUTS MUST REMAIN DISABLED.
+
+This checklist separates repository work from actions that require the genuine adult legal account holder, provider access, production access or independent review. A green GitHub Actions run is not evidence that production providers or the production database are ready.
+
+## A. Repository and CI evidence
+
+- [x] PR #14–#21 merged; PR #21 merge commit: `2d5716297fbe68446d5d4b14e9ce6c44196a9367`.
+- [x] PR #21 validation job passed.
+- [x] PR #21 isolated database job passed, including migration replay and fail-closed Edge Function smoke tests.
+- [x] Credential-storage constraints are tested. These tests do not implement PIN hashing or passkey verification.
+- [x] `create-order`, `payment-webhook` and `admin-update-order` remain fail-closed.
+- [x] VTUAgent catalogue endpoint is GET-only, authenticated and read-only.
+
+## B. Adult account-holder and provider gates
+
+These steps require the genuine eligible adult account holder. Do not use a minor's identity or another person's identity without their genuine legal authority.
+
+- [ ] Confirm Paystack account review, eligibility, business details, fees and approved operating status directly in Paystack.
+- [ ] Confirm VTUAgent API terms, business eligibility, purchase permissions, wallet rules, support and documented sandbox availability directly with VTUAgent.
+- [ ] Confirm which payment and supplier sandbox environments are available. Do not test by making a live customer purchase.
+- [ ] Keep all API keys in the relevant provider's approved server-side secret store. Never commit or share secrets.
+- [ ] Confirm production Supabase project, backup, migration history and access ownership before any production database change.
+
+## C. Runtime and transaction-authentication gates
+
+- [ ] Confirm the hosted Supabase Edge Runtime/Deno version from actual hosted function logs; do not infer it from local CI.
+- [ ] Select maintained, pinned Argon2id and WebAuthn libraries compatible with the verified hosted runtime.
+- [ ] Review package provenance, maintenance, licence, transitive dependencies, permissions and memory/runtime limits.
+- [ ] Add known-answer tests and positive/negative tests inside the same Edge Runtime used for functions.
+- [ ] Implement server-side PIN verification, passkey assertion verification, origin/RP-ID/user-verification checks, challenge expiry, replay rejection, rate limits, lockout and recovery.
+- [ ] Only trusted server code may mark an order-bound challenge verified.
+- [ ] Test cross-user isolation, altered order snapshots, stale prices, duplicate requests and concurrent retries.
+
+## D. Payment, supplier, refund and receipt gates
+
+- [ ] Implement server-created payment intents bound to immutable server-priced orders.
+- [ ] Verify provider webhook signatures over the required raw payload and independently verify the payment with the provider.
+- [ ] Enforce exact merchant, reference, amount, currency, final status and idempotency checks.
+- [ ] Implement supplier fulfilment only after payment verification, with stable idempotency and timeout reconciliation.
+- [ ] Verify supplier webhook signatures and authoritative final fulfilment status.
+- [ ] Implement refund/reversal states and reconcile them against provider records.
+- [ ] Issue an immutable success receipt only after both payment and supplier fulfilment are independently confirmed.
+- [ ] Test duplicate, replay, timeout, pending, failed, reversed, partial-refund and contradictory-event cases in sandbox.
+
+## E. Owner, privacy and production controls
+
+- [ ] Provision the genuine adult owner identity using a trusted audited process and enforce verified MFA/AAL2.
+- [ ] Review legacy payout account data: the column name `account_number_encrypted` does not prove encryption; browser access is revoked, but the existing value may be plaintext.
+- [ ] Approve and test a managed encryption/key lifecycle before migrating payout data. Keep payouts disabled until migration and restore tests pass.
+- [ ] Review production SMTP, signup verification, password reset, redirect URLs and session expiry.
+- [ ] Review privacy, terms, refund policy, retention and customer-support wording with the responsible adult and qualified local adviser.
+- [ ] Verify hosting security headers and complete real Android/browser accessibility and functional QA.
+- [ ] Complete an end-to-end sandbox acceptance report and adult-owner release sign-off before any controlled live pilot.
+
+## Current verified boundary
+
+The deployed site and authenticated read-only VTUAgent catalogue are not a vending platform. The earlier signed-in catalogue test returned 144 active data plans, but that does not prove purchase permissions, provider wallet funding, supplier fulfilment or refunds. The latest hardened catalogue function still needs a separate production Supabase redeployment; GitHub Pages deployment does not deploy Edge Functions.
+
+**Never mark a gate complete from a screenshot of a UI alone. Record the exact test, environment, timestamp, result and reviewer. If any gate is unknown or fails, keep the related financial operation disabled.**
