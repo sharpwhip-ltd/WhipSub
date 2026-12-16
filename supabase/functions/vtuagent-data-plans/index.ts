@@ -47,7 +47,15 @@ serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: authorization } },
   });
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  let user: { id: string } | null = null;
+  let authError: unknown = null;
+  try {
+    const authResult = await supabase.auth.getUser();
+    user = authResult.data.user;
+    authError = authResult.error;
+  } catch {
+    return json({ error: "Unable to verify the signed-in session" }, 503, origin);
+  }
   if (authError || !user) return json({ error: "Invalid session" }, 401, origin);
 
   const controller = new AbortController();
@@ -79,14 +87,18 @@ serve(async (req) => {
     }
 
     const plans = payload.data
-      .filter((plan: Record<string, unknown>) =>
-        typeof plan.plan_id === "string" &&
-        typeof plan.network === "string" &&
-        typeof plan.name === "string" &&
-        typeof plan.price === "string" &&
-        typeof plan.is_active === "boolean" &&
-        plan.is_active
-      )
+      .filter((candidate: unknown): candidate is Record<string, unknown> => {
+        if (typeof candidate !== "object" || candidate === null || Array.isArray(candidate)) {
+          return false;
+        }
+        const plan = candidate as Record<string, unknown>;
+        return typeof plan.plan_id === "string" &&
+          typeof plan.network === "string" &&
+          typeof plan.name === "string" &&
+          typeof plan.price === "string" &&
+          typeof plan.is_active === "boolean" &&
+          plan.is_active;
+      })
       .map((plan: Record<string, unknown>) => ({
         plan_id: plan.plan_id,
         network: plan.network,
