@@ -81,3 +81,14 @@ This dated snapshot supersedes older PR-status statements above where they confl
 - Production database migration, provider approval, owner provisioning/MFA, payout-account encryption, email delivery, security-header verification, legal policy approval and end-to-end device/sandbox testing remain release gates.
 
 **Release decision remains NO LIVE CHECKOUT and NO CUSTOMER FUNDS.** An authorised adult legal account holder must own and approve regulated provider, bank, production database and deployment operations. Never use a minor's identity or bypass provider eligibility.
+
+
+## Progress correction — 2026-12-17
+
+This update supersedes the older statements above that production deployment of the hardened read-only catalogue function was unconfirmed. The project operator reported that Supabase displayed “Successfully updated edge function” after deploying `vtuagent-data-plans`. The operator then signed in to WhipSub and confirmed that MTN, Airtel, Glo and 9mobile plans, sizes and prices appeared.
+
+**Remaining catalogue issue:** the UI still displays “Validity not supplied”. The supplier's exact validity field and its optional/required status are not yet confirmed by authoritative VTUAgent documentation or technical support. Do not infer or guess a field name.
+
+This is operator-reported deployment and UI evidence, not an independent source/version attestation. A fresh authenticated response and deployed-source comparison remain outstanding. The unauthenticated GET returning 401 is expected and authentication must remain enabled.
+
+The function remains GET-only and read-only. This progress does not activate supplier purchases, customer orders, payment collection, webhook processing, fulfilment, refunds, receipts or payouts. All financial release gates remain in force; no customer funds may be accepted.
