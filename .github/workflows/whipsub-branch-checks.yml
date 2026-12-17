@@ -41,15 +41,19 @@ jobs:
           set -euo pipefail
           supabase functions serve --no-verify-jwt > /tmp/whipsub-edge-functions.log 2>&1 &
           for attempt in $(seq 1 30); do
-            status=$(curl -sS -o /tmp/webhook-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/payment-webhook || true)
-            if [ "$status" = "503" ]; then break; fi
+            webhook_get_status=$(curl -sS -o /tmp/webhook-get-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/payment-webhook || true)
+            if [ "$webhook_get_status" = "405" ]; then break; fi
             sleep 2
           done
-          test "$status" = "503"
+          test "$webhook_get_status" = "405"
+          webhook_post_status=$(curl -sS -o /tmp/webhook-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/payment-webhook)
+          test "$webhook_post_status" = "503"
           grep -q 'WEBHOOK_NOT_CONFIGURED' /tmp/webhook-response.json
           create_status=$(curl -sS -o /tmp/create-order-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/create-order)
           test "$create_status" = "401"
           grep -q 'Authentication required' /tmp/create-order-response.json
+          admin_get_status=$(curl -sS -o /tmp/admin-get-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/admin-update-order)
+          test "$admin_get_status" = "405"
           admin_status=$(curl -sS -o /tmp/admin-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/admin-update-order)
           test "$admin_status" = "503"
           grep -q 'ADMIN_FLOW_NOT_CONFIGURED' /tmp/admin-response.json
