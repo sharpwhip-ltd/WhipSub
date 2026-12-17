@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(40);
 
 select ok(
   to_regprocedure('public.create_customer_receipt(uuid)') is not null,
@@ -123,20 +123,22 @@ select ok(not has_table_privilege('authenticated','public.financial_journal_entr
   'authenticated role cannot write journal entries');
 
 select ok(exists(select 1 from pg_policies where schemaname='public'
-  and tablename='owner_notifications' and policyname='staff reads notifications for their role'),
-  'notifications have role-isolated read policy');
+  and tablename='owner_notifications' and policyname='owner only reads owner notifications'),
+  'owner notifications are readable only by the designated owner');
 select ok(exists(select 1 from pg_policies where schemaname='public'
-  and tablename='provider_event_receipts' and policyname='owner finance reads provider event receipts'),
-  'provider events have owner/finance read policy');
+  and tablename='provider_event_receipts' and policyname='owner only reads provider event receipts'),
+  'provider event receipts are readable only by the designated owner');
 select ok(exists(select 1 from pg_policies where schemaname='public'
-  and tablename='finance_operations' and policyname='owner finance reads finance operations'),
-  'finance operations have owner/finance read policy');
+  and tablename='finance_operations' and policyname='owner only reads finance operations'),
+  'finance operations are readable only by the designated owner');
 select ok(coalesce((select reloptions @> array['security_invoker=true'] from pg_class
   where oid='public.owner_financial_event_reconciliation'::regclass), false),
   'event reconciliation view respects invoker permissions');
 select ok(coalesce((select reloptions @> array['security_invoker=true'] from pg_class
   where oid='public.owner_financial_summary'::regclass), false),
   'owner financial summary respects invoker permissions');
+select ok(exists(select 1 from pg_indexes where schemaname='public' and indexname='admin_users_single_owner_only'),
+  'only one owner-role account can be provisioned');
 
 
 -- Seed a controlled double-entry example as the trusted database role.

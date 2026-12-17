@@ -48,8 +48,8 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}',true);
-select is((select count(*)::integer from public.owner_notifications),4,
-  'owner can read notifications across staff roles');
+select is((select count(*)::integer from public.owner_notifications),1,
+  'owner can read only owner notifications');
 select is((select count(*)::integer from public.financial_accounts),16,
   'owner can read financial account definitions');
 reset role;
@@ -57,10 +57,10 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
-select is((select count(*)::integer from public.owner_notifications),1,
-  'finance can read only finance notifications');
-select is((select count(*)::integer from public.financial_accounts),16,
-  'finance can read financial account definitions');
+select is((select count(*)::integer from public.owner_notifications),0,
+  'finance cannot read owner notifications');
+select is((select count(*)::integer from public.financial_accounts),0,
+  'finance cannot read financial account definitions');
 reset role;
 
 set local role authenticated;
