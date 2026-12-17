@@ -608,7 +608,7 @@
     $("ownerDashboardStatus").textContent = "Signed in with authorised " + roleRow.role + " access and verified multi-factor authentication.";
     await loadOwnerMfaFactors(requestId);
 
-    if (roleRow.role === "owner" || roleRow.role === "finance") {
+    if (roleRow.role === "owner") {
       $("ownerDashboardStatus").textContent += " Financial figures are restricted to owner and finance roles.";
       let summaryResult, dailyResult, monthlyResult;
       try {
@@ -696,7 +696,7 @@
         });
       }
     } else {
-      $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access. Financial reports are limited to owner and finance roles.";
+      $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access. Financial reports are limited to the designated owner account.";
     }
 
     let notificationResult;
