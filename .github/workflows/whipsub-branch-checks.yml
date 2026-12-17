@@ -123,6 +123,9 @@ jobs:
       - name: Check VTUAgent read-only integration contract
         run: node scripts/check-vtuagent-readonly.mjs
 
+      - name: Check VTUAgent validity field contract
+        run: node scripts/check-vtuagent-validity-contract.mjs
+
       - name: Check privileged staff MFA enforcement
         run: node scripts/check-staff-mfa-contract.mjs
 
