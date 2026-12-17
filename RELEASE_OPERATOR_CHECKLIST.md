@@ -93,3 +93,15 @@ The observed unauthenticated GET returned HTTP 401, which is expected for the pr
 - [ ] Production visual/browser QA and independent hosted-function verification remain open.
 
 This is repository/CI progress only. It does not enable checkout, payments, supplier purchases, refunds, receipts or payouts. The release decision above remains unchanged.
+
+
+## Verified progress update — 2026-12-17 (PR #29)
+
+- [x] Restricted `payment-webhook` and `admin-update-order` to POST requests; unsupported methods return HTTP 405.
+- [x] Kept both financial endpoints fail-closed for POST requests with their explicit not-configured responses; no provider calls or financial mutations were enabled.
+- [x] Added endpoint contract assertions and CI smoke tests for GET 405 / POST 503 behavior.
+- [x] PR #29 merged to `main`: https://github.com/sharpwhip-ltd/WhipSub/pull/29. Merge commit: `b82dc051a33ea20c642d326275196c35b66c0da5`.
+- [x] CI run #50143721381 passed both `validate` and `database-tests`: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50143721381.
+- [ ] PIN/passkey verification, payment integration, supplier purchases, fulfilment, refunds, receipts and payouts remain unimplemented or unverified. Keep all related financial operations disabled.
+
+This is repository/CI progress only. It does not prove production-provider readiness or authorize live customer funds.
