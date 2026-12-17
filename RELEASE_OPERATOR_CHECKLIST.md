@@ -81,3 +81,15 @@ This update supersedes the older statement above that the latest hardened catalo
 The observed unauthenticated GET returned HTTP 401, which is expected for the protected endpoint and must not be “fixed” by disabling authentication. The catalogue endpoint remains read-only. No purchase, payment, fulfilment, refund, receipt or payout capability is activated by this deployment.
 
 **Current release decision remains NO LIVE CHECKOUT and NO CUSTOMER FUNDS.**
+
+
+## Verified progress update — 2026-12-17 (PR #28)
+
+- [x] Added `scripts/check-vtuagent-validity-contract.mjs` to guard the supplier validity contract: only a bounded string from the documented `plan.validity` field is accepted; absent or invalid values remain unavailable in the UI.
+- [x] Added the validity-contract check to the development/PR CI workflow.
+- [x] PR #28 merged to `main`: https://github.com/sharpwhip-ltd/WhipSub/pull/28. Merge commit: `6f80ec1b99575bbe63ddd53ba619314902e84421`.
+- [x] CI run #310 passed both `validate` and `database-tests`: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50141141365.
+- [ ] VTUAgent still has not confirmed the exact validity field/response contract. The regression guard prevents guessing; it does not create supplier data.
+- [ ] Production visual/browser QA and independent hosted-function verification remain open.
+
+This is repository/CI progress only. It does not enable checkout, payments, supplier purchases, refunds, receipts or payouts. The release decision above remains unchanged.
