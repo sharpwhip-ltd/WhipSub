@@ -11,11 +11,19 @@ assert.match(createOrder, /supabase\.auth\.getUser\(\)/, "order endpoint must va
 assert.match(createOrder, /if \(error \|\| !user\)[\s\S]*?401/, "invalid sessions must be rejected");
 assert.match(createOrder, /VENDING_NOT_CONFIGURED[\s\S]*?503/, "order endpoint must remain unavailable until approved providers are configured");
 
-assert.match(paymentWebhook, /WEBHOOK_NOT_CONFIGURED[\s\S]*?503/, "payment webhook must fail closed until signature verification and provider processing exist");
-assert.match(adminUpdate, /ADMIN_FLOW_NOT_CONFIGURED[\s\S]*?503/, "admin order mutation must remain disabled until authorization and audit controls exist");
-
-for (const [name, source] of [["create-order", createOrder], ["payment-webhook", paymentWebhook], ["admin-update-order", adminUpdate]]) {
-  assert.doesNotMatch(source, /fetch\s*\(|\.insert\s*\(|\.update\s*\(|\.rpc\s*\(/, name + " must not perform provider calls or financial mutations while its integration is a placeholder");
+for (const [name, source, code] of [
+  ["payment-webhook", paymentWebhook, "WEBHOOK_NOT_CONFIGURED"],
+  ["admin-update-order", adminUpdate, "ADMIN_FLOW_NOT_CONFIGURED"],
+]) {
+  assert.match(source, /req\.method !== "POST"[\s\S]*?405/, name + " must reject non-POST methods");
+  assert.match(source, new RegExp(code + "[\\s\\S]*?503"), name + " must remain fail-closed");
+  assert.doesNotMatch(source, /fetch\s*\(|\.insert\s*\(|\.update\s*\(|\.rpc\s*\(/,
+    name + " must not perform provider calls or financial mutations while disabled");
 }
 
-console.log("WhipSub Edge Function fail-closed security contract passed.");
+for (const [name, source] of [["create-order", createOrder], ["payment-webhook", paymentWebhook], ["admin-update-order", adminUpdate]]) {
+  assert.doesNotMatch(source, /(?:PAYSTACK|VTUAGENT)_SECRET|service_role/i,
+    name + " must not embed provider secrets or service-role credentials");
+}
+
+console.log("WhipSub financial Edge Function method, fail-closed and no-secret contracts passed.");
