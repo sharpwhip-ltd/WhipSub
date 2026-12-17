@@ -30,6 +30,10 @@ drop policy if exists "owner finance reads financial journal lines" on public.fi
 create policy "owner only reads financial journal lines" on public.financial_journal_lines for select to authenticated
   using (public.has_admin_role(array['owner']));
 
+drop policy if exists "owner finance reads provider event receipts" on public.provider_event_receipts;
+create policy "owner only reads provider event receipts" on public.provider_event_receipts for select to authenticated
+  using (public.has_admin_role(array['owner']));
+
 drop policy if exists "owner finance reads finance operations" on public.finance_operations;
 create policy "owner only reads finance operations" on public.finance_operations for select to authenticated
   using (public.has_admin_role(array['owner']));
