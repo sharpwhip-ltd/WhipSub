@@ -105,3 +105,14 @@ This is repository/CI progress only. It does not enable checkout, payments, supp
 - [ ] PIN/passkey verification, payment integration, supplier purchases, fulfilment, refunds, receipts and payouts remain unimplemented or unverified. Keep all related financial operations disabled.
 
 This is repository/CI progress only. It does not prove production-provider readiness or authorize live customer funds.
+
+## Final planned build checkpoint — 2026-12-17 (PR #29 and Pages run #41)
+
+- [x] PR #29 is merged to `main` at `b82dc051a33ea20c642d326275196c35b66c0da5`.
+- [x] PR #29 CI run #50143721381 completed successfully: both `validate` and `database-tests` passed, including isolated Edge Runtime smoke tests and migration/pgTAP execution.
+- [x] The documentation update is on `main` at `95535812a77490f8d6dbba25e738711cc6d67925`.
+- [x] GitHub Pages deployment run #41 completed successfully: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50145116998.
+- [ ] Independent visual and end-to-end browser QA is still outstanding; a green Pages deployment only verifies the deployment workflow.
+- [ ] Hosted Supabase Edge Function version, production database migration state, runtime compatibility, provider approval, PIN/passkey verification, payment/supplier/refund/payout flows and adult-owner release sign-off remain unverified or blocked as detailed above.
+
+**Final planned repository build checkpoint:** repository CI and Pages deployment evidence are complete for this batch. **Production launch is not approved.** Keep customer checkout, payment collection, supplier purchases, refunds, success receipts and payouts disabled until every applicable gate is independently tested and signed off by the genuine adult account holder.
