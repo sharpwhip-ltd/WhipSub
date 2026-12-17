@@ -198,12 +198,7 @@
     $("authSecurityNote").hidden = audience !== "owner";
     $("authDialog").showModal();
   }
-  function openOwnerAuth(event) {
-    event?.preventDefault();
-    openAuth("login", "owner");
-  }
-  $("ownerLoginOpen").addEventListener("click", openOwnerAuth);
-  $("footerOwnerLogin").addEventListener("click", openOwnerAuth);
+  // Owner sign-in uses the standard sign-in form; no public owner entry link is exposed.
   $("authDialog").addEventListener("close", () => {
     // A dismissed modal must not leave credentials or personal form data in hidden fields.
     $("password").value = "";
@@ -577,8 +572,8 @@
       $("accountMessage").textContent = "Owner access could not be verified. Refresh the page and try again.";
       return;
     }
-    if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) {
-      $("accountMessage").textContent = "This account is not provisioned for WhipSub owner or staff access. The authorised adult account holder must securely provision the role before this private workspace can open.";
+    if (!roleRow || roleRow.role !== "owner") {
+      $("accountMessage").textContent = "This account is not the authorised WhipSub owner account. Owner workspace access is restricted to the single designated owner.";
       return;
     }
 
