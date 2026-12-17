@@ -66,3 +66,18 @@ These steps require the genuine eligible adult account holder. Do not use a mino
 The GitHub Pages workflow has successfully deployed the current repository revision, and the authenticated VTUAgent catalogue is read-only. The earlier signed-in catalogue test returned 144 active data plans, but that does not prove purchase permissions, provider wallet funding, supplier fulfilment or refunds. The latest hardened catalogue function still needs a separate production Supabase redeployment; GitHub Pages deployment does not deploy Edge Functions.
 
 **Never mark a gate complete from a screenshot of a UI alone. Record the exact test, environment, timestamp, result and reviewer. If any gate is unknown or fails, keep the related financial operation disabled.**
+
+
+## Verified progress update — 2026-12-17
+
+This update supersedes the older statement above that the latest hardened catalogue function still awaited deployment.
+
+- [x] **Production read-only catalogue function redeployed:** the project operator reported that Supabase displayed “Successfully updated edge function” for `vtuagent-data-plans` after deploying the latest function updates. This is operator-reported deployment evidence; the GitHub Pages workflow is separate.
+- [x] **Signed-in catalogue display checked by the operator:** MTN, Airtel, Glo and 9mobile plans, sizes and prices appeared in WhipSub.
+- [ ] **Supplier validity mapping remains blocked:** the catalogue displayed “Validity not supplied”. Do not guess supplier JSON fields. Await VTUAgent documentation or a technical-team response confirming the exact field and whether it is optional.
+- [ ] **Independent deployment verification remains open:** capture a fresh authenticated function response and confirm deployed source/version against the repository commit. Do not expose API keys or customer data.
+- [ ] **Independent visual and end-to-end browser QA remains open.**
+
+The observed unauthenticated GET returned HTTP 401, which is expected for the protected endpoint and must not be “fixed” by disabling authentication. The catalogue endpoint remains read-only. No purchase, payment, fulfilment, refund, receipt or payout capability is activated by this deployment.
+
+**Current release decision remains NO LIVE CHECKOUT and NO CUSTOMER FUNDS.**
