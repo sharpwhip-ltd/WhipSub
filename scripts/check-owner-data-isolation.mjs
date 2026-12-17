@@ -11,7 +11,7 @@ const financialStart = owner.indexOf('<div id="ownerFinancialArea"');
 const monthlyIndex = owner.indexOf('id="ownerMonthlyActivity"');
 const notificationsIndex = owner.indexOf('<div class="owner-notifications">');
 assert.ok(financialStart >= 0 && monthlyIndex > financialStart && monthlyIndex < notificationsIndex,
-  "monthly financial activity must remain inside the owner/finance-only financial area");
+  "monthly financial activity must remain inside the owner-only financial area");
 
 const loaderStart = app.indexOf("async function loadOwnerDashboard(session)");
 const loaderEnd = app.indexOf("async function refreshSession()", loaderStart);
@@ -30,10 +30,10 @@ const notificationQuery = loader.indexOf('from("owner_notifications")');
 assert.ok(mfaGate >= 0 && financialQuery > mfaGate && notificationQuery > mfaGate,
   "private financial and notification queries must follow successful MFA verification");
 
-const financeRoleGate = loader.indexOf('if (roleRow.role === "owner" || roleRow.role === "finance")');
-const financeRoleLimit = loader.indexOf('Financial reports are limited to owner and finance roles.');
-assert.ok(financeRoleGate >= 0 && financialQuery > financeRoleGate && financeRoleLimit > financialQuery,
-  "financial summary queries must be inside the owner/finance-only role branch");
+const ownerRoleGate = loader.indexOf('if (roleRow.role === "owner")');
+const ownerRoleLimit = loader.indexOf('Financial reports are limited to the designated owner account.');
+assert.ok(ownerRoleGate >= 0 && financialQuery > ownerRoleGate && ownerRoleLimit > financialQuery,
+  "financial summary queries must be inside the designated owner-only role branch");
 const mfaSuccess = loader.indexOf('await loadOwnerMfaFactors(requestId);');
 assert.ok(mfaSuccess >= 0 && notificationQuery > mfaSuccess,
   "owner notifications must load only after successful AAL2 verification");
