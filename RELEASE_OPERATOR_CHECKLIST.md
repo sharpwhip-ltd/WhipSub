@@ -116,3 +116,16 @@ This is repository/CI progress only. It does not prove production-provider readi
 - [ ] Hosted Supabase Edge Function version, production database migration state, runtime compatibility, provider approval, PIN/passkey verification, payment/supplier/refund/payout flows and adult-owner release sign-off remain unverified or blocked as detailed above.
 
 **Final planned repository build checkpoint:** repository CI and Pages deployment evidence are complete for this batch. **Production launch is not approved.** Keep customer checkout, payment collection, supplier purchases, refunds, success receipts and payouts disabled until every applicable gate is independently tested and signed off by the genuine adult account holder.
+
+
+## Verified progress update — 2026-12-20 (PR #30 owner access checkpoint)
+
+- [x] PR #30 merged to `main` at `157d3117f7aa68c5e20abaf5018349d3e9e69ae0`: premium 3D/glass visual styling, public owner-entry links removed, frontend financial view restricted to the designated `owner` role, and a forward migration for owner-only financial RLS.
+- [x] GitHub Pages deployment run #43 succeeded for that commit: https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50150859875.
+- [x] The owner-only migration is present in the repository as `supabase/migrations/202612170001_owner_only_financial_access.sql`.
+- [ ] The migration has **not** been verified as applied to the production Supabase database. It must be reviewed against the actual project, backed up, checked against migration history and applied once by the authorised adult project operator.
+- [ ] The new PR adds ten explicit CI assertions for the owner-only RLS policies across wallet, ledger, audit, webhook, financial account, journal, provider receipt, finance-operation and owner-notification tables.
+- [ ] Production owner provisioning, MFA/AAL2 enrolment, independent role-isolation tests, provider approvals, payment/supplier transaction flow and payout encryption remain open.
+- [ ] The website still has no authorised live checkout or withdrawal capability. Do not enable customer money movement based on frontend role hiding or a successful Pages deployment.
+
+**Current release decision remains NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES AND NO WITHDRAWALS.**
