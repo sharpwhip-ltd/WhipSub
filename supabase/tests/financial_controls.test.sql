@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(40);
+select plan(50);
 
 select ok(
   to_regprocedure('public.create_customer_receipt(uuid)') is not null,
@@ -140,6 +140,40 @@ select ok(coalesce((select reloptions @> array['security_invoker=true'] from pg_
 select ok(exists(select 1 from pg_indexes where schemaname='public' and indexname='admin_users_single_owner_only'),
   'only one owner-role account can be provisioned');
 
+
+
+-- Migration 015 narrows every financial/owner notification read policy to the
+-- single owner role. Verify the exact policy contract for each protected table.
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='wallets'
+  and policyname='owner only reads wallets' and qual like '%owner%'),
+  'wallet reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='wallet_ledger'
+  and policyname='owner only reads wallet ledger'),
+  'wallet ledger reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='audit_logs'
+  and policyname='owner only reads audit logs'),
+  'audit log reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='webhook_events'
+  and policyname='owner only reads webhook events'),
+  'webhook event reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='financial_accounts'
+  and policyname='owner only reads financial accounts'),
+  'financial account reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='financial_journal_entries'
+  and policyname='owner only reads financial journal entries'),
+  'journal entry reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='financial_journal_lines'
+  and policyname='owner only reads financial journal lines'),
+  'journal line reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='provider_event_receipts'
+  and policyname='owner only reads provider event receipts'),
+  'provider event receipt reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='finance_operations'
+  and policyname='owner only reads finance operations'),
+  'finance operation reads use the designated owner-only policy');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='owner_notifications'
+  and policyname='owner only reads owner notifications'),
+  'owner notifications use the designated owner-only policy');
 
 -- Seed a controlled double-entry example as the trusted database role.
 -- 10,000 kobo enters the bank; 2,000 is transferred to the separate reserve
