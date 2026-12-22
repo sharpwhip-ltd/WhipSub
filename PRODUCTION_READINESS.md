@@ -92,3 +92,10 @@ This update supersedes the older statements above that production deployment of 
 This is operator-reported deployment and UI evidence, not an independent source/version attestation. A fresh authenticated response and deployed-source comparison remain outstanding. The unauthenticated GET returning 401 is expected and authentication must remain enabled.
 
 The function remains GET-only and read-only. This progress does not activate supplier purchases, customer orders, payment collection, webhook processing, fulfilment, refunds, receipts or payouts. All financial release gates remain in force; no customer funds may be accepted.
+
+
+## Verified progress update — 2026-12-20 (PR #30)
+
+PR #30 is merged at `157d3117f7aa68c5e20abaf5018349d3e9e69ae0`. The public owner entry links were removed, the frontend financial dashboard branch is limited to the designated owner role, and a forward migration was added to narrow financial table RLS reads to that role. GitHub Pages run #43 succeeded. This is repository/deployment evidence only: it does not prove the migration has been applied to production Supabase, that an owner identity has been provisioned, or that MFA and role-isolation checks have passed in the live project.
+
+The next repository verification batch adds explicit pgTAP policy assertions for all ten tables covered by the owner-only migration. Production migration application remains an authorised adult operator task after backup, schema/history review and independent validation. All checkout, payment collection, supplier purchases, refunds, receipts and payouts remain disabled until their separate provider and transaction-safety gates are completed.
