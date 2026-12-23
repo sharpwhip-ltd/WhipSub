@@ -191,6 +191,7 @@
       updatePassword: "Save new password"
     })[next];
     $("nameWrap").hidden = !registerMode;
+    $("referralCodeWrap").hidden = !registerMode;
     $("passwordWrap").hidden = next === "forgot";
     $("password").required = next !== "forgot";
     $("confirmPasswordWrap").hidden = next !== "updatePassword";
@@ -733,6 +734,9 @@
 
   async function refreshSession() {
     const requestId = ++sessionRequest;
+    $("referralArea").hidden = true;
+    $("myReferralCode").textContent = "";
+    $("referralCodeStatus").textContent = "";
     if (!client) {
       $("accountState").textContent = "Account service not configured.";
       $("profileForm").hidden = true;
@@ -803,6 +807,22 @@
       if (requestId !== sessionRequest) return;
       $("profileForm").hidden = Boolean(profileResult?.error || !profileResult);
       $("requestAccountDeletion").hidden = false;
+      if (verified) {
+        try {
+          const { data: code, error: codeError } = await client.rpc("get_or_create_my_referral_code");
+          if (!codeError && typeof code === "string" && /^[A-F0-9]{12}$/.test(code)) {
+            $("myReferralCode").textContent = code;
+            $("referralArea").hidden = false;
+            $("referralCodeStatus").textContent = "Your code is ready to share.";
+          } else {
+            $("referralArea").hidden = true;
+          }
+        } catch {
+          $("referralArea").hidden = true;
+        }
+      } else {
+        $("referralArea").hidden = true;
+      }
       if (profileResult?.data) {
         $("profileFullName").value = profileResult.data.full_name || "";
         if (profileResult.data.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
@@ -820,6 +840,9 @@
       $("accountSignIn").hidden = false;
       $("profileForm").hidden = true;
       $("requestAccountDeletion").hidden = true;
+      $("referralArea").hidden = true;
+      $("myReferralCode").textContent = "";
+      $("referralCodeStatus").textContent = "";
       $("profileFullName").value = "";
       $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
@@ -889,9 +912,13 @@
         message("Your password has been updated. You can now sign in.");
       } else if (mode === "register") {
         const fullName = $("fullName").value.trim();
+        const referralCode = $("referralCode").value.trim().toUpperCase();
+        if (referralCode && !/^[A-F0-9]{12}$/.test(referralCode)) {
+          throw new Error("Referral codes must contain exactly 12 letters or numbers from A to F.");
+        }
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: { full_name: fullName } }
+          options: { data: { full_name: fullName, referral_code: referralCode || null } }
         });
         if (error) throw error;
         message(data.session ? "Account created. You are signed in." : "Account created. Check your email to verify your address.");
@@ -1030,6 +1057,17 @@
     } finally {
       $("refreshReceipts").disabled = false;
       $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
+
+  $("copyReferralCode").addEventListener("click", async () => {
+    const code = $("myReferralCode").textContent.trim();
+    if (!/^[A-F0-9]{12}$/.test(code)) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      $("referralCodeStatus").textContent = "Referral code copied.";
+    } catch {
+      $("referralCodeStatus").textContent = "Clipboard access is unavailable. Select the code above and copy it.";
     }
   });
 

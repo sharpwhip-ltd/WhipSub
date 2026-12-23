@@ -118,6 +118,13 @@
           <input id="profileFullName" name="fullName" type="text" autocomplete="name" maxlength="80" minlength="2" required>
           <button class="btn btn-outline" id="saveProfile" type="submit">Save profile</button>
         </form>
+        <div id="referralArea" class="account-deletion" hidden>
+          <h3>Your referral code</h3>
+          <p class="small-note">Share this code with someone creating a WhipSub account. A referral reward is considered only after a qualifying successful order.</p>
+          <strong id="myReferralCode" aria-label="Your referral code"></strong>
+          <button class="btn btn-outline" id="copyReferralCode" type="button">Copy referral code</button>
+          <p class="small-note" id="referralCodeStatus" role="status" aria-live="polite"></p>
+        </div>
         <div class="account-deletion">
           <button class="auth-link" id="requestAccountDeletion" type="button" hidden>Request account deletion</button>
           <p class="small-note" id="accountDeletionStatus" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -413,6 +420,7 @@
     <label id="passwordWrap">Password<input type="password" id="password" minlength="8" autocomplete="current-password" aria-describedby="authMessage" required></label>
     <label id="confirmPasswordWrap" hidden>Confirm new password<input type="password" id="confirmPassword" minlength="8" autocomplete="new-password" aria-describedby="authMessage"></label>
     <label id="nameWrap" hidden>Full name<input type="text" id="fullName" autocomplete="name"></label>
+    <label id="referralCodeWrap" hidden>Referral code (optional)<input type="text" id="referralCode" inputmode="text" autocapitalize="characters" autocomplete="off" maxlength="12" pattern="[A-Fa-f0-9]{12}" aria-describedby="authMessage"></label>
     <button class="btn btn-gold full" id="authSubmit" type="submit">Sign in</button>
     <div class="auth-links"><button class="auth-link" id="forgotPassword" type="button">Forgot password?</button><button class="auth-link" id="resendSignupVerification" type="button">Resend verification email</button></div>
     <p id="authMessage" class="small-note" role="status" aria-live="polite" aria-atomic="true"></p>
