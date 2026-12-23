@@ -29,7 +29,7 @@
 |---|---|---|
 | Customer purchase confirmation | REQUIRED / PARTIALLY IMPLEMENTED / NOT LIVE | The database can atomically consume a previously server-verified challenge; actual server-side Argon2id PIN or WebAuthn passkey verification, order-bound review preparation, throttling, credential recovery and full Android/browser tests are still required before checkout. See CUSTOMER_TRANSACTION_CONFIRMATION_IMPLEMENTATION.md. |
 | Legal business/account holder | BLOCKED | Eligible adult/guardian must be the actual authorised account holder, complete identity/business checks and approve provider terms with qualified local advice. |
-| Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. See [provider integration readiness](PROVIDER_INTEGRATION_READINESS.md) for the current Paystack/VTU.ng requirements and sandbox acceptance matrix. |
+| Payment collection | DISABLED | Adult account holder selects an approved provider, completes onboarding and sandbox integration; implement signed webhook verification, idempotency, reconciliation and refunds. See [provider integration readiness](PROVIDER_INTEGRATION_READINESS.md) for the current Paystack and VTUAgent integration status (VTU.ng is an alternative research option) and sandbox acceptance matrix. |
 | VTU / airtime / data | DISABLED | Contract with an approved aggregator; verify supported networks/products, pricing, fulfilment and failure/refund handling. |
 | TV / electricity / broadband | DISABLED | Separate supplier approval and tested product coverage for each service. |
 | Airtime-to-cash / payouts | DISABLED | Separate provider approval, fraud/risk controls, verified adult-owned business bank account and end-to-end payout tests. |
@@ -204,3 +204,18 @@ Production migration-history/backup review and adult-authorised application; pay
 - The read-only VTUAgent catalogue remains the only supplier integration. Missing validity values are not guessed. Payment, checkout, supplier purchase, fulfilment, refund and withdrawal operations remain disabled.
 
 **Release decision: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals until all external production, provider, security, legal, reconciliation and adult account-holder gates are independently completed.**
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #42)
+
+- **Latest inspected `main` commit:** `fc94391202cd3a7f09cddaa29774c2bee43ea7f4`, merge commit for PR #42.
+- PR #42 records PR #41's successful development validation/database-test run and successful GitHub Pages deployment run [#51373041487](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51373041487). Its own development workflow [#51373002869](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51373002869) completed successfully: both `validate` and `database-tests` passed, including isolated migration replay/pgTAP and fail-closed Edge Function smoke tests.
+- The website shell deployment is verified for this commit only. GitHub Pages does not deploy production Supabase migrations or Edge Functions.
+- The supplier integration remains authenticated, read-only VTUAgent catalogue access. VTU.ng remains an alternative research option, not the current supplier adapter. No supplier purchases, payment collection, fulfilment, refunds or withdrawals are enabled.
+- The repository currently contains 20 SQL migrations and 11 SQL test files; isolated CI replay is not evidence that production Supabase has been migrated.
+
+### Unchanged production blockers
+
+Production migration-history and backup review; payout-account encryption/key lifecycle; adult owner provisioning and MFA/AAL2; trusted PIN/passkey verification; Paystack payment initiation and signed webhook verification; VTUAgent purchase/fulfilment/reconciliation/refund implementation; production Edge Function deployment/version attestation; email delivery; hosting security headers; approved legal/support policies; and full device/accessibility/end-to-end QA remain outstanding.
+
+**Release decision remains unchanged: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.**

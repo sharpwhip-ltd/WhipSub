@@ -123,6 +123,8 @@ jobs:
 
       - name: Check supplier adapter safety contract
         run: node scripts/check-supplier-adapter-contract.mjs
+      - name: Check provider integration readiness and selected supplier
+        run: node scripts/check-provider-readiness-contract.mjs
 
       - name: Check VTUAgent read-only integration contract
         run: node scripts/check-vtuagent-readonly.mjs
