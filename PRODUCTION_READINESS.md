@@ -99,3 +99,14 @@ The function remains GET-only and read-only. This progress does not activate sup
 PR #30 is merged at `157d3117f7aa68c5e20abaf5018349d3e9e69ae0`. The public owner entry links were removed, the frontend financial dashboard branch is limited to the designated owner role, and a forward migration was added to narrow financial table RLS reads to that role. GitHub Pages run #43 succeeded. This is repository/deployment evidence only: it does not prove the migration has been applied to production Supabase, that an owner identity has been provisioned, or that MFA and role-isolation checks have passed in the live project.
 
 The next repository verification batch adds explicit pgTAP policy assertions for all ten tables covered by the owner-only migration. Production migration application remains an authorised adult operator task after backup, schema/history review and independent validation. All checkout, payment collection, supplier purchases, refunds, receipts and payouts remain disabled until their separate provider and transaction-safety gates are completed.
+
+
+## Verified progress update — 2026-12-23 (PR #31 and Pages deployment)
+
+- PR #31, **Verify owner-only financial RLS policies**, merged to `main` at `cad54793d259acbe84be496aee5ab964fbc3e60c`.
+- The PR's final CI run [#50951943332](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50951943332) completed successfully. Both `validate` and `database-tests` passed, including ten owner-only financial RLS policy assertions and isolated migration/pgTAP tests.
+- GitHub Pages deployment run [#50952590784](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50952590784) completed successfully for the merge commit. This verifies the Pages workflow, not production Supabase migration state or full browser QA.
+- The owner-only RLS migration remains **not verified as applied to production Supabase**. Production backup, migration-history review, one-time application and live role-isolation verification remain outstanding.
+- Owner identity provisioning and MFA/AAL2, payout-account encryption redesign, payment and supplier transaction implementation, refund/receipt verification, provider approvals and end-to-end QA remain release gates.
+
+**Release decision remains unchanged: no live checkout, no customer funds, no live supplier purchases, no refunds and no withdrawals.**

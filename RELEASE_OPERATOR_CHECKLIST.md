@@ -129,3 +129,14 @@ This is repository/CI progress only. It does not prove production-provider readi
 - [ ] The website still has no authorised live checkout or withdrawal capability. Do not enable customer money movement based on frontend role hiding or a successful Pages deployment.
 
 **Current release decision remains NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES AND NO WITHDRAWALS.**
+
+
+## Verified progress update — 2026-12-23 (PR #31 and Pages deployment)
+
+- [x] PR #31 merged to `main` at `cad54793d259acbe84be496aee5ab964fbc3e60c`.
+- [x] CI run [#50951943332](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50951943332) passed both `validate` and `database-tests`, including owner-only RLS policy assertions and isolated database migration/pgTAP tests.
+- [x] GitHub Pages deployment run [#50952590784](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/50952590784) completed successfully for the PR #31 merge commit.
+- [ ] Production Supabase owner-only migration application and live role-isolation verification remain outstanding.
+- [ ] Adult owner provisioning and MFA/AAL2, payout-account encryption, provider approvals, payment/supplier/refund/receipt implementation and end-to-end QA remain outstanding.
+
+The successful CI and Pages runs do not activate or authorise checkout, customer funds, supplier purchases, refunds, success receipts or payouts. Keep all financial operations disabled until their separate release gates pass.
