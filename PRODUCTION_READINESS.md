@@ -110,3 +110,26 @@ The next repository verification batch adds explicit pgTAP policy assertions for
 - Owner identity provisioning and MFA/AAL2, payout-account encryption redesign, payment and supplier transaction implementation, refund/receipt verification, provider approvals and end-to-end QA remain release gates.
 
 **Release decision remains unchanged: no live checkout, no customer funds, no live supplier purchases, no refunds and no withdrawals.**
+
+
+## Verified repository update — 2026-12-23 (PRs #34–#38)
+
+The following repository changes are merged to `main`, and their corresponding PR validation/database-test runs passed:
+
+- **Customer account controls (PR #34):** authenticated customers can update their own profile and submit a deletion request; deletion itself remains a separately reviewed operation.
+- **Guest lifecycle (PR #35):** guest-session token hashes are service-role-only, expiry is constrained/indexed, and expired-session cleanup is service-role-only.
+- **Referral reward credit (PR #36):** a fixed ₦50 reward is credited idempotently only after the referred customer's order is marked successful; self-referral and duplicate credit are rejected.
+- **Referral codes (PR #37):** each customer receives a private referral code; signup attribution ignores invalid, missing and self-referral codes without blocking signup.
+- **Supplier validity diagnostics (PR #38):** the read-only VTUAgent catalogue reports how many plans actually include a validity value; missing validity is never fabricated.
+
+GitHub Pages deployment runs **#50, #51 and #52** completed successfully. Run #52 deployed the documentation checkpoint commit. This confirms repository deployment only, not independent browser QA or hosted Supabase Edge Function deployment.
+
+### Remaining release boundary
+
+- The four new database migrations dated 2026-12-23 require production migration-history comparison, a verified backup/recovery plan and one-time application by the authorised adult project operator. Isolated CI migration tests do not prove the production database is migrated.
+- Customer profile editing and deletion-request submission are not equivalent to verified account deletion.
+- Referral code creation/attribution is not a cash reward; the ₦50 credit remains conditional on a qualifying successful order and the relevant trusted server-side call.
+- VTUAgent validity diagnostics do not establish the supplier's missing validity field contract. Do not infer durations or enable supplier purchases.
+- Visual/browser QA, hosted-function verification, owner provisioning/MFA, payout-account encryption, provider approval, payment webhook verification, supplier fulfilment, refunds, success receipts and withdrawals remain incomplete or unverified.
+
+**Release decision: NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES, NO REFUNDS AND NO WITHDRAWALS.** A green CI or GitHub Pages run is not production financial approval.
