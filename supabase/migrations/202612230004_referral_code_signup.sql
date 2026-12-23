@@ -19,7 +19,7 @@ create or replace function public.get_or_create_my_referral_code()
 returns text
 language plpgsql
 security definer
-set search_path = pg_catalog, public, extensions
+set search_path = pg_catalog, public
 as $$
 declare
   current_user_id uuid := auth.uid();
@@ -71,7 +71,7 @@ create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public, extensions
+set search_path = pg_catalog, public
 as $$
 declare
   own_code text;
