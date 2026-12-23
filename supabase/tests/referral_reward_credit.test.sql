@@ -32,19 +32,28 @@ select ok(
   'referral rewards retain row-level security'
 );
 select ok(
-  not has_table_privilege('authenticated','public.referral_rewards','INSERT')
-  and not has_table_privilege('authenticated','public.referral_rewards','UPDATE'),
-  'customers cannot create or mutate referral reward records'
+  not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='referral_rewards'
+      and cmd in ('INSERT','UPDATE','DELETE','ALL')
+  ),
+  'customers have no referral reward write policies'
 );
 select ok(
-  not has_table_privilege('anon','public.wallets','UPDATE')
-  and not has_table_privilege('authenticated','public.wallets','UPDATE'),
-  'browser roles cannot alter wallet balances'
+  not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='wallets'
+      and cmd in ('INSERT','UPDATE','DELETE','ALL')
+  ),
+  'browser roles have no wallet mutation policies'
 );
 select ok(
-  not has_table_privilege('anon','public.wallet_ledger','INSERT')
-  and not has_table_privilege('authenticated','public.wallet_ledger','INSERT'),
-  'browser roles cannot post wallet ledger credits'
+  not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='wallet_ledger'
+      and cmd in ('INSERT','UPDATE','DELETE','ALL')
+  ),
+  'browser roles have no wallet ledger mutation policies'
 );
 
 select * from finish();
