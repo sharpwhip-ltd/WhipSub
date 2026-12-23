@@ -58,7 +58,7 @@
     }
   }
 
-  function renderDataPlans(plans) {
+  function renderDataPlans(plans, validitySuppliedCount = null) {
     dataCatalogueResults.replaceChildren();
     if (!plans.length) {
       dataCatalogueStatus.textContent = "The supplier connection responded, but no active plans were returned.";
@@ -95,7 +95,8 @@
       group.append(list);
       dataCatalogueResults.append(group);
     });
-    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${plans.length} active data plans retrieved. Read-only catalogue; purchases remain disabled.`;
+    const supplied = Number.isInteger(validitySuppliedCount) ? validitySuppliedCount : plans.filter(plan => typeof plan.validity === "string" && plan.validity.trim()).length;
+    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${plans.length} active data plans retrieved; validity supplied for ${supplied}. Read-only catalogue; purchases remain disabled.`;
   }
 
   if (dataCatalogueButton) {
@@ -124,7 +125,7 @@
           dataCatalogueStatus.textContent = "The supplier returned an unexpected response. No plans have been enabled for purchase.";
           return;
         }
-        renderDataPlans(data.plans);
+        renderDataPlans(data.plans, data.validitySuppliedCount);
       } catch {
         dataCatalogueStatus.textContent = "Could not complete the catalogue check. Please sign in again and retry.";
       } finally {
