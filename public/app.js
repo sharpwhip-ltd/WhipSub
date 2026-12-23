@@ -796,9 +796,14 @@
         $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       }
       if (requestId !== sessionRequest) return;
-      if (profileResult?.data?.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
+      $("profileForm").hidden = Boolean(profileResult?.error || !profileResult);
+      $("requestAccountDeletion").hidden = false;
+      if (profileResult?.data) {
+        $("profileFullName").value = profileResult.data.full_name || "";
+        if (profileResult.data.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
+      }
       if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
-      else $("accountMessage").textContent = "Keep your password private. WhipSub wallet funding and withdrawals remain disabled.";
+      else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
       await loadOwnerDashboard(session);
     } else {
@@ -808,6 +813,10 @@
       $("accountResendVerification").hidden = true;
       $("signOut").hidden = true;
       $("accountSignIn").hidden = false;
+      $("profileForm").hidden = true;
+      $("requestAccountDeletion").hidden = true;
+      $("profileFullName").value = "";
+      $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
       await loadOwnerDashboard(null);
@@ -1016,6 +1025,63 @@
     } finally {
       $("refreshReceipts").disabled = false;
       $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
+
+  $("profileForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = $("profileFullName").value.trim();
+    if (name.length < 2 || name.length > 80) {
+      $("accountMessage").textContent = "Enter a name between 2 and 80 characters.";
+      return;
+    }
+    const button = $("saveProfile");
+    button.disabled = true;
+    button.textContent = "Saving…";
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw new Error("Please sign in again before saving your profile.");
+      const { data, error } = await client.from("profiles")
+        .update({ full_name: name, updated_at: new Date().toISOString() })
+        .eq("id", session.user.id).select("id").maybeSingle();
+      if (error || !data) throw new Error("Your profile could not be saved. Please refresh and try again.");
+      $("accountState").textContent = "Welcome, " + name;
+      $("accountMessage").textContent = "Your profile name has been updated.";
+    } catch (error) {
+      $("accountMessage").textContent = error.message || "Your profile could not be saved.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Save profile";
+    }
+  });
+
+  $("requestAccountDeletion").addEventListener("click", async () => {
+    if (!window.confirm("Submit a request to delete your WhipSub account? This only submits a request; it does not immediately delete your account.")) return;
+    const button = $("requestAccountDeletion");
+    button.disabled = true;
+    button.textContent = "Submitting…";
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw new Error("Please sign in again before submitting this request.");
+      const { data: existing, error: lookupError } = await client.from("account_deletion_requests")
+        .select("id,status").eq("user_id", session.user.id)
+        .in("status", ["requested", "reviewing"]).limit(1);
+      if (lookupError) throw new Error("The request status could not be checked. Please try again later.");
+      if (existing?.length) {
+        $("accountDeletionStatus").textContent = "You already have an account-deletion request awaiting review.";
+        button.hidden = true;
+        return;
+      }
+      const { error } = await client.from("account_deletion_requests")
+        .insert({ user_id: session.user.id, reason: "Customer requested account deletion from account settings." });
+      if (error) throw new Error("Your request could not be submitted. Please try again later.");
+      $("accountDeletionStatus").textContent = "Your deletion request has been submitted for review. Your account has not been deleted.";
+      button.hidden = true;
+    } catch (error) {
+      $("accountDeletionStatus").textContent = error.message || "Could not submit your request.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Request account deletion";
     }
   });
 
