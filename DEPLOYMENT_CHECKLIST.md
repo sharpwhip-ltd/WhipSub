@@ -1,6 +1,6 @@
 # WhipSub deployment checklist
 
-## Current package status — development branch
+## Current repository status — main branch
 - [x] CI checks local links, static assets and in-page anchors across all published HTML pages
 - [x] Responsive frontend foundation
 - [x] Premium hero treatment, sticky glass navigation, refined service cards and responsive catalogue controls
@@ -17,17 +17,17 @@
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
 - [x] Existing Supabase project connected; original core migration applied once (do not rerun)
-- [x] All nine new migrations replayed successfully in an isolated local Supabase CI database; 54 pgTAP assertions passed
+- [x] All 20 repository migrations replay successfully in the isolated local Supabase CI database; 11 SQL test files are present. The current PR #45 workflow run passed both CI jobs; historical assertion counts below refer to an earlier, smaller test set.
 - [ ] Apply reviewed migrations to the intended production project only after eligible-adult approval, backup, project/history confirmation and production-specific review
-- [ ] New customer receipt migration reviewed and applied once
-- [ ] Trusted receipt-creation migration (008) reviewed and applied once, after order guards and provider-event prerequisites
-- [ ] Owner access/notification migration reviewed and applied once
-- [ ] Double-entry financial ledger migration reviewed and applied once
-- [ ] Apply new migrations in order: 001 receipts, 002 owner access, 003 ledger, 004 order guards, 005 provider events, 006 finance operations, 007 reconciliation, 008 trusted receipt creation, 009 staff MFA enforcement
-- [ ] Order verification guard migration reviewed and applied once
-- [ ] Provider event processing migration reviewed and applied once
-- [ ] Refund/expense workflow migration reviewed and applied once
-- [ ] Provider-event/ledger reconciliation view migration reviewed and applied once
+- [ ] Customer receipt and all subsequent migrations reviewed and applied only after exact production history/backup review
+
+
+
+- [ ] An eligible adult must review all 20 migrations against the exact production migration history, confirm backup/recovery, and approve any production application. Local CI replay does not change production.
+
+
+
+
 - [ ] Refund requests verified against original successful order and capped at original amount
 - [ ] Refund/expense approval tested with requester/reviewer separation
 - [ ] Settlement confirmation tested only with owner-authorised verified provider evidence
@@ -58,9 +58,9 @@
 - [ ] Configure the published site URL in Supabase Auth redirect allowlist and test reset-email delivery end to end
 - [ ] Email verification configured and tested
 - [ ] Production hosting configured with HTTPS
-- [ ] GitHub Pages deployment re-run after adding Actions artifact read permission
+- [x] GitHub Pages deployment succeeded after the Actions artifact read-permission fix (latest website release checkpoint: PR #43); README-only PR #45 did not change website assets.
 - [ ] Approved payment provider integrated and sandbox-tested
-- [ ] VTU aggregator integrated for airtime/data
+- [x] VTUAgent authenticated read-only data-plan catalogue endpoint and customer catalogue integration are present; supplier purchases and fulfilment are not implemented.
 - [ ] TV/electricity providers integrated and tested
 - [ ] Airtime-to-cash and bank payout provider approved and integrated
 - [ ] OTP/SMS provider configured if phone OTP is required
@@ -70,7 +70,7 @@
 - [ ] Production launch approval
 
 
-## Local CI validation completed on 2026-12-09 — not production approval
+## Historical local CI validation completed on 2026-12-09 — not production approval
 - [x] Fresh disposable local Supabase database replayed the core migration and all nine new migrations in timestamp order. This is not an application to the connected production database.
 - [x] pgTAP suite passed: 39 financial/permission assertions, 12 runtime role/MFA-isolation assertions and 3 customer-receipt ownership/write-denial assertions (54 total).
 - [x] Owner, finance, support and ordinary-customer notification visibility tested using disposable local identities.
@@ -225,3 +225,11 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [ ] External release gates remain outstanding: adult-owned provider approvals, production database review, owner MFA, payout encryption, trusted transaction authentication, payment/supplier/refund integrations, email/security headers, legal review and end-to-end QA.
 
 **Keep checkout, customer funds, supplier purchases, refunds, receipts and withdrawals disabled until all relevant independent gates pass.**
+
+
+## Latest repository CI checkpoint — 2026-12-23 (PR #45)
+- [x] README and deployment checklist status corrected to reflect the current main branch.
+- [x] Validation job passed in workflow run [#51378004420](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51378004420).
+- [x] Isolated Supabase migration replay, pgTAP suite and fail-closed Edge Function smoke tests passed in the same run.
+- [ ] Production Supabase migration history, backup/recovery, Edge Function deployment and secrets remain unverified; no production changes were made.
+- [ ] Payment and supplier purchase integrations, payout encryption, adult-owned provider approval, legal review and manual browser/device QA remain release blockers.
