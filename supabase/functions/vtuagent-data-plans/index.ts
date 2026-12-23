@@ -155,8 +155,11 @@ serve(async (req) => {
         ? plan.plan_name
         : plan.name,
       price: plan.price,
-      validity: typeof plan.validity === "string" && plan.validity.length <= 60
-        ? plan.validity
+      // VTUAgent documents `validity`; blank strings are treated as missing.
+      validity: typeof plan.validity === "string" &&
+          plan.validity.trim().length > 0 &&
+          plan.validity.length <= 60
+        ? plan.validity.trim()
         : null,
     }));
 
