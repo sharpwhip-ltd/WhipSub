@@ -11,7 +11,15 @@ assert.match(
   /validity:\s*typeof plan\.validity === "string" &&\s*plan\.validity\.trim\(\)\.length > 0 &&\s*plan\.validity\.length <= 60\s*\? plan\.validity\.trim\(\)\s*:\s*null/
 );
 assert.doesNotMatch(endpoint, /validity_days|validity_period|duration|valid_for/i);
-assert.match(frontend, /plan\.validity\s*\?\s*String\(plan\.validity\)\s*:\s*"Validity not supplied"/);
+assert.match(
+  frontend,
+  /const validityText = typeof plan\.validity === "string" \? plan\.validity\.trim\(\) : ""/
+);
+assert.match(frontend, /validity\.textContent = validityText \|\| "Validity not supplied"/);
+assert.match(
+  frontend,
+  /plans\.filter\(plan => typeof plan\.validity === "string" && plan\.validity\.trim\(\)\)/
+);
 assert.match(frontend, /Read-only catalogue; purchases remain disabled/);
 
 // The customer UI must never turn missing validity into a fabricated duration.

@@ -85,7 +85,8 @@
         const name = document.createElement("strong");
         name.textContent = String(plan.plan_name || plan.name || "Data plan");
         const validity = document.createElement("p");
-        validity.textContent = plan.validity ? String(plan.validity) : "Validity not supplied";
+        const validityText = typeof plan.validity === "string" ? plan.validity.trim() : "";
+        validity.textContent = validityText || "Validity not supplied";
         details.append(name, validity);
         const price = document.createElement("strong");
         price.textContent = "₦" + String(plan.price);
