@@ -113,6 +113,15 @@
           <button class="btn btn-outline" id="signOut" hidden type="button">Sign out</button>
         </div>
         <p class="small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
+        <form id="profileForm" class="account-profile-form" hidden>
+          <label for="profileFullName">Full name</label>
+          <input id="profileFullName" name="fullName" type="text" autocomplete="name" maxlength="80" minlength="2" required>
+          <button class="btn btn-outline" id="saveProfile" type="submit">Save profile</button>
+        </form>
+        <div class="account-deletion">
+          <button class="auth-link" id="requestAccountDeletion" type="button" hidden>Request account deletion</button>
+          <p class="small-note" id="accountDeletionStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
       </article>
     </section>
 
