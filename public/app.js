@@ -128,8 +128,18 @@
       } catch {
         dataCatalogueStatus.textContent = "Could not complete the catalogue check. Please sign in again and retry.";
       } finally {
-        const { data: latest } = await client.auth.getSession();
-        setDataCatalogueSession(latest?.session || null);
+        // Session refresh can fail independently of the catalogue request. Keep the
+        // control fail-closed and give the customer a clear recovery path.
+        try {
+          const { data: latest, error: latestSessionError } = await client.auth.getSession();
+          if (latestSessionError) throw latestSessionError;
+          setDataCatalogueSession(latest?.session || null);
+        } catch {
+          dataCatalogueButton.disabled = true;
+          dataCatalogueButton.textContent = "Sign in to view supplier plans";
+          dataCatalogueStatus.textContent = "Could not confirm your session. Sign in again before requesting supplier plans.";
+          dataCatalogueResults.replaceChildren();
+        }
       }
     });
   }
