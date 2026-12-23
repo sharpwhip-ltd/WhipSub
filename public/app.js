@@ -733,6 +733,9 @@
 
   async function refreshSession() {
     const requestId = ++sessionRequest;
+    $("referralArea").hidden = true;
+    $("myReferralCode").textContent = "";
+    $("referralCodeStatus").textContent = "";
     if (!client) {
       $("accountState").textContent = "Account service not configured.";
       $("profileForm").hidden = true;
