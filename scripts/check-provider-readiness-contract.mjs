@@ -3,14 +3,20 @@ import { readFileSync } from "node:fs";
 
 const provider = readFileSync("PROVIDER_INTEGRATION_READINESS.md", "utf8");
 const production = readFileSync("PRODUCTION_READINESS.md", "utf8");
+const architecture = readFileSync("SUPPLIER_ADAPTER_ARCHITECTURE.md", "utf8");
 
-assert.match(provider, /VTUAgent is the selected supplier integration path/i/i);
+assert.match(provider, /VTUAgent is the selected supplier integration path/i);
 assert.match(provider, /VTU\.ng is an alternative researched supplier, not the active integration/i);
 assert.match(provider, /Only after verified payment does the server submit the VTUAgent supplier request/i,
   "future transaction sequence must name the selected supplier, not the alternative provider");
 assert.doesNotMatch(provider, /submit the VTU\.ng supplier request/i,
   "the alternative provider must not be described as the active supplier in the transaction sequence");
 assert.match(provider, /VTUAgent: authenticated read-only catalogue only/i);
+assert.match(architecture, /READ-ONLY VTUAgent CATALOGUE CONNECTED IN CODE/i);
+assert.match(architecture, /VTUAgent is the selected supplier path/i);
+assert.match(architecture, /does not establish that supplier purchase credentials/i);
+assert.match(architecture, /144 active plans/i);
+assert.match(architecture, /VTU\.ng: \*\*ALTERNATIVE RESEARCH ONLY/i);
 assert.match(provider, /VTU\.ng: no account approval/i);
 assert.match(production, /Paystack and VTUAgent integration status \(VTU\.ng is an alternative research option\)/i,
   "production readiness must link to the selected supplier status accurately");
