@@ -734,6 +734,8 @@
     const requestId = ++sessionRequest;
     if (!client) {
       $("accountState").textContent = "Account service not configured.";
+      $("profileForm").hidden = true;
+      $("requestAccountDeletion").hidden = true;
       $("accountEmail").textContent = "Account email unavailable.";
       $("accountVerification").textContent = "Account setup is not connected.";
       $("accountResendVerification").hidden = true;
@@ -749,6 +751,8 @@
     } catch {
       if (requestId !== sessionRequest) return;
       $("accountState").textContent = "Sign-in status unavailable.";
+      $("profileForm").hidden = true;
+      $("requestAccountDeletion").hidden = true;
       $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
       $("accountVerification").textContent = "Refresh the page before using account features.";
       $("accountResendVerification").hidden = true;
