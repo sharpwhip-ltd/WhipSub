@@ -151,3 +151,14 @@ The MFA management panel requires AAL2 and prevents removal of the last verified
 
 ### Customer transaction confirmation (required before checkout)
 Checkout does not exist yet. The first implementation must require a server-verified transaction PIN or WebAuthn passkey/device biometric user-verification before order submission, bind approval to the exact order details and prevent replay. Biometrics stay on-device; WhipSub must never collect biometric templates. Receipts remain available only after verified payment and confirmed supplier delivery. See CUSTOMER_TRANSACTION_CONFIRMATION.md. This is a required design gate, not a live feature; order and webhook endpoints remain HTTP 503 placeholders.
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #40)
+
+- PR #40, **Trim whitespace-only supplier validity in the catalogue**, is merged to `main` at `4080567b4ce8ff313369b87c5b6c8a2ae6ecff5c`.
+- Development CI run [#51371465116](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51371465116) passed both `validate` and `database-tests`. The frontend now trims supplier validity text before display and retains the explicit unavailable label for blank/non-string values.
+- GitHub Pages deployment was triggered for the merge commit; check its run before claiming the latest frontend is published.
+- Repository state at this checkpoint contains 20 SQL migrations and 11 SQL test files. CI replays/tests them only in an isolated local Supabase stack; production migration history remains unverified.
+- The catalogue remains authenticated and read-only. Missing supplier validity is not inferred, and no payment, purchase, fulfilment, refund or payout path is enabled.
+
+**Release decision remains unchanged: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.**

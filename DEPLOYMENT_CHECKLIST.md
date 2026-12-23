@@ -202,3 +202,15 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [ ] Adult project administrator documents and tests a trusted recovery/removal procedure for abandoned unverified factors, lost devices and staff offboarding.
 
 - [ ] Adult account holder tests factor replacement, removal, lost-device recovery and staff offboarding in production.
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #40)
+
+- [x] PR #40 merged to `main` at `4080567b4ce8ff313369b87c5b6c8a2ae6ecff5c`.
+- [x] Development CI run [#51371465116](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51371465116) passed both `validate` and `database-tests`.
+- [x] Customer-facing supplier validity labels now trim whitespace and show the unavailable label for blank/non-string values; no missing validity is fabricated.
+- [ ] Check the Pages deployment run [#51372074946](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372074946) before treating this merge as published.
+- [ ] Production Supabase migration history and schema remain unverified. The repository has 20 migrations and 11 SQL test files; CI replay is isolated and does not modify production.
+- [ ] All external release gates remain open: adult-owned provider/account approvals, production DB backup/migration review, owner MFA, payout encryption, trusted transaction authentication, payment/supplier/refund integrations, email/security headers, legal review and end-to-end QA.
+
+**Keep checkout, customer funds, supplier purchases, refunds, receipts and withdrawals disabled until the relevant independent gates pass.**

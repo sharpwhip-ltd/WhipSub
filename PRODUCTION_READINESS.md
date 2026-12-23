@@ -178,3 +178,18 @@ This checkpoint supersedes the preceding latest-main checkpoint where they confl
 All previously listed blockers remain in force: production migration-history/backup review and one-time migration application; payout-account encryption and managed key lifecycle; owner provisioning and MFA/AAL2; trusted PIN/passkey verification; Paystack payment and signed-webhook integration; VTUAgent purchase, fulfilment, reconciliation and refund integration; production Edge Function deployment/version attestation; email delivery; hosting security-header verification; approved legal/support policies; and full device/accessibility/end-to-end QA.
 
 **Release decision remains unchanged: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.** GitHub CI and Pages success are not production financial approval.
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #40)
+
+- **Latest inspected `main` commit:** `4080567b4ce8ff313369b87c5b6c8a2ae6ecff5c`, merging PR #40.
+- PR #40 trims supplier validity strings in the customer-facing data-plan cards and uses the explicit unavailable label for whitespace-only or non-string values. It does not infer a validity alias or duration.
+- Development CI run [#51371465116](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51371465116) passed both `validate` and `database-tests`, including isolated migration replay/pgTAP and frontend/supplier contract checks.
+- GitHub Pages deployment was triggered for this merge commit. Its result must be checked independently; Pages does not deploy Supabase migrations or Edge Functions.
+- The repository contains 20 SQL migrations and 11 SQL test files. Their successful isolated CI replay is not proof that production Supabase has been migrated.
+- The live VTUAgent response's validity-field content remains unverified. The catalogue remains authenticated and read-only; no purchases or money movement are enabled.
+
+### Unchanged external blockers
+Production migration-history/backup review and adult-authorised application; payout-account encryption and managed key lifecycle; adult owner provisioning and MFA/AAL2; trusted PIN/passkey verification; Paystack payment/webhook integration; VTUAgent purchases, fulfilment, reconciliation and refunds; hosted Edge Function/version attestation; email delivery; hosting security headers; approved legal/support policies; and full device/accessibility/end-to-end QA remain outstanding.
+
+**Release decision remains NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES, NO REFUNDS AND NO WITHDRAWALS.**
