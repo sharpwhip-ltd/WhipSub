@@ -6,7 +6,7 @@ const production = readFileSync("PRODUCTION_READINESS.md", "utf8");
 const architecture = readFileSync("SUPPLIER_ADAPTER_ARCHITECTURE.md", "utf8");
 
 assert.match(provider, /VTUAgent is the selected supplier integration path/i);
-assert.match(provider, /VTU\.ng is an alternative researched supplier, not the active integration/i);
+assert.match(provider, /\*\*VTU\.ng\*\* is an alternative researched supplier, not the active integration/i);
 assert.match(provider, /Only after verified payment does the server submit the VTUAgent supplier request/i,
   "future transaction sequence must name the selected supplier, not the alternative provider");
 assert.doesNotMatch(provider, /submit the VTU\.ng supplier request/i,
