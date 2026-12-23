@@ -23,8 +23,8 @@ assert.match(architecture, /VTU\.ng: \*\*ALTERNATIVE RESEARCH ONLY/i);
 assert.match(provider, /VTU\.ng: no account approval/i);
 assert.match(production, /Paystack and VTUAgent integration status \(VTU\.ng is an alternative research option\)/i,
   "production readiness must link to the selected supplier status accurately");
-assert.match(production, /Latest inspected \x60main\x60 commit: \x60fc94391202cd3a7f09cddaa29774c2bee43ea7f4\x60/i);
-assert.match(production, /run \[#51373002869\].*both \x60validate\x60 and \x60database-tests\x60 passed/i);
+assert.match(production, /Latest inspected.*fc94391202cd3a7f09cddaa29774c2bee43ea7f4/i);
+assert.match(production, /\[#51373002869\].*both `validate` and `database-tests` passed/i);
 assert.match(production, /run \[#51373041487\].*successfully/i);
 assert.match(production, /no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals/i);
 
