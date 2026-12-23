@@ -139,8 +139,8 @@ GitHub Pages deployment runs **#50, #51 and #52** completed successfully. Run #5
 
 This checkpoint supersedes older migration-count and release-status statements above where they conflict. It records repository and GitHub evidence only; it is not a production Supabase or provider certification.
 
-- Latest inspected `main` commit: `6d252153af70c9c44653737cacad0792dcab9569`.
-- GitHub Pages deployment run [#54](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51365469982) completed successfully on this commit (attempt 2). The website shell remains published at https://sharpwhip-ltd.github.io/WhipSub/.
+- Latest inspected `main` commit at this checkpoint: `b587716761ee0b8b1c18f190ad56b8db6ab9c97c` (readiness-document correction).
+- GitHub Pages deployment run [#55](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51368047625) completed successfully for that commit. The website shell remains published at https://sharpwhip-ltd.github.io/WhipSub/.
 - The repository currently contains **20 SQL migration files**. The earlier statement that 14 migrations replayed successfully and the 99 pgTAP assertions passed describes the earlier CI baseline; it must not be read as proof that all 20 current migrations have been replayed against a clean database in the latest CI run.
 - PRs #34–#38 are merged. Their repository changes cover customer profile/deletion requests, guest-session lifecycle hardening, post-success idempotent ₦50 referral credit, private referral codes/signup attribution, and read-only supplier validity diagnostics. Their PR validation/database-test runs were reported successful in the merged PR history.
 - The latest checked repository has no open pull requests or open issues.
