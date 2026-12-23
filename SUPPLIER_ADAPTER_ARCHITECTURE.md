@@ -1,8 +1,8 @@
 # Supplier-independent integration architecture
 
-**Status: DESIGN ONLY / NOT CONNECTED / NOT APPROVED FOR LIVE TRANSACTIONS.**
+**Status: READ-ONLY VTUAgent CATALOGUE CONNECTED IN CODE; NO WRITE ADAPTER / NOT APPROVED FOR LIVE TRANSACTIONS.**
 
-WhipSub must not depend on one VTU aggregator. VTU.ng remains paused pending its support response. Paybeta and other providers are evaluation candidates only; no provider has been approved, connected, or funded by this document.
+WhipSub must not depend on one VTU aggregator. VTUAgent is the selected supplier path for the current build, and its authenticated read-only data-catalogue function is implemented. This does not establish that supplier purchase credentials, write endpoints, production deployment/version, fulfilment, refunds or reconciliation are approved or working. VTU.ng remains an alternative research option and is paused pending its support response. Paybeta and other providers are evaluation candidates only.
 
 ## Goals
 
@@ -64,7 +64,7 @@ Only `fulfilled` may produce a successful customer receipt. Pending, submitted, 
 
 ## Provider evaluation checklist
 
-Before selecting any alternative to VTU.ng, the authorised adult business owner must verify directly with the provider:
+Before selecting or activating any supplier for production, the authorised adult business owner must verify directly with that provider:
 
 - Eligibility, minimum age, account ownership and business/KYB requirements.
 - Exact KYC/KYB documents, whether CAC registration is mandatory, and who must complete verification.
@@ -97,10 +97,11 @@ A provider adapter cannot be considered ready until automated tests cover:
 
 ## Current decision and release gate
 
-- VTU.ng: **PAUSED — awaiting provider support on its verification issue.**
+- VTUAgent: **SELECTED; authenticated read-only catalogue code exists.** The catalogue was historically tested with 144 active plans, but the current hosted function source/version and live response are not independently attested. No supplier write operations are implemented or approved.
+- VTU.ng: **ALTERNATIVE RESEARCH ONLY — paused pending provider support on its verification issue.**
 - Paybeta: **EVALUATION ONLY — enquiry sent; no response or approval confirmed.**
 - Other providers: **NOT YET VERIFIED.**
-- VTUAgent read-only catalogue diagnostic: **IMPLEMENTED IN CODE / NOT YET DEPLOYED OR LIVE-VERIFIED** (PR #14). It calls only `GET /v1/data/plans`; it does not place purchases or debit the provider wallet.
+- VTUAgent read-only catalogue: **IMPLEMENTED IN CODE; historical signed-in test returned 144 active plans.** The current hosted function source/version and latest live response still require independent attestation. It calls only `GET /v1/data/plans`; it does not place purchases or debit the provider wallet.
 - Supplier adapter runtime: **NOT IMPLEMENTED.**
 - Real payment, supplier fulfilment, wallet funding, successful receipts and withdrawals: **DISABLED.**
 

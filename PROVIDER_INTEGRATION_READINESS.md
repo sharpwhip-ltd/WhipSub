@@ -34,7 +34,7 @@ Implementation requirements before any live payment:
 
 Current verified project state:
 - The VTUAgent API account application was approved and API access was granted. The account operator generated an API key and stored the supplier credential as a server-side Supabase Edge Function secret; the secret itself must never be copied into this document, browser code, GitHub or chat.
-- The deployed `vtuagent-data-plans` function calls only `GET https://api.vtuagent.com/v1/data/plans`. It requires an authenticated Supabase user session and returned 144 active plans in a signed-in website test.
+- The repository implementation of `vtuagent-data-plans` calls only `GET https://api.vtuagent.com/v1/data/plans` and requires an authenticated Supabase user session. A historical signed-in website test returned 144 active plans; the current hosted function source/version and latest live response are not independently attested.
 - This proves read-only catalogue access. It does **not** prove that the provider wallet is funded, purchase credentials are active, any transaction endpoint works, a purchase is fulfilled, or refunds/webhooks/reconciliation are configured.
 - PR #18 is merged after both CI jobs passed. It bounds supplier response reads to 1 MB and 500 plans, validates plan identifiers/names/networks/prices and includes an unauthenticated Edge Runtime smoke test. The updated function still requires a separate production Supabase redeployment; that redeployment is not confirmed.
 - The account holder must review VTUAgent's current API terms, permitted business use, wallet funding rules, purchase limits, fees, support, webhook signatures and refund process directly in the official account documentation before any write operation is implemented.
@@ -76,7 +76,7 @@ WhipSub onboarding boundary:
 2. Customer reviews the exact recipient, product and total; the server creates a short-lived order-bound confirmation challenge.
 3. A compatible, maintained server-side PIN/passkey verifier validates the customer's confirmation. The database's atomic challenge-consumption function may then create exactly one pending-payment order.
 4. Paystack payment is initiated server-side for that order. The order remains unpaid until signed webhook evidence and server-side provider verification agree on the exact reference, amount and currency.
-5. Only after verified payment does the server submit the VTU.ng supplier request, using a stable idempotency key and the exact server-stored recipient/product/price snapshot.
+5. Only after verified payment does the server submit the VTUAgent supplier request, using a stable idempotency key and the exact server-stored recipient/product/price snapshot. This is a future implementation requirement, not a currently available capability; VTUAgent is currently read-only. If the adult account holder later selects VTU.ng instead, its separately documented integration requirements must be reviewed and tested before changing the supplier adapter.
 6. Supplier processing is asynchronous. Verify the supplier webhook signature against the raw body, validate event identity and transaction reference, and reconcile the final supplier status.
 7. Issue a successful customer receipt only after final supplier delivery is independently verified. A payment success without supplier delivery remains a paid-but-pending order, not a successful delivery receipt.
 8. If supplier fulfilment fails or is refunded, follow the documented refund/reversal workflow, reconcile both provider ledgers, and notify the customer accurately.

@@ -28,7 +28,9 @@ assert.match(architecture, /constant-time comparison/i);
 assert.match(architecture, /All supplier calls, secret keys, webhook verification and provider lookups run server-side/i);
 assert.match(architecture, /Never commit credentials or place them in browser JavaScript/i);
 
-assert.match(architecture, /VTU\.ng: \*\*PAUSED/i);
+assert.match(architecture, /VTUAgent: \*\*SELECTED; authenticated read-only catalogue code exists\./i);
+assert.match(architecture, /VTU\.ng: \*\*ALTERNATIVE RESEARCH ONLY/i);
+assert.match(architecture, /current hosted function source\/version and live response are not independently attested/i);
 assert.match(architecture, /Paybeta: \*\*EVALUATION ONLY/i);
 assert.match(architecture, /eligible adult legal account holder/i);
 assert.ok(architecture.includes("Supplier adapter runtime: **NOT IMPLEMENTED."));
