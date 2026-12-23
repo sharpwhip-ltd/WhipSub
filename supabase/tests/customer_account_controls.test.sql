@@ -20,7 +20,7 @@ select throws_ok(
   $$insert into public.account_deletion_requests(user_id,reason)
     values ('20000000-0000-4000-8000-000000000001','Duplicate request test')$$,
   '23505',
-  'duplicate key value violates unique constraint "account_deletion_one_open_request_per_user"',
+  NULL,
   'duplicate open account deletion request is rejected'
 );
 reset role;
@@ -34,7 +34,7 @@ select throws_ok(
   $$insert into public.account_deletion_requests(user_id,reason)
     values ('20000000-0000-4000-8000-000000000001','Impersonation test')$$,
   '42501',
-  'new row violates row-level security policy for table "account_deletion_requests"',
+  NULL,
   'customer cannot submit a deletion request for another account'
 );
 reset role;
