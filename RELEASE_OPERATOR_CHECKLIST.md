@@ -140,3 +140,20 @@ This is repository/CI progress only. It does not prove production-provider readi
 - [ ] Adult owner provisioning and MFA/AAL2, payout-account encryption, provider approvals, payment/supplier/refund/receipt implementation and end-to-end QA remain outstanding.
 
 The successful CI and Pages runs do not activate or authorise checkout, customer funds, supplier purchases, refunds, success receipts or payouts. Keep all financial operations disabled until their separate release gates pass.
+
+
+## Verified progress update — 2026-12-23 (PRs #34–#38 and Pages runs #50–#51)
+
+- [x] PR #34 added authenticated customer profile editing and a reviewed account-deletion request flow; CI run #324 completed successfully.
+- [x] PR #35 hardened guest-session expiry, token-hash access and service-role cleanup; CI run #325 completed successfully.
+- [x] PR #36 added an atomic, idempotent ₦50 referral reward credit that is callable only by trusted server code after an order is independently marked successful; CI run #326 completed successfully.
+- [x] PR #37 added private referral codes, safe signup attribution and customer code display/copy; CI run #330 completed successfully.
+- [x] PR #38 added supplier-validity coverage diagnostics while keeping the VTUAgent catalogue read-only; CI run #329 completed successfully.
+- [x] GitHub Pages deployment run #50 succeeded for PR #38's merge commit.
+- [x] GitHub Pages deployment run #51 succeeded for PR #37's merge commit; the deploy job's checkout, frontend validation, Pages configuration, upload and deploy steps all passed.
+- [ ] The newly merged database migrations still require production migration-history comparison, backup and one-time application by the authorised adult project operator. CI's isolated database tests do not prove production migration state.
+- [ ] The latest deployed website still requires independent visual and end-to-end browser QA.
+- [ ] The VTUAgent validity diagnostics report supplier-field coverage; they do not supply missing validity values. Do not infer plan validity or enable purchases.
+- [ ] Referral rewards remain pending until a referred customer's order is independently successful. No checkout, payment collection, supplier purchase, refund, payout or withdrawal flow is activated by these PRs.
+
+The successful PR CI and Pages runs are repository/deployment evidence only. The release decision remains **NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES, NO REFUNDS AND NO WITHDRAWALS** until the applicable production, provider, security and end-to-end gates are independently passed.
