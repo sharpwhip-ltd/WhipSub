@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const provider = readFileSync("PROVIDER_INTEGRATION_READINESS.md", "utf8");
 const production = readFileSync("PRODUCTION_READINESS.md", "utf8");
 
-assert.match(provider, /VTUAgent is the selected supplier\/aggregator path/i);
+assert.match(provider, /VTUAgent is the selected supplier integration path/i/i);
 assert.match(provider, /VTU\.ng is an alternative researched supplier, not the active integration/i);
 assert.match(provider, /Only after verified payment does the server submit the VTUAgent supplier request/i,
   "future transaction sequence must name the selected supplier, not the alternative provider");
