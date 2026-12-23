@@ -157,3 +157,13 @@ The successful CI and Pages runs do not activate or authorise checkout, customer
 - [ ] Referral rewards remain pending until a referred customer's order is independently successful. No checkout, payment collection, supplier purchase, refund, payout or withdrawal flow is activated by these PRs.
 
 The successful PR CI and Pages runs are repository/deployment evidence only. The release decision remains **NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES, NO REFUNDS AND NO WITHDRAWALS** until the applicable production, provider, security and end-to-end gates are independently passed.
+
+
+## Documentation checkpoint — 2026-12-23
+
+- [x] Updated `PRODUCTION_READINESS.md` to record the merged PR #34–#38 capabilities and their limits.
+- [x] Recorded the current production blockers: production migration verification, independent browser QA, provider contract/approval, transaction authentication, payment/supplier/refund/receipt implementation and payout security.
+- [x] GitHub Pages deployment run #52 completed successfully for the prior checklist update.
+- [ ] The current documentation-only commit must complete its own Pages deployment; that deployment will not deploy Supabase Edge Functions or migrate the production database.
+
+No financial capability is enabled by this documentation update. The no-live-checkout/no-customer-funds release boundary remains in force.
