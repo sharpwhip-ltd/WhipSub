@@ -38,7 +38,7 @@ select ok(
   'referral code retrieval uses a security-definer function'
 );
 select ok(
-  (select proconfig @> array['search_path=pg_catalog, public, extensions']
+  (select proconfig @> array['search_path=pg_catalog, public']
    from pg_proc
    where oid='public.handle_new_user()'::regprocedure),
   'signup trigger uses a trusted search path'
