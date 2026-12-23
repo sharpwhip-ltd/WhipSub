@@ -34,7 +34,7 @@ Implementation requirements before any live payment:
 
 Current verified project state:
 - The VTUAgent API account application was approved and API access was granted. The account operator generated an API key and stored the supplier credential as a server-side Supabase Edge Function secret; the secret itself must never be copied into this document, browser code, GitHub or chat.
-- The deployed `vtuagent-data-plans` function calls only `GET https://api.vtuagent.com/v1/data/plans`. It requires an authenticated Supabase user session and returned 144 active plans in a signed-in website test.
+- The repository implementation of `vtuagent-data-plans` calls only `GET https://api.vtuagent.com/v1/data/plans` and requires an authenticated Supabase user session. A historical signed-in website test returned 144 active plans; the current hosted function source/version and latest live response are not independently attested.
 - This proves read-only catalogue access. It does **not** prove that the provider wallet is funded, purchase credentials are active, any transaction endpoint works, a purchase is fulfilled, or refunds/webhooks/reconciliation are configured.
 - PR #18 is merged after both CI jobs passed. It bounds supplier response reads to 1 MB and 500 plans, validates plan identifiers/names/networks/prices and includes an unauthenticated Edge Runtime smoke test. The updated function still requires a separate production Supabase redeployment; that redeployment is not confirmed.
 - The account holder must review VTUAgent's current API terms, permitted business use, wallet funding rules, purchase limits, fees, support, webhook signatures and refund process directly in the official account documentation before any write operation is implemented.

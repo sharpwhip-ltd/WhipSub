@@ -12,6 +12,9 @@ assert.match(provider, /Only after verified payment does the server submit the V
 assert.doesNotMatch(provider, /submit the VTU\.ng supplier request/i,
   "the alternative provider must not be described as the active supplier in the transaction sequence");
 assert.match(provider, /VTUAgent: authenticated read-only catalogue only/i);
+assert.match(provider, /repository implementation of `vtuagent-data-plans` calls only/i);
+assert.match(provider, /historical signed-in website test returned 144 active plans/i);
+assert.doesNotMatch(provider, /The deployed `vtuagent-data-plans` function calls only/i, "documentation must not imply current hosted source/version is attested");
 assert.match(architecture, /READ-ONLY VTUAgent CATALOGUE CONNECTED IN CODE/i);
 assert.match(architecture, /VTUAgent is the selected supplier path/i);
 assert.match(architecture, /does not establish that supplier purchase credentials/i);
