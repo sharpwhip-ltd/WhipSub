@@ -209,8 +209,19 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] PR #40 merged to `main` at `4080567b4ce8ff313369b87c5b6c8a2ae6ecff5c`.
 - [x] Development CI run [#51371465116](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51371465116) passed both `validate` and `database-tests`.
 - [x] Customer-facing supplier validity labels now trim whitespace and show the unavailable label for blank/non-string values; no missing validity is fabricated.
-- [ ] Check the Pages deployment run [#51372074946](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372074946) before treating this merge as published.
+- [x] PR #40's frontend merge was published by Pages run [#51372074946](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372074946).
 - [ ] Production Supabase migration history and schema remain unverified. The repository has 20 migrations and 11 SQL test files; CI replay is isolated and does not modify production.
 - [ ] All external release gates remain open: adult-owned provider/account approvals, production DB backup/migration review, owner MFA, payout encryption, trusted transaction authentication, payment/supplier/refund integrations, email/security headers, legal review and end-to-end QA.
 
 **Keep checkout, customer funds, supplier purchases, refunds, receipts and withdrawals disabled until the relevant independent gates pass.**
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #41)
+
+- [x] PR #41 merged to `main`; its development CI run [#51372276242](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372276242) passed both `validate` and `database-tests`.
+- [x] Pages deployment run [#51372697836](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372697836) succeeded on retry (attempt 2). Attempt 1 encountered a temporary artifact-lookup failure after upload.
+- [x] The current public website deployment contains the read-only supplier catalogue display fix from PR #40; no live purchases or financial operations were enabled.
+- [ ] Production Supabase migration history, schema and backup/recovery state remain unverified. The repository contains 20 migrations and 11 SQL test files; isolated CI replay does not modify production.
+- [ ] External release gates remain outstanding: adult-owned provider approvals, production database review, owner MFA, payout encryption, trusted transaction authentication, payment/supplier/refund integrations, email/security headers, legal review and end-to-end QA.
+
+**Keep checkout, customer funds, supplier purchases, refunds, receipts and withdrawals disabled until all relevant independent gates pass.**

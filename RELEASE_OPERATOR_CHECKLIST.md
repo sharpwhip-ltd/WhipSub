@@ -178,3 +178,14 @@ No financial capability is enabled by this documentation update. The no-live-che
 - [ ] The current repository contains 20 SQL migrations and 11 SQL test files. Isolated CI migration replay does not certify production Supabase migration state.
 
 **Operational boundary unchanged:** no live checkout, payment collection, supplier purchases, refunds, successful receipts or payouts until every external provider, production security, legal, reconciliation and adult-account-holder release gate is independently completed.
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #41)
+
+- **Latest inspected `main` commit before this documentation update:** `dc5607271b9f654c30df3decbc3043b780e02826`, merging PR #41.
+- PR #41 records PR #40's catalogue validity display fix and updates the release-boundary documentation. Its development CI run [#51372276242](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372276242) completed successfully: both `validate` and `database-tests` passed.
+- GitHub Pages run [#51372697836](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372697836) succeeded on retry (attempt 2). Attempt 1 failed because the deploy action temporarily could not find the uploaded artifact; the retry completed successfully.
+- The repository contains 20 SQL migrations and 11 SQL test files. CI migration replay/pgTAP tests run in an isolated local Supabase stack; this is not proof of production Supabase migration state.
+- The read-only VTUAgent catalogue remains the only supplier integration. Missing validity values are not guessed. Payment, checkout, supplier purchase, fulfilment, refund and withdrawal operations remain disabled.
+
+**Release decision: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals until all external production, provider, security, legal, reconciliation and adult account-holder gates are independently completed.**
