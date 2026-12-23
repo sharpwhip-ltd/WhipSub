@@ -160,11 +160,14 @@ serve(async (req) => {
         : null,
     }));
 
+    const validitySuppliedCount = plans.filter((plan) => typeof plan.validity === "string" && plan.validity.trim().length > 0).length;
     return json({
       connected: true,
       mode: "read_only_catalogue_check",
       purchaseOperationsPerformed: false,
       planCount: plans.length,
+      validitySuppliedCount,
+      validityMissingCount: plans.length - validitySuppliedCount,
       plans,
     }, 200, origin);
   } catch (error) {
