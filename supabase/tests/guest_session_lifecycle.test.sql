@@ -1,7 +1,7 @@
 -- Guest-session token isolation and expiry cleanup.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(9);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.guest_sessions'::regclass),
