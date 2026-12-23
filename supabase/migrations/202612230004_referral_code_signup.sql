@@ -7,8 +7,6 @@ create table public.referral_codes (
   created_at timestamptz not null default now()
 );
 
-create index referral_codes_code_idx on public.referral_codes(code);
-
 alter table public.referral_codes enable row level security;
 create policy "customers read their own referral code"
   on public.referral_codes for select to authenticated
