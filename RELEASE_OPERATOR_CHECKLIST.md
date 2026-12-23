@@ -167,3 +167,14 @@ The successful PR CI and Pages runs are repository/deployment evidence only. The
 - [ ] The current documentation-only commit must complete its own Pages deployment; that deployment will not deploy Supabase Edge Functions or migrate the production database.
 
 No financial capability is enabled by this documentation update. The no-live-checkout/no-customer-funds release boundary remains in force.
+
+
+## Verified repository checkpoint — 2026-12-23 (PR #40)
+
+- [x] PR #40 merged to `main` at `4080567b4ce8ff313369b87c5b6c8a2ae6ecff5c`.
+- [x] Development workflow run [#51371465116](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51371465116) completed successfully: both `validate` and `database-tests` passed.
+- [x] Supplier validity text is trimmed in the customer-facing catalogue; whitespace-only and non-string values display as unavailable. No guessed supplier fields or durations were introduced.
+- [ ] Pages deployment run [#51372074946](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51372074946) must complete successfully before recording the latest frontend as deployed.
+- [ ] The current repository contains 20 SQL migrations and 11 SQL test files. Isolated CI migration replay does not certify production Supabase migration state.
+
+**Operational boundary unchanged:** no live checkout, payment collection, supplier purchases, refunds, successful receipts or payouts until every external provider, production security, legal, reconciliation and adult-account-holder release gate is independently completed.
