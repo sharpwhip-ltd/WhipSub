@@ -160,3 +160,21 @@ This checkpoint supersedes older migration-count and release-status statements a
 8. Production email delivery, HTTP security response headers, supported-device/browser QA, accessibility walkthrough and approved legal/support policies remain unverified.
 
 **Decision: website shell deployed; financial operations remain disabled.** Repository access cannot complete the external production tasks above. An eligible adult legal account holder must own and authorise regulated provider, banking and production operations. Do not accept customer funds or claim a completed purchase until the full provider, security, reconciliation and release gates pass.
+
+## Verified repository checkpoint — 2026-12-23 (PR #39 and Pages run #59)
+
+This checkpoint supersedes the preceding latest-main checkpoint where they conflict. It records GitHub repository and CI evidence only; it does not certify production Supabase, provider, legal or end-to-end operation.
+
+- **Latest inspected `main` commit:** `9caea696c451e89e6ea487ccc2c07dde286ea4e9`, merge commit for PR #39.
+- **PR #39 — Normalize blank VTUAgent data-plan validity values:** merged successfully. The adapter continues to accept only the documented `validity` field, rejects whitespace-only values as missing, trims valid strings, and does not infer aliases or durations.
+- PR #39 branch-check run [#331](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51369500751) completed successfully. Both `validate` and `database-tests` jobs passed. The database job started the isolated local Supabase stack, smoke-tested fail-closed Edge Functions, replayed migrations and executed pgTAP tests. The validation job passed the frontend, security, supplier-adapter and validity-field contracts.
+- GitHub Pages deployment run [#59](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51370522870) completed successfully for the current `main` commit. This verifies the Pages deployment workflow only; it does not deploy Supabase migrations or Edge Functions.
+- The PR #39 change does not establish that VTUAgent's live authenticated response contains the documented `validity` field. A fresh redacted response from the actual account and independent deployed-function source/version comparison are still required before claiming the validity display is resolved.
+- The supplier catalogue remains authenticated and read-only. No purchase, supplier debit, customer order, payment, fulfilment, refund or withdrawal capability was enabled by this change.
+- The prior checkpoint's count of 20 repository SQL migrations and 11 SQL test files remains supported by PR #37's exact CI tree; PR #39 changed only the supplier adapter and its validation contract, not database migrations.
+
+### Remaining production gates
+
+All previously listed blockers remain in force: production migration-history/backup review and one-time migration application; payout-account encryption and managed key lifecycle; owner provisioning and MFA/AAL2; trusted PIN/passkey verification; Paystack payment and signed-webhook integration; VTUAgent purchase, fulfilment, reconciliation and refund integration; production Edge Function deployment/version attestation; email delivery; hosting security-header verification; approved legal/support policies; and full device/accessibility/end-to-end QA.
+
+**Release decision remains unchanged: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.** GitHub CI and Pages success are not production financial approval.
