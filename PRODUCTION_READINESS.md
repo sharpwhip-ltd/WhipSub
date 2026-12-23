@@ -133,3 +133,30 @@ GitHub Pages deployment runs **#50, #51 and #52** completed successfully. Run #5
 - Visual/browser QA, hosted-function verification, owner provisioning/MFA, payout-account encryption, provider approval, payment webhook verification, supplier fulfilment, refunds, success receipts and withdrawals remain incomplete or unverified.
 
 **Release decision: NO LIVE CHECKOUT, NO CUSTOMER FUNDS, NO LIVE SUPPLIER PURCHASES, NO REFUNDS AND NO WITHDRAWALS.** A green CI or GitHub Pages run is not production financial approval.
+
+
+## Verified repository checkpoint — 2026-12-23 (latest main)
+
+This checkpoint supersedes older migration-count and release-status statements above where they conflict. It records repository and GitHub evidence only; it is not a production Supabase or provider certification.
+
+- Latest inspected `main` commit: `6d252153af70c9c44653737cacad0792dcab9569`.
+- GitHub Pages deployment run [#54](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51365469982) completed successfully on this commit (attempt 2). The website shell remains published at https://sharpwhip-ltd.github.io/WhipSub/.
+- The repository currently contains **20 SQL migration files**. The earlier statement that 14 migrations replayed successfully and the 99 pgTAP assertions passed describes the earlier CI baseline; it must not be read as proof that all 20 current migrations have been replayed against a clean database in the latest CI run.
+- PRs #34–#38 are merged. Their repository changes cover customer profile/deletion requests, guest-session lifecycle hardening, post-success idempotent ₦50 referral credit, private referral codes/signup attribution, and read-only supplier validity diagnostics. Their PR validation/database-test runs were reported successful in the merged PR history.
+- The latest checked repository has no open pull requests or open issues.
+- The current Pages workflow validates the static frontend and selected security contracts, then deploys the `public/` directory. It does not deploy Supabase migrations or Edge Functions.
+- The supplier catalogue remains read-only. The current validity diagnostic does not establish the correct supplier validity field or activate purchases.
+- No verified repository change authorises live payments, customer checkout, supplier purchases, refunds, payout-account reads by browser users, or withdrawals.
+
+### Remaining release blockers (unchanged)
+
+1. Production Supabase migration history and schema must be inspected by the authorised adult operator after a verified backup. The 20 repository migrations must be reconciled with production history; never replay the core migration blindly.
+2. The payout-account field named `account_number_encrypted` still contains plaintext according to the encryption plan. Browser access is revoked, but encryption and managed key lifecycle are not implemented.
+3. Owner identity provisioning and MFA/AAL2 enrollment, role provisioning, and live role-isolation verification are not complete.
+4. Customer PIN/passkey verification endpoints are not implemented. The atomic database challenge-consumption function is only the final boundary after trusted verification; it is not itself a PIN/passkey verifier.
+5. Paystack signed webhook verification, payment initiation/verification, settlement reconciliation and refunds are not implemented or live.
+6. VTUAgent purchase, fulfilment, timeout reconciliation, supplier webhook verification and refund handling are not implemented or live.
+7. Production Edge Function deployment/version and secret configuration are not independently attested by the repository workflow.
+8. Production email delivery, HTTP security response headers, supported-device/browser QA, accessibility walkthrough and approved legal/support policies remain unverified.
+
+**Decision: website shell deployed; financial operations remain disabled.** Repository access cannot complete the external production tasks above. An eligible adult legal account holder must own and authorise regulated provider, banking and production operations. Do not accept customer funds or claim a completed purchase until the full provider, security, reconciliation and release gates pass.
