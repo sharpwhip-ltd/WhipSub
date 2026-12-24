@@ -1,5 +1,31 @@
 (() => {
   const $ = id => document.getElementById(id);
+
+  let pendingConfirmation = null;
+  function confirmAction({ title, description, confirmLabel = "Continue" }) {
+    const dialog = $("actionConfirmDialog");
+    if (!dialog || dialog.open || pendingConfirmation) return Promise.resolve(false);
+    $("actionConfirmTitle").textContent = title;
+    $("actionConfirmDescription").textContent = description;
+    $("actionConfirmAccept").textContent = confirmLabel;
+    return new Promise(resolve => {
+      pendingConfirmation = resolve;
+      dialog.returnValue = "";
+      dialog.showModal();
+    });
+  }
+
+  $("actionConfirmCancel").addEventListener("click", () => {
+    if ($("actionConfirmDialog").open) $("actionConfirmDialog").close("cancel");
+  });
+  $("actionConfirmAccept").addEventListener("click", () => {
+    if ($("actionConfirmDialog").open) $("actionConfirmDialog").close("confirm");
+  });
+  $("actionConfirmDialog").addEventListener("close", () => {
+    const resolve = pendingConfirmation;
+    pendingConfirmation = null;
+    if (resolve) resolve($("actionConfirmDialog").returnValue === "confirm");
+  });
   $("year").textContent = new Date().getFullYear();
 
   const cfg = window.WHIPSUB_CONFIG || {};
@@ -517,7 +543,7 @@
       remove.disabled = verifiedFactors.length <= 1;
       remove.addEventListener("click", async () => {
         if (verifiedFactors.length <= 1 || requestId !== ownerRequest) return;
-        if (!window.confirm("Remove this authenticator? At least one other verified authenticator must remain.")) return;
+        if (!(await confirmAction({ title: "Remove authenticator?", description: "At least one other verified authenticator must remain.", confirmLabel: "Remove authenticator" }))) return;
         remove.disabled = true;
         status.textContent = "Removing authenticator…";
         try {
@@ -1100,7 +1126,7 @@
   });
 
   $("requestAccountDeletion").addEventListener("click", async () => {
-    if (!window.confirm("Submit a request to delete your WhipSub account? This only submits a request; it does not immediately delete your account.")) return;
+    if (!(await confirmAction({ title: "Request account deletion?", description: "This submits a request for review. Your account will not be deleted immediately.", confirmLabel: "Submit deletion request" }))) return;
     const button = $("requestAccountDeletion");
     button.disabled = true;
     button.textContent = "Submitting…";
