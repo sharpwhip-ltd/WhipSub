@@ -429,6 +429,15 @@
   <p class="small-note">Password reset uses a secure email link. Configure the approved redirect URL in Supabase Auth before launch.</p>
 </dialog>
 
+<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription">
+  <h2 id="actionConfirmTitle">Confirm action</h2>
+  <p id="actionConfirmDescription" class="action-confirm-copy"></p>
+  <div class="action-confirm-actions">
+    <button class="btn btn-outline" id="actionConfirmCancel" type="button" autofocus>Cancel</button>
+    <button class="btn btn-gold" id="actionConfirmAccept" type="button">Continue</button>
+  </div>
+</dialog>
+
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./app.js?v=vtu-catalogue-1"></script>
