@@ -17,7 +17,7 @@
 - [x] Core database schema and RLS
 - [x] Safe server-side endpoints that fail closed
 - [x] Existing Supabase project connected; original core migration applied once (do not rerun)
-- [x] All 20 repository migrations replay successfully in the isolated local Supabase CI database; 11 SQL test files are present. The current PR #45 workflow run passed both CI jobs; historical assertion counts below refer to an earlier, smaller test set.
+- [x] All 21 repository migrations replay successfully in the isolated local Supabase CI database; all 12 SQL test files pass (152 pgTAP tests) in PR #47 workflow run [#51380330007](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51380330007). This is isolated CI evidence, not production migration approval.
 - [ ] Apply reviewed migrations to the intended production project only after eligible-adult approval, backup, project/history confirmation and production-specific review
 - [ ] Customer receipt and all subsequent migrations reviewed and applied only after exact production history/backup review
 
@@ -58,7 +58,7 @@
 - [ ] Configure the published site URL in Supabase Auth redirect allowlist and test reset-email delivery end to end
 - [ ] Email verification configured and tested
 - [ ] Production hosting configured with HTTPS
-- [x] GitHub Pages deployment succeeded after the Actions artifact read-permission fix (latest website release checkpoint: PR #43); README-only PR #45 did not change website assets.
+- [x] GitHub Pages deployment succeeded for merged `main` commit `bf05f246be88c98e8c74df1b197c8e6036f607bf` in run [#51540469467](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51540469467).
 - [ ] Approved payment provider integrated and sandbox-tested
 - [x] VTUAgent authenticated read-only data-plan catalogue endpoint and customer catalogue integration are present; supplier purchases and fulfilment are not implemented.
 - [ ] TV/electricity providers integrated and tested
@@ -233,3 +233,11 @@ Do not merge, deploy, enable payments, accept customer funds or enable withdrawa
 - [x] Isolated Supabase migration replay, pgTAP suite and fail-closed Edge Function smoke tests passed in the same run.
 - [ ] Production Supabase migration history, backup/recovery, Edge Function deployment and secrets remain unverified; no production changes were made.
 - [ ] Payment and supplier purchase integrations, payout encryption, adult-owned provider approval, legal review and manual browser/device QA remain release blockers.
+
+
+## Latest verified release checkpoint — 2026-12-24 (PR #47)
+- [x] Full validation and database-test workflow now runs on pushes to `main` and pull requests.
+- [x] PR #47 CI run [#51380330007](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51380330007) passed frontend/security validation, isolated Supabase startup, fail-closed Edge Function smoke tests, all 21 migration replays and 152 pgTAP tests across 12 SQL files.
+- [x] GitHub Pages deployment run [#51540469467](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51540469467) succeeded for the merged `main` commit.
+- [ ] Production Supabase migration history, backups/recovery, Edge Function deployment and secrets remain unverified; no production changes were made.
+- [ ] Payment and supplier purchase integrations, payout encryption, eligible adult account-holder/provider approvals, legal review and manual browser/device QA remain release blockers.
