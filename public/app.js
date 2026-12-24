@@ -823,10 +823,14 @@
       await loadOwnerDashboard(null);
       return;
     }
-    setDataCatalogueSession(session || null);
     if (session) {
       const email = session.user.email || "Email unavailable";
       const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
+      setDataCatalogueSession(verified ? session : null);
+      if (!verified && dataCatalogueButton) {
+        dataCatalogueButton.textContent = "Verify email to view supplier plans";
+        dataCatalogueStatus.textContent = "Verify your email address before requesting the supplier catalogue.";
+      }
       $("accountState").textContent = "Signed in";
       $("accountEmail").textContent = email;
       $("accountVerification").textContent = verified
@@ -844,7 +848,7 @@
         $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       }
       if (requestId !== sessionRequest) return;
-      $("profileForm").hidden = Boolean(profileResult?.error || !profileResult);
+      $("profileForm").hidden = !verified || Boolean(profileResult?.error || !profileResult);
       $("requestAccountDeletion").hidden = false;
       if (verified) {
         try {
@@ -866,11 +870,13 @@
         $("profileFullName").value = profileResult.data.full_name || "";
         if (profileResult.data.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
       }
-      if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      if (!verified) $("accountMessage").textContent = "Verify your email to unlock profile updates and supplier catalogue access. Account security settings remain available.";
+      else if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
       await loadOwnerDashboard(session);
     } else {
+      setDataCatalogueSession(null);
       $("accountState").textContent = "You are not signed in.";
       $("accountEmail").textContent = "Sign in to view your account email.";
       $("accountVerification").textContent = "Email verification is required for a complete account.";
