@@ -73,15 +73,15 @@ assert.match(readiness, /atomic, service-role-only function now consumes a serve
 
 // Consequential customer security/account actions use the app-owned accessible dialog.
 const app = read("public/app.js");
-assert.match(html, /<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription"/);
-assert.match(html, /id="actionConfirmCancel"[^>]*autofocus/);
-assert.match(html, /id="actionConfirmAccept"/);
-assert.match(compatCss, /#actionConfirmDialog[\\s\\S]*?\.action-confirm-actions/);
-assert.match(app, /function confirmAction\\(\\{ title, description, confirmLabel = "Continue" \\}\\)/);
-assert.match(app, /dialog\\.showModal\\(\\)/);
-assert.match(app, /dialog\\.addEventListener\\("close"/);
-assert.match(app, /Remove authenticator\\?"[\\s\\S]*?At least one other verified authenticator must remain/);
-assert.match(app, /Request account deletion\\?"[\\s\\S]*?will not be deleted immediately/);
-assert.doesNotMatch(app, /window\\.confirm\\(/);
+assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription"'));
+assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
+assert.ok(html.includes('id="actionConfirmAccept"'));
+assert.ok(compatCss.includes("#actionConfirmDialog") && compatCss.includes(".action-confirm-actions"));
+assert.ok(app.includes('function confirmAction({ title, description, confirmLabel = "Continue" })'));
+assert.ok(app.includes("dialog.showModal()"));
+assert.ok(app.includes('$("actionConfirmDialog").addEventListener("close"'));
+assert.ok(app.includes('title: "Remove authenticator?"') && app.includes("At least one other verified authenticator must remain."));
+assert.ok(app.includes('title: "Request account deletion?"') && app.includes("will not be deleted immediately."));
+assert.ok(!app.includes("window.confirm("), "native browser confirmation dialogs must not be used");
 
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");
