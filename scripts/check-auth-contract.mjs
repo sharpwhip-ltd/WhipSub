@@ -16,6 +16,8 @@ assert.match(app, /authErrorMessage\(err\)/, "authentication failures must use s
 assert.match(app, /authErrorMessage\(err, "Could not request a verification email/, "verification failures must use safe messages");
 assert.doesNotMatch(app, /message\(err\.message/, "raw provider errors must not be shown in the auth dialog");
 assert.match(app, /Sign-in status unavailable\./, "session lookup failure must fail closed");
+assert.match(app, /setDataCatalogueSession\(verified \? session : null\)/, "unverified email sessions must not access the supplier catalogue");
+assert.match(app, /Verify email to view supplier plans/, "unverified customers must receive a clear email-verification instruction");
 const refreshSessionStart = app.indexOf("async function refreshSession()");
 const refreshSessionEnd = app.indexOf("async function resendVerificationEmail", refreshSessionStart);
 assert.ok(refreshSessionStart >= 0 && refreshSessionEnd > refreshSessionStart, "session refresh implementation must exist");
