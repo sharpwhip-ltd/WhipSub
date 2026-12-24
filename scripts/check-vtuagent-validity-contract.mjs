@@ -11,6 +11,9 @@ assert.match(
   /validity:\s*typeof plan\.validity === "string" &&\s*plan\.validity\.trim\(\)\.length > 0 &&\s*plan\.validity\.length <= 60\s*\? plan\.validity\.trim\(\)\s*:\s*null/
 );
 assert.doesNotMatch(endpoint, /validity_days|validity_period|duration|valid_for/i);
+assert.match(endpoint, /const validityFieldTypeCounts = \{ string: 0, number: 0, boolean: 0, object: 0, missing: 0 \}/, "supplier validity diagnostics must classify safe plan field types");
+assert.match(endpoint, /validityFieldTypeCounts,/, "catalogue response must include validity field type counts");
+assert.match(endpoint, /safePlans\.forEach\(\(plan\) => \{[\\s\\S]*?typeof value === "string"[\\s\\S]*?typeof value === "number"[\\s\\S]*?validityFieldTypeCounts\.missing/, "validity diagnostics must count strings, numbers and missing values without exposing raw records");
 assert.match(
   frontend,
   /const validityText = typeof plan\.validity === "string" \? plan\.validity\.trim\(\) : ""/
