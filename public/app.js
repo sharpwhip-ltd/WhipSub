@@ -840,12 +840,16 @@
       $("signOut").hidden = false;
       $("accountSignIn").hidden = true;
       $("walletBalance").textContent = "Not activated";
-      let profileResult;
-      try {
-        profileResult = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
-      } catch {
-        if (requestId !== sessionRequest) return;
-        $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      let profileResult = null;
+      if (verified) {
+        try {
+          profileResult = await client.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+        } catch {
+          if (requestId !== sessionRequest) return;
+          $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+        }
+      } else {
+        $("profileFullName").value = "";
       }
       if (requestId !== sessionRequest) return;
       $("profileForm").hidden = !verified || Boolean(profileResult?.error || !profileResult);
