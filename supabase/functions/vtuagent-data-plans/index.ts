@@ -69,7 +69,7 @@ serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { headers: { Authorization: authorization } },
   });
-  let user: { id: string } | null = null;
+  let user: { id: string; email_confirmed_at?: string | null; confirmed_at?: string | null } | null = null;
   let authError: unknown = null;
   try {
     const authResult = await supabase.auth.getUser();
@@ -79,6 +79,10 @@ serve(async (req) => {
     return json({ error: "Unable to verify the signed-in session" }, 503, origin);
   }
   if (authError || !user) return json({ error: "Invalid session" }, 401, origin);
+  // Enforce the same verified-email requirement on the server, not only in the browser.
+  if (!user.email_confirmed_at && !user.confirmed_at) {
+    return json({ error: "Email verification required" }, 403, origin);
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);

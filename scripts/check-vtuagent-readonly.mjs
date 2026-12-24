@@ -12,6 +12,7 @@ assert.match(endpoint, /method: "GET"/);
 assert.ok(endpoint.includes("https://sharpwhip-ltd.github.io"));
 assert.match(endpoint, /Access-Control-Allow-Methods/);
 assert.match(endpoint, /supabase\.auth\.getUser\(\)/);
+assert.match(endpoint, /if \(!user\.email_confirmed_at && !user\.confirmed_at\)[\s\S]*?Email verification required[\s\S]*?403/, "supplier catalogue must enforce verified email server-side");
 assert.match(endpoint, /purchaseOperationsPerformed: false/);
 assert.doesNotMatch(endpoint, /\/airtime\/purchase|\/data\/purchase|\/cabletv\/purchase|\/electricity\/purchase/);
 assert.doesNotMatch(endpoint, /console\.(log|error).*supplierKey|console\.(log|error).*authorization/i);
