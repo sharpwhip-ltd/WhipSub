@@ -13,7 +13,11 @@ assert.match(
 assert.doesNotMatch(endpoint, /validity_days|validity_period|duration|valid_for/i);
 assert.match(endpoint, /const validityFieldTypeCounts = \{ string: 0, number: 0, boolean: 0, object: 0, missing: 0 \}/, "supplier validity diagnostics must classify safe plan field types");
 assert.match(endpoint, /validityFieldTypeCounts,/, "catalogue response must include validity field type counts");
-assert.match(endpoint, /safePlans\.forEach\(\(plan\) => \{[\\s\\S]*?typeof value === "string"[\\s\\S]*?typeof value === "number"[\\s\\S]*?validityFieldTypeCounts\.missing/, "validity diagnostics must count strings, numbers and missing values without exposing raw records");
+for (const fragment of [
+  'if (value === null || value === undefined) validityFieldTypeCounts.missing += 1;',
+  'else if (typeof value === "string") validityFieldTypeCounts.string += 1;',
+  'else if (typeof value === "number") validityFieldTypeCounts.number += 1;'
+]) assert.ok(endpoint.includes(fragment), "validity diagnostics must classify supplier field types: " + fragment);
 assert.match(
   frontend,
   /const validityText = typeof plan\.validity === "string" \? plan\.validity\.trim\(\) : ""/
