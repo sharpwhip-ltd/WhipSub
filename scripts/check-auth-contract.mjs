@@ -18,6 +18,8 @@ assert.doesNotMatch(app, /message\(err\.message/, "raw provider errors must not 
 assert.match(app, /Sign-in status unavailable\./, "session lookup failure must fail closed");
 assert.match(app, /setDataCatalogueSession\(verified \? session : null\)/, "unverified email sessions must not access the supplier catalogue");
 assert.match(app, /Verify email to view supplier plans/, "unverified customers must receive a clear email-verification instruction");
+assert.match(app, /profileForm"\)\.hidden = !verified/, "unverified customers must not edit profile details before confirming their email");
+assert.match(app, /Verify your email to unlock profile updates and supplier catalogue access\./, "unverified customers must receive a clear account verification message");
 const refreshSessionStart = app.indexOf("async function refreshSession()");
 const refreshSessionEnd = app.indexOf("async function resendVerificationEmail", refreshSessionStart);
 assert.ok(refreshSessionStart >= 0 && refreshSessionEnd > refreshSessionStart, "session refresh implementation must exist");
