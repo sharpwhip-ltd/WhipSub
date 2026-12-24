@@ -782,6 +782,11 @@
       sessionResult = await client.auth.getSession();
     } catch {
       if (requestId !== sessionRequest) return;
+      setDataCatalogueSession(null);
+      $("referralArea").hidden = true;
+      $("myReferralCode").textContent = "";
+      $("profileFullName").value = "";
+      $("accountDeletionStatus").textContent = "";
       $("accountState").textContent = "Sign-in status unavailable.";
       $("profileForm").hidden = true;
       $("requestAccountDeletion").hidden = true;
@@ -799,6 +804,13 @@
     const { data: { session }, error } = sessionResult;
     if (requestId !== sessionRequest) return;
     if (error) {
+      setDataCatalogueSession(null);
+      $("referralArea").hidden = true;
+      $("myReferralCode").textContent = "";
+      $("profileFullName").value = "";
+      $("accountDeletionStatus").textContent = "";
+      $("profileForm").hidden = true;
+      $("requestAccountDeletion").hidden = true;
       $("accountState").textContent = "Sign-in status unavailable.";
       $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
       $("accountVerification").textContent = "Refresh the page before using account features.";

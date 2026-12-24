@@ -147,7 +147,19 @@ serve(async (req) => {
     if (rawPlans.length > MAX_PLANS) {
       return json({ error: "VTUAgent catalogue contains too many plans" }, 502, origin);
     }
-    const plans = rawPlans.filter(isSafePlan).map((plan) => ({
+    const safePlans = rawPlans.filter(isSafePlan);
+    // Diagnostic counts help distinguish a missing validity property from a
+    // provider type mismatch without exposing raw supplier records or secrets.
+    const validityFieldTypeCounts = { string: 0, number: 0, boolean: 0, object: 0, missing: 0 };
+    safePlans.forEach((plan) => {
+      const value = plan.validity;
+      if (value === null || value === undefined) validityFieldTypeCounts.missing += 1;
+      else if (typeof value === "string") validityFieldTypeCounts.string += 1;
+      else if (typeof value === "number") validityFieldTypeCounts.number += 1;
+      else if (typeof value === "boolean") validityFieldTypeCounts.boolean += 1;
+      else validityFieldTypeCounts.object += 1;
+    });
+    const plans = safePlans.map((plan) => ({
       plan_id: plan.plan_id,
       network: plan.network,
       name: plan.name,
@@ -171,6 +183,7 @@ serve(async (req) => {
       planCount: plans.length,
       validitySuppliedCount,
       validityMissingCount: plans.length - validitySuppliedCount,
+      validityFieldTypeCounts,
       plans,
     }, 200, origin);
   } catch (error) {

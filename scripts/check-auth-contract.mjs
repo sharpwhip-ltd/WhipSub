@@ -16,6 +16,20 @@ assert.match(app, /authErrorMessage\(err\)/, "authentication failures must use s
 assert.match(app, /authErrorMessage\(err, "Could not request a verification email/, "verification failures must use safe messages");
 assert.doesNotMatch(app, /message\(err\.message/, "raw provider errors must not be shown in the auth dialog");
 assert.match(app, /Sign-in status unavailable\./, "session lookup failure must fail closed");
+const refreshSessionStart = app.indexOf("async function refreshSession()");
+const refreshSessionEnd = app.indexOf("async function resendVerificationEmail", refreshSessionStart);
+assert.ok(refreshSessionStart >= 0 && refreshSessionEnd > refreshSessionStart, "session refresh implementation must exist");
+const refreshSessionBody = app.slice(refreshSessionStart, refreshSessionEnd);
+for (const fragment of [
+  "setDataCatalogueSession(null);",
+  '$("profileForm").hidden = true;',
+  '$("requestAccountDeletion").hidden = true;',
+  '$("referralArea").hidden = true;'
+]) assert.ok(refreshSessionBody.includes(fragment), "session lookup failure must clear private UI: " + fragment);
+for (const fragment of [
+  '$("profileFullName").value = "";',
+  '$("accountDeletionStatus").textContent = "";'
+]) assert.ok(refreshSessionBody.includes(fragment), "session lookup failure must clear stale customer state: " + fragment);
 assert.match(app, /await loadReceipts\(null\);[\s\S]*?await loadOwnerDashboard\(null\);/, "session lookup failure must clear private customer and owner data");
 assert.match(app, /setAttribute\("aria-busy", "true"\)/, "auth form must announce pending work");
 assert.match(app, /removeAttribute\("aria-busy"\)/, "auth form must clear pending state");
