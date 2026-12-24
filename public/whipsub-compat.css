@@ -372,3 +372,12 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 @media(max-width:900px){.welcome-row{grid-template-columns:minmax(0,1fr) minmax(210px,.72fr);padding:35px 25px}.hero-visual{min-height:220px}}
 @media(max-width:680px){.welcome-row{display:flex;flex-direction:column;align-items:stretch;padding:30px 22px;gap:4px}.hero-visual{min-height:210px;margin-top:4px}.hero-glass-core{width:150px;min-height:158px;padding:16px}.hero-core-mark{width:45px;height:45px;font-size:28px}.hero-float{padding:8px 10px;font-size:9px}.float-airtime{left:0}.float-data{right:0}.journey-flow{padding:13px}.owner-section{box-shadow:0 14px 28px #0008,inset 0 1px #fff2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+
+/* Shared confirmation dialog for consequential account and security actions. */
+#actionConfirmDialog{max-width:440px}
+#actionConfirmDialog h2{margin:0 0 10px;font-size:21px}
+.action-confirm-copy{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.action-confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:24px}
+.action-confirm-actions button{min-height:44px}
+@media(max-width:420px){.action-confirm-actions{flex-direction:column-reverse}.action-confirm-actions button{width:100%}}

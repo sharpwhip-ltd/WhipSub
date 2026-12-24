@@ -71,4 +71,19 @@ assert.match(readiness, /21 SQL migration files and 12 SQL test files/i);
 assert.match(readiness, /PR #47 workflow run/i);
 assert.match(readiness, /atomic, service-role-only function now consumes a server-verified/i);
 
+// Consequential customer security/account actions use the app-owned accessible dialog.
+const app = read("public/app.js");
+assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription"'));
+assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
+assert.ok(html.includes('id="actionConfirmAccept"'));
+assert.ok(html.includes('href="./whipsub-compat.css?v=accessible-confirmation-1"'));
+assert.ok(html.includes('src="./app.js?v=accessible-confirmation-1"'));
+assert.ok(compatCss.includes("#actionConfirmDialog") && compatCss.includes(".action-confirm-actions"));
+assert.ok(app.includes('function confirmAction({ title, description, confirmLabel = "Continue" })'));
+assert.ok(app.includes("dialog.showModal()"));
+assert.ok(app.includes('$("actionConfirmDialog").addEventListener("close"'));
+assert.ok(app.includes('title: "Remove authenticator?"') && app.includes("At least one other verified authenticator must remain."));
+assert.ok(app.includes('title: "Request account deletion?"') && app.includes("will not be deleted immediately."));
+assert.ok(!app.includes("window.confirm("), "native browser confirmation dialogs must not be used");
+
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");
