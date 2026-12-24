@@ -7,6 +7,7 @@ concurrency:
 on:
   push:
     branches:
+      - main
       - codex/whipsub-coordinated-upgrade-2026-12-09
       - codex/whipsub-transaction-safety-foundation
       - codex/whipsub-vtuagent-catalogue-hardening
