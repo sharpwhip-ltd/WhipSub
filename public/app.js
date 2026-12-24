@@ -848,7 +848,7 @@
         $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       }
       if (requestId !== sessionRequest) return;
-      $("profileForm").hidden = Boolean(profileResult?.error || !profileResult);
+      $("profileForm").hidden = !verified || Boolean(profileResult?.error || !profileResult);
       $("requestAccountDeletion").hidden = false;
       if (verified) {
         try {
@@ -870,7 +870,8 @@
         $("profileFullName").value = profileResult.data.full_name || "";
         if (profileResult.data.full_name) $("accountState").textContent = "Welcome, " + profileResult.data.full_name;
       }
-      if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
+      if (!verified) $("accountMessage").textContent = "Verify your email to unlock profile updates and supplier catalogue access. Account security settings remain available.";
+      else if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
       await loadOwnerDashboard(session);
