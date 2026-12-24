@@ -823,10 +823,14 @@
       await loadOwnerDashboard(null);
       return;
     }
-    setDataCatalogueSession(session || null);
     if (session) {
       const email = session.user.email || "Email unavailable";
       const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
+      setDataCatalogueSession(verified ? session : null);
+      if (!verified && dataCatalogueButton) {
+        dataCatalogueButton.textContent = "Verify email to view supplier plans";
+        dataCatalogueStatus.textContent = "Verify your email address before requesting the supplier catalogue.";
+      }
       $("accountState").textContent = "Signed in";
       $("accountEmail").textContent = email;
       $("accountVerification").textContent = verified
@@ -871,6 +875,7 @@
       await loadReceipts(session);
       await loadOwnerDashboard(session);
     } else {
+      setDataCatalogueSession(null);
       $("accountState").textContent = "You are not signed in.";
       $("accountEmail").textContent = "Sign in to view your account email.";
       $("accountVerification").textContent = "Email verification is required for a complete account.";
