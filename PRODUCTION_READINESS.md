@@ -7,12 +7,12 @@
 - Responsive, mobile-first customer website and 16-service catalogue deployed to GitHub Pages. The latest release includes the tablet/mobile layout corrections, persistent Owner login entry, a responsive four-step illustrated customer journey and 16 custom service catalogue SVG illustrations.
 - Customer email/password, verification and password-recovery UI.
 - Private owner dashboard wiring and role-specific notification/finance access controls; privileged staff RLS and dashboard reads require verified MFA assurance level AAL2.
-- Fourteen database migrations replay successfully from scratch in an isolated local Supabase environment, including the forward-only SECURITY DEFINER search-path hardening migration.
-- **99 pgTAP assertions across seven files passed** in security CI run [#48448617303](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48448617303); both `validate` and `database-tests` jobs completed successfully. The database job replayed all 14 migrations from scratch, started the isolated Edge Runtime and passed fail-closed endpoint smoke tests. The added assertions verify both SECURITY DEFINER trigger functions retain explicit trusted search paths. The frontend validation job also passed accessibility, DOM, CSP, authentication, MFA, owner-isolation and release-boundary checks.
+- All 21 repository SQL migrations replay successfully from scratch in the isolated local Supabase CI environment, including forward-only SECURITY DEFINER search-path hardening. This is not evidence that production Supabase has been migrated.
+- **152 pgTAP tests across 12 SQL test files passed** in PR #47 workflow run [#51380330007](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51380330007); both `validate` and `database-tests` jobs completed successfully. The database job replayed all 21 migrations from scratch, started the isolated Edge Runtime and passed fail-closed endpoint smoke tests. The validation job passed accessibility, DOM, CSP, authentication, MFA, owner-isolation, supplier-adapter and release-boundary checks. Earlier 99-assertion results are historical and superseded by this larger suite.
 - Transaction-authentication storage exists for Argon2id PIN verifiers and WebAuthn public credentials. An atomic, service-role-only function now consumes a server-verified, order-bound challenge and creates one pending-payment order. PIN/passkey verification endpoints and customer confirmation are not implemented.
 - CI also scans all migration-defined SECURITY DEFINER functions to require an explicit search_path beginning with pg_catalog; the signup and receipt trigger functions are hardened by forward migration 014. CI checks frontend syntax, accessibility/DOM contracts, browser CSP/configuration, PWA privacy, static links, deployment workflow, fail-closed Edge Function placeholders and role-isolated owner notification rendering. The database job starts the local Deno Edge Runtime, serves the three current functions and smoke-tests their expected 401/503 fail-closed responses.
 - The local Edge Runtime v1.80.0 source declares Deno 2.1.4. Current SimpleWebAuthn 14.2.0 requires Deno 2.4+, while built-in Deno Argon2id requires Deno 2.9; neither is available in the local runtime. Hosted runtime remains unverified. See TRANSACTION_AUTH_RUNTIME_REVIEW.md.
-- GitHub Pages release workflow is restricted to `main`, including manual dispatch. The latest deployed website release completed successfully in run [#48447770054](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/48447770054).
+- GitHub Pages release workflow is restricted to `main`, including manual dispatch. The latest verified deployment for the current `main` release completed successfully in run [#51540469467](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51540469467).
 
 ## VTUAgent integration progress — verified as of 2026-12-16
 
@@ -219,3 +219,21 @@ Production migration-history/backup review and adult-authorised application; pay
 Production migration-history and backup review; payout-account encryption/key lifecycle; adult owner provisioning and MFA/AAL2; trusted PIN/passkey verification; Paystack payment initiation and signed webhook verification; VTUAgent purchase/fulfilment/reconciliation/refund implementation; production Edge Function deployment/version attestation; email delivery; hosting security headers; approved legal/support policies; and full device/accessibility/end-to-end QA remain outstanding.
 
 **Release decision remains unchanged: no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.**
+
+
+## Latest verified release checkpoint — 2026-12-24 (PRs #44 and #47)
+
+This checkpoint supersedes older repository migration/test counts and deployment references above. It records GitHub repository and isolated-CI evidence only; it does not certify production Supabase, provider, legal or end-to-end operation.
+
+- **Current verified main commit:** `bf05f246be88c98e8c74df1b197c8e6036f607bf` (PR #47 merge commit).
+- PR #44 added migration `202612230005_support_ticket_input_guards.sql` and `support_ticket_guards.test.sql`, validating support-ticket input boundaries. The public Help Centre still clearly states that no verified contact channel or ticket submission is active.
+- PR #47 enables the existing full `validate` and `database-tests` workflow on pushes to `main`, not only pull requests. Its CI run [#51380330007](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51380330007) passed both jobs.
+- The repository contains **21 SQL migration files and 12 SQL test files**. The passing database job replayed all 21 migrations in an isolated local Supabase stack and completed **152 pgTAP tests** across the 12 files, plus authenticated/fail-closed Edge Function smoke tests.
+- GitHub Pages deployment run [#51540469467](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51540469467) completed successfully for the current `main` commit. Pages deploys the static `public/` website only; it does not deploy Supabase migrations or Edge Functions.
+- VTUAgent remains authenticated, bounded and read-only for catalogue retrieval. The documented validity field is displayed only when present; no supplier purchases, payment collection, fulfilment, refunds or payouts are implemented or enabled.
+
+### Unchanged production blockers
+
+Production Supabase migration-history/schema/backup review and authorised application; independent Edge Function source/version and secret attestation; eligible adult account-holder/provider approvals; Paystack payment initiation and signed webhook verification; VTUAgent purchase/fulfilment/reconciliation/refund implementation; PIN/passkey verification; payout-account encryption and managed key lifecycle; owner provisioning and MFA/AAL2; email delivery; hosting security headers; approved legal/support policies; and full device/accessibility/end-to-end QA remain outstanding.
+
+**Release decision remains unchanged: website shell deployed; no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.**
