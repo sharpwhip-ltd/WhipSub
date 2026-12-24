@@ -16,6 +16,8 @@ assert.match(app, /authErrorMessage\(err\)/, "authentication failures must use s
 assert.match(app, /authErrorMessage\(err, "Could not request a verification email/, "verification failures must use safe messages");
 assert.doesNotMatch(app, /message\(err\.message/, "raw provider errors must not be shown in the auth dialog");
 assert.match(app, /Sign-in status unavailable\./, "session lookup failure must fail closed");
+assert.match(app, /setDataCatalogueSession\(null\);[\\s\\S]*?profileForm"\\)\\.hidden = true;[\\s\\S]*?requestAccountDeletion"\\)\\.hidden = true;[\\s\\S]*?referralArea"\\)\\.hidden = true;/, "session lookup failure must hide stale customer, referral and catalogue controls");
+assert.match(app, /profileFullName"\\)\\.value = "";[\\s\\S]*?accountDeletionStatus"\\)\\.textContent = "";/, "session lookup failure must clear previously displayed customer profile and deletion state");
 assert.match(app, /await loadReceipts\(null\);[\s\S]*?await loadOwnerDashboard\(null\);/, "session lookup failure must clear private customer and owner data");
 assert.match(app, /setAttribute\("aria-busy", "true"\)/, "auth form must announce pending work");
 assert.match(app, /removeAttribute\("aria-busy"\)/, "auth form must clear pending state");
