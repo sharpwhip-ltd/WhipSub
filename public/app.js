@@ -767,7 +767,7 @@
         list.replaceChildren();
         tickets.forEach(ticket => {
           const card = document.createElement("article");
-          card.className = "owner-notification-card";
+          card.className = "owner-notification";
           const title = document.createElement("strong");
           title.textContent = ticket.subject;
           const state = document.createElement("span");
