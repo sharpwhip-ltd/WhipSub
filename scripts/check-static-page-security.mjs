@@ -6,7 +6,8 @@ const pages = [
   "public/privacy.html",
   "public/terms.html",
   "public/refunds.html",
-  "public/support.html"
+  "public/support.html",
+  "public/status.html"
 ];
 const requiredDirectives = [
   "default-src 'self'",

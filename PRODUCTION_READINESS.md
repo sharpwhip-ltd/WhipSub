@@ -299,3 +299,15 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - This run changes the validation contract and release notes only; it does not alter customer data, authentication, provider access or financial operations.
 
 **Run 6 boundary:** validation alignment only. Live checkout, customer funds, supplier purchases, refunds and withdrawals remain disabled.
+
+
+## Run 7 — public service-status transparency (2026-12-26)
+
+- Added a dedicated public `status.html` page linked from the homepage navigation and footer.
+- The page distinguishes the published website shell from services that are not activated, states that the data catalogue is authenticated and read-only, and explicitly keeps checkout, wallet funding, refunds and withdrawals disabled.
+- Clarified that signed-in, email-verified customers can submit private support requests, while a staffed response service and verified public email/phone channel have not been established.
+- Disclosed that policy documents remain drafts and that the status page is manually maintained, not a live uptime monitor.
+- Added static-page CSP/referrer-policy coverage, local-link checking and a dedicated release-boundary contract in development CI.
+- No database migration, provider deployment, secret change, customer-data access, payment integration or money-movement capability was added.
+
+**Run 7 boundary:** public information and automated disclosure checks only. No live checkout, customer funds, supplier purchases, refunds or withdrawals are enabled.

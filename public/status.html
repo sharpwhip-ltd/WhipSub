@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="WhipSub service availability and release status.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'none'; connect-src 'none'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./whipsub-compat.css">
+  <title>Service Status — WhipSub</title>
+  <style>
+    .status-page{max-width:1000px;margin:0 auto;padding:36px 24px 72px}
+    .status-intro{margin:12px 0 24px;color:var(--muted);max-width:720px}
+    .status-banner{padding:20px;border:1px solid #806b43;border-radius:14px;background:linear-gradient(120deg,#292316,#15171b);margin:24px 0}
+    .status-banner strong{display:block;color:var(--gold-light);font-size:18px;margin-bottom:5px}
+    .status-banner p{margin:0;color:#d6d0c2;font-size:13px}
+    .status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+    .status-card{padding:18px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,var(--surface2),var(--surface))}
+    .status-card h2{font-size:16px;margin:0 0 8px}
+    .status-card p{font-size:12px;color:var(--muted);margin:8px 0 0}
+    .status-label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:750;color:var(--gold-light)}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:#d8b56d;display:inline-block}
+    .status-footnote{padding:16px;border-left:3px solid var(--gold);background:#ffffff08;color:var(--muted);font-size:12px}
+    .status-page a:not(.brand){color:var(--gold-light);text-decoration:underline;text-underline-offset:3px}
+    @media(max-width:620px){.status-page{padding:28px 18px 60px}.status-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <header class="topbar">
+    <a class="brand" href="./index.html"><span class="brand-mark">W</span><span>WHIP<span class="brand-gold">SUB</span></span></a>
+    <nav class="top-links" aria-label="Page navigation">
+      <a href="./index.html">Home</a>
+      <a href="./index.html#services">Services</a>
+      <a href="./support.html">Help centre</a>
+    </nav>
+  </header>
+  <main class="status-page" id="mainContent" tabindex="-1">
+    <span class="eyebrow">TRANSPARENT SERVICE INFORMATION</span>
+    <h1>WhipSub service status</h1>
+    <p class="status-intro">A clear view of what is available, what is still being prepared and what must remain disabled until its checks are complete.</p>
+
+    <section class="status-banner" aria-label="Overall platform status">
+      <strong>Website published · Financial services not active</strong>
+      <p>The public website is available. This does not mean that customers can place orders, fund a wallet, receive payouts or purchase services.</p>
+    </section>
+
+    <section class="status-grid" aria-label="Current service status">
+      <article class="status-card">
+        <span class="status-label"><i class="status-dot" aria-hidden="true"></i> Website available</span>
+        <h2>Public website</h2>
+        <p>The customer-facing website shell is published. Sign-in, account details and live catalogue requests require an internet connection.</p>
+      </article>
+      <article class="status-card">
+        <span class="status-label"><i class="status-dot" aria-hidden="true"></i> Connected · account required</span>
+        <h2>Data-plan catalogue</h2>
+        <p>Authenticated, read-only supplier plan retrieval is available for inspection. It cannot place an order, charge a customer or debit a supplier wallet.</p>
+      </article>
+      <article class="status-card">
+        <span class="status-label"><i class="status-dot" aria-hidden="true"></i> Not activated</span>
+        <h2>Airtime, data, TV and electricity purchases</h2>
+        <p>Service information may be displayed, but customer purchases and supplier fulfilment are not enabled.</p>
+      </article>
+      <article class="status-card">
+        <span class="status-label"><i class="status-dot" aria-hidden="true"></i> Disabled</span>
+        <h2>Payments and WhipSub wallet</h2>
+        <p>Checkout, wallet funding, wallet debits, refunds and withdrawals remain disabled. Do not send money to anyone claiming to activate them.</p>
+      </article>
+      <article class="status-card">
+        <span class="status-label"><i class="status-dot" aria-hidden="true"></i> Limited support</span>
+        <h2>Customer support</h2>
+        <p>Signed-in customers with verified email can submit a private support request. A staffed response service and verified public email or phone channel have not been established.</p>
+      </article>
+      <article class="status-card">
+        <span class="status-label"><i class="status-dot" aria-hidden="true"></i> Review required</span>
+        <h2>Policies and production approval</h2>
+        <p>Privacy, terms and refund documents remain drafts. Provider, legal, production database, security and end-to-end release checks are still required.</p>
+      </article>
+    </section>
+
+    <p class="status-footnote"><strong>Important:</strong> This is a manually maintained information page, not a live uptime monitor. Status labels describe the latest documented project state and may not reflect a temporary network or provider outage. The page was reviewed on 26 December 2026.</p>
+    <p><a href="./index.html">Return to WhipSub</a> · <a href="./support.html">Visit the Help Centre</a></p>
+  </main>
+</body>
+</html>
