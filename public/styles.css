@@ -762,3 +762,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .support-ticket-form { padding: 14px; }
   .support-ticket-heading { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Run 2: searchable, network-filtered, read-only supplier catalogue. */
+.data-plan-controls{display:grid;gap:.8rem;margin:1rem 0}
+.data-plan-controls[hidden],.data-plan-empty[hidden]{display:none}
+.data-plan-search{display:grid;gap:.45rem;max-width:520px;color:var(--muted);font-size:.9rem}
+.data-plan-search input{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(216,181,109,.32);border-radius:10px;background:#101217;color:var(--text);font:inherit}
+.data-plan-filters{display:flex;gap:.5rem;flex-wrap:wrap}
+.data-plan-results-count{margin:0}
+.data-plan-empty{margin-top:1rem;padding:1rem;border:1px dashed rgba(216,181,109,.3);border-radius:12px;color:var(--muted)}
+.data-plan-empty strong{color:var(--text)}
+.data-plan-empty p{margin:.35rem 0 0}
+.data-plan-network[hidden],.data-plan-item[hidden]{display:none}
+.data-plan-validity{margin:.35rem 0 0;color:#a8e6c6;font-size:.84rem}
+.data-plan-validity-missing{color:#e7c17b}
+.data-plan-price{white-space:nowrap;color:var(--gold,#d8b56d)}
+.provider-readiness{margin-top:2rem}
+.provider-readiness-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.8rem}
+.provider-readiness-card{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;min-width:0;padding:1rem;border:1px solid rgba(216,181,109,.22);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
+.provider-readiness-card h4{margin:0;color:var(--text)}
+.provider-readiness-card p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6}
+.provider-readiness-card .tag{margin-top:auto;white-space:normal}
+.provider-readiness-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(216,181,109,.3);border-radius:11px;color:var(--gold);font-size:1.2rem}
+.provider-readiness-pending{border-color:rgba(231,193,123,.3)}
+@media(max-width:560px){.data-plan-filters{gap:.4rem}.data-plan-filters .filter-chip{font-size:.75rem;padding:.5rem .65rem}.provider-readiness-card{padding:.9rem}}

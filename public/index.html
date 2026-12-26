@@ -303,7 +303,50 @@
         <p class="small-note">Load current active data plans returned by VTUAgent. This check does not place orders, charge customers or debit the supplier wallet.</p>
         <button class="btn btn-gold" id="loadDataCatalogue" type="button" disabled>Sign in to view supplier plans</button>
         <p class="small-note" id="dataCatalogueStatus" role="status" aria-live="polite">Sign in to your WhipSub account to request the read-only supplier catalogue.</p>
+        <div class="data-plan-controls" id="dataPlanControls" hidden>
+          <label class="data-plan-search" for="dataPlanSearch">Find a plan
+            <input id="dataPlanSearch" type="search" placeholder="Search network, bundle or plan ID" autocomplete="off" aria-controls="dataCatalogueResults">
+          </label>
+          <div class="data-plan-filters" id="dataPlanFilters" role="group" aria-label="Filter data plans by network"></div>
+          <p class="small-note data-plan-results-count" id="dataPlanResultsCount" role="status" aria-live="polite"></p>
+        </div>
         <div id="dataCatalogueResults" class="data-catalogue-results"></div>
+        <div class="data-plan-empty" id="dataPlanEmpty" role="status" aria-live="polite" hidden>
+          <strong>No matching plans</strong>
+          <p>Try another network or search term.</p>
+        </div>
+      </section>
+      <section class="provider-readiness" aria-labelledby="providerReadinessTitle">
+        <div class="section-heading">
+          <div><span class="eyebrow">SERVICE AVAILABILITY</span><h3 id="providerReadinessTitle">Provider coverage and readiness</h3></div>
+          <span class="section-caption">API documentation is not proof of account activation</span>
+        </div>
+        <div class="provider-readiness-grid">
+          <article class="provider-readiness-card">
+            <span class="provider-readiness-icon" aria-hidden="true">↗</span>
+            <h4>Airtime networks</h4>
+            <p>VTUAgent documents MTN, Glo, Airtel and Etisalat network IDs. 9mobile naming and live account availability still require supplier confirmation.</p>
+            <span class="tag">Readiness: supplier check required</span>
+          </article>
+          <article class="provider-readiness-card">
+            <span class="provider-readiness-icon" aria-hidden="true">▣</span>
+            <h4>TV subscriptions</h4>
+            <p>Documented provider options: DStv, GOtv and StarTimes. Package prices and smartcard verification must be retrieved and tested before activation.</p>
+            <span class="tag">Readiness: not activated</span>
+          </article>
+          <article class="provider-readiness-card">
+            <span class="provider-readiness-icon" aria-hidden="true">ϟ</span>
+            <h4>Electricity bills</h4>
+            <p>Documented discos include KEDCO, AEDC, IBEDC, Ikeja, Eko, PHED, EEDC, JED, KAEDCO and BEDC. Meter verification and account-tier availability are not yet tested.</p>
+            <span class="tag">Readiness: not activated</span>
+          </article>
+          <article class="provider-readiness-card provider-readiness-pending">
+            <span class="provider-readiness-icon" aria-hidden="true">⇄</span>
+            <h4>Airtime to cash</h4>
+            <p>No verified supplier integration is configured for this service. Supplier, legal, fee and payout checks are required. This page collects no bank or phone details.</p>
+            <span class="tag">Readiness: supplier and policy review pending</span>
+          </article>
+        </div>
       </section>
       <div class="service-empty" id="serviceEmpty" role="status" aria-live="polite" aria-atomic="true" hidden>
         <strong>No matching services</strong>
@@ -471,7 +514,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=guest-browse-1"></script>
+<script src="./app.js?v=catalogue-experience-1"></script>
 
 </body>
 </html>

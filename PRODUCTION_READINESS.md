@@ -249,3 +249,10 @@ Production Supabase migration-history/schema/backup review and authorised applic
 ### Run 1 — customer-facing website experience
 - Public, tab-local guest browsing has a 30-minute inactivity expiry and manual end control. It stores only a timestamp in sessionStorage and does not authenticate a user or expose private data.
 - The server-side guest-session system is still not implemented; the guest_sessions table remains inaccessible to browser roles. This UI-only browsing mode is not a substitute for the planned backend guest-session service.
+
+### Run 2 — service catalogue and provider readiness
+- Added searchable data-plan catalogue with network filters and visible filtered-result counts.
+- Frontend now displays the Edge Function's validity-supplied, validity-missing and validity-field-type diagnostics. Supplier-missing validity is never guessed.
+- Added documented provider coverage notes for airtime, TV and electricity, explicitly marked as not activated pending account-tier/provider verification.
+- Airtime-to-cash remains unavailable; no bank or phone details are collected and no payout path was enabled.
+- All catalogue interactions remain read-only; no purchase, wallet debit or payment operation was added.

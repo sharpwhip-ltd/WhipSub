@@ -160,6 +160,13 @@
   const dataCatalogueButton = $("loadDataCatalogue");
   const dataCatalogueStatus = $("dataCatalogueStatus");
   const dataCatalogueResults = $("dataCatalogueResults");
+  const dataPlanControls = $("dataPlanControls");
+  const dataPlanSearch = $("dataPlanSearch");
+  const dataPlanFilters = $("dataPlanFilters");
+  const dataPlanResultsCount = $("dataPlanResultsCount");
+  const dataPlanEmpty = $("dataPlanEmpty");
+  let currentDataPlans = [];
+  let activeDataPlanNetwork = "all";
 
   function setDataCatalogueSession(session) {
     if (!dataCatalogueButton) return;
@@ -167,18 +174,69 @@
     dataCatalogueButton.textContent = session ? "Load live data plans" : "Sign in to view supplier plans";
     if (!session && dataCatalogueStatus) {
       dataCatalogueStatus.textContent = "Sign in to your WhipSub account to request the read-only supplier catalogue.";
+      currentDataPlans = [];
+      activeDataPlanNetwork = "all";
       dataCatalogueResults.replaceChildren();
+      dataPlanFilters.replaceChildren();
+      dataPlanControls.hidden = true;
+      dataPlanEmpty.hidden = true;
+      dataPlanSearch.value = "";
     }
   }
 
-  function renderDataPlans(plans, validitySuppliedCount = null) {
+  function applyDataPlanFilters() {
+    const query = dataPlanSearch.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    dataCatalogueResults.querySelectorAll(".data-plan-item").forEach(item => {
+      const matchesNetwork = activeDataPlanNetwork === "all" || item.dataset.network === activeDataPlanNetwork;
+      const matchesSearch = !query || item.dataset.search.includes(query);
+      const show = matchesNetwork && matchesSearch;
+      item.hidden = !show;
+      if (show) visible += 1;
+    });
+    dataCatalogueResults.querySelectorAll(".data-plan-network").forEach(group => {
+      group.hidden = !group.querySelector(".data-plan-item:not([hidden])");
+    });
+    dataPlanEmpty.hidden = visible !== 0;
+    dataPlanResultsCount.textContent = `Showing ${visible} of ${currentDataPlans.length} active plans`;
+  }
+
+  function renderDataPlanFilters() {
+    dataPlanFilters.replaceChildren();
+    const networks = [...new Set(currentDataPlans.map(plan => String(plan.network || "Other network")))]
+      .sort((a, b) => a.localeCompare(b));
+    const choices = ["all", ...networks];
+    choices.forEach(network => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "filter-chip" + (network === activeDataPlanNetwork ? " active" : "");
+      button.dataset.planNetwork = network;
+      button.setAttribute("aria-pressed", String(network === activeDataPlanNetwork));
+      button.textContent = network === "all" ? `All networks (${currentDataPlans.length})` :
+        `${network} (${currentDataPlans.filter(plan => String(plan.network || "Other network") === network).length})`;
+      button.addEventListener("click", () => {
+        activeDataPlanNetwork = network;
+        renderDataPlanFilters();
+        applyDataPlanFilters();
+      });
+      dataPlanFilters.append(button);
+    });
+  }
+
+  function renderDataPlans(plans, diagnostics = {}) {
+    currentDataPlans = Array.isArray(plans) ? plans : [];
+    activeDataPlanNetwork = "all";
     dataCatalogueResults.replaceChildren();
-    if (!plans.length) {
-      dataCatalogueStatus.textContent = "The supplier connection responded, but no active plans were returned.";
+    dataPlanFilters.replaceChildren();
+    dataPlanSearch.value = "";
+    dataPlanEmpty.hidden = true;
+    if (!currentDataPlans.length) {
+      dataPlanControls.hidden = true;
+      dataCatalogueStatus.textContent = "VTUAgent responded, but no active data plans are currently available for this account.";
       return;
     }
     const groups = new Map();
-    plans.forEach(plan => {
+    currentDataPlans.forEach(plan => {
       const network = String(plan.network || "Other network");
       if (!groups.has(network)) groups.set(network, []);
       groups.get(network).push(plan);
@@ -194,14 +252,18 @@
       networkPlans.forEach(plan => {
         const item = document.createElement("article");
         item.className = "data-plan-item";
+        item.dataset.network = network;
+        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, network].filter(Boolean).join(" ").toLocaleLowerCase();
         const details = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = String(plan.plan_name || plan.name || "Data plan");
         const validity = document.createElement("p");
         const validityText = typeof plan.validity === "string" ? plan.validity.trim() : "";
-        validity.textContent = validityText || "Validity not supplied";
+        validity.className = validityText ? "data-plan-validity" : "data-plan-validity data-plan-validity-missing";
+        validity.textContent = validityText ? `Validity: ${validityText}` : "Validity not supplied by VTUAgent";
         details.append(name, validity);
         const price = document.createElement("strong");
+        price.className = "data-plan-price";
         price.textContent = "₦" + String(plan.price);
         item.append(details, price);
         list.append(item);
@@ -209,9 +271,21 @@
       group.append(list);
       dataCatalogueResults.append(group);
     });
-    const supplied = Number.isInteger(validitySuppliedCount) ? validitySuppliedCount : plans.filter(plan => typeof plan.validity === "string" && plan.validity.trim()).length;
-    const missing = Math.max(0, plans.length - supplied);
-    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${plans.length} active data plans retrieved. Validity available for ${supplied}; not supplied for ${missing}. Missing validity must be confirmed with VTUAgent. Read-only catalogue; purchases remain disabled.`;
+    const supplied = Number.isInteger(diagnostics.validitySuppliedCount)
+      ? diagnostics.validitySuppliedCount
+      : currentDataPlans.filter(plan => typeof plan.validity === "string" && plan.validity.trim()).length;
+    const missing = Number.isInteger(diagnostics.validityMissingCount)
+      ? diagnostics.validityMissingCount
+      : Math.max(0, currentDataPlans.length - supplied);
+    const fieldTypes = diagnostics.validityFieldTypeCounts || {};
+    const typeSummary = ["string", "number", "boolean", "object", "missing"]
+      .filter(type => Number.isInteger(fieldTypes[type]) && fieldTypes[type] > 0)
+      .map(type => `${type}: ${fieldTypes[type]}`)
+      .join(", ");
+    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${currentDataPlans.length} active plans retrieved. Validity supplied for ${supplied}; missing for ${missing}.${typeSummary ? " Validity field types: " + typeSummary + "." : ""} Missing validity is not estimated; confirm it with VTUAgent. Read-only catalogue; purchases remain disabled.`;
+    dataPlanControls.hidden = false;
+    renderDataPlanFilters();
+    applyDataPlanFilters();
   }
 
   if (dataCatalogueButton) {
@@ -240,7 +314,7 @@
           dataCatalogueStatus.textContent = "The supplier returned an unexpected response. No plans have been enabled for purchase.";
           return;
         }
-        renderDataPlans(data.plans, data.validitySuppliedCount);
+        renderDataPlans(data.plans, data);
       } catch {
         dataCatalogueStatus.textContent = "Could not complete the catalogue check. Please sign in again and retry.";
       } finally {
@@ -260,6 +334,7 @@
     });
   }
 
+  dataPlanSearch.addEventListener("input", applyDataPlanFilters);
   serviceSearch.addEventListener("input", filterServices);
   serviceFilters.forEach(button => button.addEventListener("click", () => {
     activeServiceFilter = button.dataset.serviceFilter;

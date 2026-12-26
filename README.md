@@ -215,3 +215,10 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - GitHub Pages deployment run [#51540469467](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51540469467) completed successfully for the merged `main` commit.
 - PR #44 added database guards and regression tests for customer support-ticket input; the support page itself still does not accept tickets or claim an active contact channel.
 - These checks verify repository code in isolated CI and the static Pages deployment only. They do not apply production migrations, deploy/attest Supabase Edge Functions, or activate payments, supplier purchases, customer funds, refunds or payouts.
+
+## Service catalogue — Run 2
+- The authenticated VTUAgent data-plan view supports search by network, plan name and plan ID, plus network filters and visible result counts.
+- The UI displays supplier-provided validity and explicit diagnostic counts/types. Missing validity is not inferred or fabricated.
+- Airtime, TV and electricity provider coverage is labelled as documented API capability only; account-tier availability and service activation remain unverified.
+- Airtime-to-cash remains unavailable until a supplier, legal/policy review and secure payout process are approved. No bank or phone details are collected by this preview.
+- All supplier catalogue functions remain read-only. No purchase endpoint, wallet debit or customer charge is invoked.
