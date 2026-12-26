@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(path, "utf8");
 const html = read("public/index.html");
+const app = read("public/app.js");
 const config = read("public/config.js");
 const css = read("public/styles.css");
 const compatCss = read("public/whipsub-compat.css");
@@ -84,7 +85,6 @@ assert.match(readiness, /PR #47 workflow run/i);
 assert.match(readiness, /atomic, service-role-only function now consumes a server-verified/i);
 
 // Consequential customer security/account actions use the app-owned accessible dialog.
-const app = read("public/app.js");
 assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription"'));
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
