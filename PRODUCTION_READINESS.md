@@ -1,6 +1,14 @@
 # WhipSub production readiness and release gates
 
-**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY.** The current customer-facing website is deployed at https://sharpwhip-ltd.github.io/WhipSub/ (PR #18's Pages deployment run [#27](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49718378982) and the subsequent documentation-only PR #19 Pages run [#28](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/49719030975) both completed successfully; later PR #20–#22 changes are documentation/database-test changes and do not deploy Edge Functions). The merged release adds discoverable Owner login, a four-step illustrated customer journey, 16 custom service icons and an explicit homepage notice that purchases, wallet funding and withdrawals are not active. The static deployment does not activate payments, wallets, supplier fulfilment or withdrawals. This document separates deployed website capabilities from work requiring external providers, production infrastructure or hands-on verification.
+**Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY (2026-12-26).**
+
+- Latest verified code commit before this documentation refresh: `0bb6e412db2855cd50416ecc084a720b683c25ec`. GitHub Pages deployment #99 and development checks #390 both completed successfully; validation and isolated database tests passed. The release-boundary assertion was corrected and is now green.
+- Customer support ticket submission is implemented for signed-in, email-verified customers. Customers can read their own recent tickets. The private staff support queue is MFA/AAL2-gated and read-only; staff replies are not implemented. Production currently has zero provisioned staff accounts and zero tickets.
+- The read-only VTUAgent catalogue remains the only supplier integration. Validity diagnostics report supplied/missing values; missing durations are never inferred. The actual supplier response still needs confirmation through safe diagnostics.
+- Verified production database changes include customer receipt schema/guard, owner notifications, financial ledger structures, referral-code support, support-ticket controls and security hardening. Production migration tracking could not be reconciled, so do not assume every repository migration is applied.
+- Payment collection, checkout, wallet funding, supplier purchases/fulfilment, refunds, airtime-to-cash and withdrawals remain disabled. Order creation, payment webhook and admin-order functions remain fail-closed placeholders. Payout-account access remains blocked pending encryption and managed key lifecycle.
+
+This document separates repository/CI evidence, deployed static website functionality, production database changes and external provider approval. A green GitHub workflow is not production financial approval. Do not accept customer funds or enable money movement until every applicable gate below is independently verified and authorised by the adult account holder.
 
 ## Completed and deployed website foundation
 
