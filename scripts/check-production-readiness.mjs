@@ -89,7 +89,7 @@ assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actio
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
 assert.ok(html.includes('href="./whipsub-compat.css?v=guest-browse-1"'));
-assert.ok(html.includes('src="./app.js?v=pwa-install-1"'));
+assert.ok(html.includes('src="./app.js?v=pwa-update-1"'));
 assert.ok(html.includes('id="dataPlanControls"'));
 assert.ok(html.includes('id="dataPlanSearch"'));
 assert.ok(html.includes('id="dataPlanFilters"'));
@@ -118,6 +118,7 @@ assert.ok(html.includes('id="connectionNotice"'));
 assert.ok(html.includes('id="pwaInstallStatus"'));
 assert.ok(html.includes('id="pwaUpdateNotice"'));
 assert.ok(html.includes('id="pwaUpdateReload"'));
+assert.ok(html.includes("A WhipSub update is ready."));
 assert.ok(app.includes("beforeinstallprompt"));
 assert.ok(app.includes("Add to Home screen"));
 assert.ok(app.includes('addEventListener("online", updateConnectionNotice)'));
@@ -126,9 +127,10 @@ assert.ok(app.includes('addEventListener("appinstalled"'));
 assert.ok(app.includes('addEventListener("controllerchange"'));
 assert.ok(app.includes('if (!hadController || updateNoticeShown) return;'));
 assert.ok(app.includes("window.location.reload()"));
+assert.ok(app.includes("const hadController = Boolean(navigator.serviceWorker.controller)"));
 assert.ok(html.includes("A WhipSub update is ready."));
 const pwaWorkerSource = read("public/sw.js");
-assert.ok(pwaWorkerSource.includes("whipsub-shell-v13"));
+assert.ok(pwaWorkerSource.includes("whipsub-shell-v14"));
 assert.ok(pwaWorkerSource.includes("Dynamic same-origin pages and API responses may contain private data: never cache them"));
 
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");

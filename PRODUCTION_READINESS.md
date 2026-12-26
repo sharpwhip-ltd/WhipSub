@@ -289,3 +289,13 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - Extended the production-readiness contract to check the update notice, controller-change handling, first-install suppression and explicit refresh action.
 
 **Run 5 boundary:** this improves static-app update handling only. It does not change authentication, private-data caching, supplier access, checkout, payments, wallet funding, refunds or withdrawals. Real-device install/update testing remains required before production launch.
+
+
+## Run 6 — PWA update contract repair (2026-12-26)
+
+- Reconciled the production-readiness test with Run 5's actual frontend asset version (`pwa-update-1`) and service-worker cache (`whipsub-shell-v14`).
+- Added explicit checks for the visible update message and first-controller detection, which prevents a false update prompt on initial install.
+- Run 5's Pages deployment succeeded, but its development validation failed because the readiness test still expected Run 4's older asset/cache identifiers. The database-test job passed.
+- This run changes the validation contract and release notes only; it does not alter customer data, authentication, provider access or financial operations.
+
+**Run 6 boundary:** validation alignment only. Live checkout, customer funds, supplier purchases, refunds and withdrawals remain disabled.
