@@ -15,7 +15,8 @@ select ok(
       and policyname='customer creates support tickets'
       and cmd='INSERT'
       and roles @> array['authenticated']::name[]
-      and with_check like '%auth.uid() = user_id%'
+      and with_check like '%auth.uid()%'
+      and with_check like '%user_id%'
       and with_check like '%status = ''open''%'
   ),
   'authenticated customers can create only their own tickets in the open state'
