@@ -22,7 +22,15 @@ assert.match(
   frontend,
   /const validityText = typeof plan\.validity === "string" \? plan\.validity\.trim\(\) : ""/
 );
-assert.match(frontend, /validity\.textContent = validityText \|\| "Validity not supplied"/);
+assert.ok(
+  frontend.includes('validity.textContent = validityText ? `Validity: ${validityText}` : "Validity not supplied by VTUAgent";'),
+  "supplier-provided validity must be labelled; missing values must remain explicit"
+);
+assert.match(frontend, /diagnostics\.validityMissingCount/);
+assert.match(frontend, /diagnostics\.validityFieldTypeCounts/);
+assert.match(frontend, /Missing validity is not estimated/);
+assert.match(frontend, /function applyDataPlanFilters\(\)/);
+assert.match(frontend, /function renderDataPlanFilters\(\)/);
 assert.match(
   frontend,
   /plans\.filter\(plan => typeof plan\.validity === "string" && plan\.validity\.trim\(\)\)/
