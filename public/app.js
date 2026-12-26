@@ -759,6 +759,116 @@
     renderOwnerNotifications(notifications || []);
   }
 
+  let supportTicketRequest = 0;
+
+  function renderSupportTickets(tickets) {
+    const list = $("supportTicketList");
+    const history = $("supportTicketHistory");
+    list.replaceChildren();
+    if (!tickets.length) {
+      const empty = document.createElement("p");
+      empty.className = "small-note";
+      empty.textContent = "You have not submitted any support requests yet.";
+      list.append(empty);
+      history.hidden = false;
+      return;
+    }
+    tickets.forEach(ticket => {
+      const card = document.createElement("article");
+      card.className = "support-ticket-card";
+      const heading = document.createElement("div");
+      heading.className = "support-ticket-heading";
+      const subject = document.createElement("strong");
+      subject.textContent = ticket.subject;
+      const status = document.createElement("span");
+      status.className = "tag";
+      status.textContent = ticket.status === "open" ? "Open" : String(ticket.status || "Submitted");
+      heading.append(subject, status);
+      const body = document.createElement("p");
+      body.textContent = ticket.message;
+      const date = document.createElement("small");
+      date.textContent = "Submitted " + displayDate(ticket.created_at);
+      card.append(heading, body, date);
+      list.append(card);
+    });
+    history.hidden = false;
+  }
+
+  async function loadSupportTickets(session, verified = false) {
+    const requestId = ++supportTicketRequest;
+    const form = $("supportTicketForm");
+    const signIn = $("supportTicketSignIn");
+    const status = $("supportTicketStatus");
+    const history = $("supportTicketHistory");
+    if (!session || !verified || !client) {
+      form.hidden = true;
+      history.hidden = true;
+      signIn.hidden = false;
+      status.textContent = session
+        ? "Verify your email address before submitting a support request."
+        : "Sign in and verify your email to contact support.";
+      return;
+    }
+    signIn.hidden = true;
+    form.hidden = false;
+    status.textContent = "Your support requests are private to your account.";
+    let result;
+    try {
+      result = await client.from("support_tickets")
+        .select("subject,message,status,created_at")
+        .order("created_at", { ascending: false }).limit(10);
+    } catch {
+      if (requestId !== supportTicketRequest) return;
+      history.hidden = true;
+      status.textContent = "Your support history could not be loaded. You can still submit a new request.";
+      return;
+    }
+    if (requestId !== supportTicketRequest) return;
+    if (result.error) {
+      history.hidden = true;
+      status.textContent = "Your support history is temporarily unavailable. Please try again later.";
+      return;
+    }
+    renderSupportTickets(result.data || []);
+  }
+
+  $("supportTicketSignIn").addEventListener("click", () => openAuth("login"));
+  $("supportTicketForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const subject = $("supportTicketSubject").value.trim();
+    const ticketMessage = $("supportTicketMessage").value.trim();
+    const button = $("submitSupportTicket");
+    if (subject.length < 3 || subject.length > 120 || ticketMessage.length < 10 || ticketMessage.length > 4000) {
+      $("supportTicketStatus").textContent = "Enter a subject of 3–120 characters and a message of 10–4,000 characters.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    $("supportTicketStatus").textContent = "Checking your verified account…";
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw new Error("Please sign in again before contacting support.");
+      const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
+      if (!verified) throw new Error("Verify your email address before submitting a support request.");
+      const { error } = await client.from("support_tickets").insert({
+        user_id: session.user.id,
+        subject,
+        message: ticketMessage,
+        status: "open"
+      });
+      if (error) throw new Error("Your request could not be submitted. Please refresh and try again.");
+      $("supportTicketSubject").value = "";
+      $("supportTicketMessage").value = "";
+      $("supportTicketStatus").textContent = "Your support request has been submitted.";
+      await loadSupportTickets(session, true);
+    } catch (error) {
+      $("supportTicketStatus").textContent = error.message || "Your support request could not be submitted.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send support request";
+    }
+  });
+
   async function refreshSession() {
     const requestId = ++sessionRequest;
     $("referralArea").hidden = true;
@@ -774,6 +884,7 @@
       $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
+      await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
       return;
     }
@@ -878,6 +989,7 @@
       else if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
+      await loadSupportTickets(session, verified);
       await loadOwnerDashboard(session);
     } else {
       setDataCatalogueSession(null);
@@ -896,6 +1008,7 @@
       $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
+      await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
     }
   }
