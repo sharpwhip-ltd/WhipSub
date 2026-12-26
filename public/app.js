@@ -1576,6 +1576,21 @@
   });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    const updateNotice = $("pwaUpdateNotice");
+    const updateReload = $("pwaUpdateReload");
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let updateNoticeShown = false;
+
+    // Keep an open page stable after an update; let the visitor choose when to refresh.
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || updateNoticeShown) return;
+      updateNoticeShown = true;
+      if (updateNotice) updateNotice.hidden = false;
+    });
+
+    if (updateReload) updateReload.addEventListener("click", () => window.location.reload());
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
   }
 })();

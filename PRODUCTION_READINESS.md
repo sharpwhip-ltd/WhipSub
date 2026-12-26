@@ -278,3 +278,14 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - Extended the production-readiness contract to check the install controls, fallback guidance, connection listeners and private-data cache boundary.
 
 **Run 4 release boundary:** PWA installation and public-shell offline fallback only. No offline transactions, payments, private account data or supplier operations are enabled.
+
+
+## Run 5 — controlled PWA update experience (2026-12-26)
+
+- Added an accessible update notice when an already-installed service worker is replaced and takes control of an open page.
+- The page does not force an automatic reload during an active session. The visitor chooses **Refresh WhipSub** to load the newly deployed application shell.
+- First-time service-worker control does not show a false update message.
+- Bumped the public shell cache to `whipsub-shell-v14` and the application script version so browsers request the updated frontend.
+- Extended the production-readiness contract to check the update notice, controller-change handling, first-install suppression and explicit refresh action.
+
+**Run 5 boundary:** this improves static-app update handling only. It does not change authentication, private-data caching, supplier access, checkout, payments, wallet funding, refunds or withdrawals. Real-device install/update testing remains required before production launch.
