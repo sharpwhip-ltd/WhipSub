@@ -371,13 +371,27 @@
     </section>
 
     <section class="support-section" id="support">
-      <div>
-        <span class="eyebrow">WE'RE BUILDING FOR YOU</span>
+      <div class="support-content">
+        <span class="eyebrow">WHIPSUB CUSTOMER CARE</span>
         <h2>Need a hand?</h2>
-        <p>Customer support and order assistance will be provided as the platform is completed. No verified support channel is accepting requests yet.</p>
+        <p>Signed-in customers with verified email addresses can send a support request here. Never include passwords, one-time codes, PINs or banking credentials.</p>
+        <p id="supportTicketStatus" class="small-note" role="status" aria-live="polite">Sign in and verify your email to contact support.</p>
+        <form id="supportTicketForm" class="support-ticket-form" hidden>
+          <label for="supportTicketSubject">What do you need help with?</label>
+          <input id="supportTicketSubject" name="subject" type="text" minlength="3" maxlength="120" autocomplete="off" required>
+          <label for="supportTicketMessage">Describe the issue</label>
+          <textarea id="supportTicketMessage" name="message" minlength="10" maxlength="4000" rows="5" required></textarea>
+          <p class="small-note">Do not share passwords, OTPs, payment PINs, card details or full bank-account information.</p>
+          <button id="submitSupportTicket" class="btn btn-primary" type="submit">Send support request</button>
+        </form>
+        <div id="supportTicketHistory" class="support-ticket-history" hidden>
+          <h3>Your recent requests</h3>
+          <div id="supportTicketList"></div>
+        </div>
+        <button id="supportTicketSignIn" class="btn btn-outline" type="button">Sign in to contact support</button>
         <a class="btn btn-outline" href="./support.html">Visit Help Centre</a>
       </div>
-      <span class="support-symbol">W</span>
+      <span class="support-symbol" aria-hidden="true">W</span>
     </section>
 
     <footer class="page-footer">
