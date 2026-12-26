@@ -128,6 +128,9 @@ jobs:
       - name: Check customer-facing trust and availability
         run: node scripts/check-customer-trust-contract.mjs
 
+      - name: Check support form limits, accessible counters and duplicate-submit guard
+        run: node scripts/check-support-form-contract.mjs
+
       - name: Check supplier adapter safety contract
         run: node scripts/check-supplier-adapter-contract.mjs
       - name: Check provider integration readiness and selected supplier

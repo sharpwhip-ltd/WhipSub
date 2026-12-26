@@ -462,10 +462,12 @@
         <p id="supportTicketStatus" class="small-note" role="status" aria-live="polite">Sign in and verify your email to contact support.</p>
         <form id="supportTicketForm" class="support-ticket-form" hidden>
           <label for="supportTicketSubject">What do you need help with?</label>
-          <input id="supportTicketSubject" name="subject" type="text" minlength="3" maxlength="120" autocomplete="off" required>
+          <input id="supportTicketSubject" name="subject" type="text" minlength="3" maxlength="120" autocomplete="off" aria-describedby="supportSubjectCount" required>
+          <p class="support-character-count" id="supportSubjectCount" aria-live="polite">0 / 120 characters</p>
           <label for="supportTicketMessage">Describe the issue</label>
-          <textarea id="supportTicketMessage" name="message" minlength="10" maxlength="4000" rows="5" required></textarea>
-          <p class="small-note">Do not share passwords, OTPs, payment PINs, card details or full bank-account information.</p>
+          <textarea id="supportTicketMessage" name="message" minlength="10" maxlength="4000" rows="5" autocomplete="off" aria-describedby="supportMessageCount" required></textarea>
+          <p class="support-character-count" id="supportMessageCount" aria-live="polite">0 / 4,000 characters</p>
+          <p class="small-note">Do not share passwords, OTPs, payment PINs, card details or full bank-account information. Share only the information needed to explain the issue.</p>
           <button id="submitSupportTicket" class="btn btn-primary" type="submit">Send support request</button>
         </form>
         <div id="supportTicketHistory" class="support-ticket-history" hidden>

@@ -1040,9 +1040,24 @@
     renderSupportTickets(result.data || []);
   }
 
+  function updateSupportCharacterCount(inputId, outputId, maximum) {
+    const input = $(inputId);
+    const output = $(outputId);
+    const update = () => {
+      output.textContent = input.value.length.toLocaleString() + " / " + maximum.toLocaleString() + " characters";
+    };
+    input.addEventListener("input", update);
+    update();
+  }
+
+  updateSupportCharacterCount("supportTicketSubject", "supportSubjectCount", 120);
+  updateSupportCharacterCount("supportTicketMessage", "supportMessageCount", 4000);
+
+  let supportTicketSubmitting = false;
   $("supportTicketSignIn").addEventListener("click", () => openAuth("login"));
   $("supportTicketForm").addEventListener("submit", async event => {
     event.preventDefault();
+    if (supportTicketSubmitting) return;
     const subject = $("supportTicketSubject").value.trim();
     const ticketMessage = $("supportTicketMessage").value.trim();
     const button = $("submitSupportTicket");
@@ -1050,6 +1065,7 @@
       $("supportTicketStatus").textContent = "Enter a subject of 3–120 characters and a message of 10–4,000 characters.";
       return;
     }
+    supportTicketSubmitting = true;
     button.disabled = true;
     button.textContent = "Sending…";
     $("supportTicketStatus").textContent = "Checking your verified account…";
@@ -1067,11 +1083,14 @@
       if (error) throw new Error("Your request could not be submitted. Please refresh and try again.");
       $("supportTicketSubject").value = "";
       $("supportTicketMessage").value = "";
+      $("supportSubjectCount").textContent = "0 / 120 characters";
+      $("supportMessageCount").textContent = "0 / 4,000 characters";
       $("supportTicketStatus").textContent = "Your support request has been submitted.";
       await loadSupportTickets(session, true);
     } catch (error) {
       $("supportTicketStatus").textContent = error.message || "Your support request could not be submitted.";
     } finally {
+      supportTicketSubmitting = false;
       button.disabled = false;
       button.textContent = "Send support request";
     }

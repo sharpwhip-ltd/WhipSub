@@ -311,3 +311,16 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - No database migration, provider deployment, secret change, customer-data access, payment integration or money-movement capability was added.
 
 **Run 7 boundary:** public information and automated disclosure checks only. No live checkout, customer funds, supplier purchases, refunds or withdrawals are enabled.
+
+
+## Run 8 — support form clarity and submission guard (2026-12-26)
+
+- Added live character counts for the 120-character subject and 4,000-character message limits.
+- Connected each count to its field with accessible polite announcements for screen-reader users.
+- Added a client-side duplicate-submit lock in addition to the disabled submit button, preventing rapid repeated event submissions while a request is pending.
+- Reset the counters only after a successful ticket submission; failed submissions retain the customer's text for correction/retry.
+- Repeated the warning not to include passwords, one-time codes, payment PINs, card details or full bank-account information.
+- Added a dedicated CI contract for the field limits, accessibility references, counter wiring, success reset and submit lock.
+- No support backend, database schema, staff reply workflow, payment operation or customer-data access policy was changed.
+
+**Run 8 boundary:** support-form usability and duplicate-submit protection only. Customer support remains limited to the existing authenticated, email-verified private ticket path; staffed replies and public contact channels are not represented as active.

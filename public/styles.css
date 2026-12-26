@@ -728,6 +728,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: var(--surface);
 }
 .support-ticket-form label { margin: 4px 0 0; }
+.support-character-count { margin: -6px 0 2px; color: var(--muted); font-size: .78rem; text-align: right; }
 .support-ticket-form input,
 .support-ticket-form textarea {
   display: block;
