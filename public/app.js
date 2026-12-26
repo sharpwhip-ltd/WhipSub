@@ -123,7 +123,8 @@
       dataCatalogueResults.append(group);
     });
     const supplied = Number.isInteger(validitySuppliedCount) ? validitySuppliedCount : plans.filter(plan => typeof plan.validity === "string" && plan.validity.trim()).length;
-    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${plans.length} active data plans retrieved; validity supplied for ${supplied}. Read-only catalogue; purchases remain disabled.`;
+    const missing = Math.max(0, plans.length - supplied);
+    dataCatalogueStatus.textContent = `Connected to VTUAgent. ${plans.length} active data plans retrieved. Validity available for ${supplied}; not supplied for ${missing}. Missing validity must be confirmed with VTUAgent. Read-only catalogue; purchases remain disabled.`;
   }
 
   if (dataCatalogueButton) {
