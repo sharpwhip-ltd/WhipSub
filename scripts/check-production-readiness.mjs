@@ -77,7 +77,7 @@ assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actio
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
 assert.ok(html.includes('href="./whipsub-compat.css?v=accessible-confirmation-1"'));
-assert.ok(html.includes('src="./app.js?v=verified-catalogue-1"'));
+assert.ok(html.includes('src="./app.js?v=verified-catalogue-2"'));
 assert.ok(compatCss.includes("#actionConfirmDialog") && compatCss.includes(".action-confirm-actions"));
 assert.ok(app.includes('function confirmAction({ title, description, confirmLabel = "Continue" })'));
 assert.ok(app.includes("dialog.showModal()"));
