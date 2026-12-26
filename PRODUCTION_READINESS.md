@@ -324,3 +324,15 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - No support backend, database schema, staff reply workflow, payment operation or customer-data access policy was changed.
 
 **Run 8 boundary:** support-form usability and duplicate-submit protection only. Customer support remains limited to the existing authenticated, email-verified private ticket path; staffed replies and public contact channels are not represented as active.
+
+
+## Run 9 — public account-safety guidance (2026-12-26)
+
+- Added a static Account Safety page with practical guidance for protecting passwords, verification links, one-time codes, payment PINs and recovery codes.
+- Published the exact official WhipSub website address and warnings about lookalike links, unofficial social accounts, unknown app installs and impersonation.
+- Repeated the current release boundary: checkout, wallet funding, supplier purchases and withdrawals are disabled; visitors must not transfer money to anyone claiming to activate them.
+- Linked Account Safety from the homepage footer, Help Centre and public service-status page.
+- Added automated assertions for the page's no-script/no-network policy, safety disclosures and navigation; added a deployment-time static-page gate.
+- No account data, support-ticket content, secrets, provider settings, database schema, payment operation or money-movement capability was changed.
+
+**Run 9 boundary:** public, static safety information only. This does not constitute legal policy approval, verified customer support staffing or financial-service activation.

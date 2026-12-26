@@ -30,6 +30,7 @@ jobs:
       - name: Validate frontend files
         run: |
           test -s public/index.html
+          test -s public/security.html
           test -s public/whipsub-compat.css
           node --check public/app.js
           node --check public/sw.js
@@ -83,6 +84,10 @@ jobs:
           const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
           if (!csp || !csp[1].includes("default-src 'self'") || !csp[1].includes("object-src 'none'") || !csp[1].includes("base-uri 'self'") || !csp[1].includes("https://cdn.jsdelivr.net") || !csp[1].includes("https://kymzqwnhviwouggtuilc.supabase.co")) {
             throw new Error('Frontend must declare a restrictive Content Security Policy for its documented runtime dependencies');
+          }
+          const safety = fs.readFileSync('public/security.html', 'utf8');
+          if (!safety.includes("script-src 'none'; connect-src 'none'") || !safety.includes("WhipSub payments and purchases are not active") || !safety.includes("https://sharpwhip-ltd.github.io/WhipSub/")) {
+            throw new Error('Public account-safety page must be static, identify the official site and preserve the no-payment warning');
           }
           if (!html.includes('name="referrer" content="strict-origin-when-cross-origin"')) {
             throw new Error('Frontend referrer policy is missing');

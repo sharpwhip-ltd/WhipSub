@@ -21,3 +21,14 @@ assert.match(status, /<main[^>]*id="mainContent"/, "status page must provide a m
 assert.match(home, /href="\.\/status\.html">Service status<\/a>/, "homepage must link to the status page");
 assert.doesNotMatch(status, /<form\b|mailto:|tel:/i, "status page must not imply unconfigured support or transaction actions");
 console.log("WhipSub public service-status accuracy and release-boundary contract passed.");
+
+const safety = read("public/security.html");
+assert.ok(safety.includes("WhipSub payments and purchases are not active"));
+assert.ok(safety.includes("Never share your password, email verification link, one-time code, payment PIN or recovery code"));
+assert.ok(safety.includes("https://sharpwhip-ltd.github.io/WhipSub/"));
+assert.ok(safety.includes("script-src 'none'; connect-src 'none'"));
+assert.ok(safety.includes("Do not transfer money to a person or account claiming they can activate your wallet"));
+assert.ok(home.includes('href="./security.html">Account safety</a>'));
+assert.ok(status.includes('href="./security.html">Account safety</a>'));
+assert.ok(read("public/support.html").includes('href="./security.html">Account safety</a>'));
+console.log("WhipSub account-safety disclosure and navigation contract passed.");

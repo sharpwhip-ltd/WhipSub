@@ -98,7 +98,7 @@ jobs:
       - name: Check static-page local links and anchors
         run: node scripts/check-static-links.mjs
 
-      - name: Check public service-status accuracy and release boundary
+      - name: Check public service status, account safety and release boundary
         run: node scripts/check-service-status-contract.mjs
 
       - name: Check customer authentication safety contract
