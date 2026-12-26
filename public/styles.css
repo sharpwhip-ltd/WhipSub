@@ -714,3 +714,51 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .account-profile-form label{display:grid;gap:7px;color:var(--text-muted,#b8b8b8);font-size:.88rem}
 .account-profile-form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(212,175,105,.28);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;font:inherit}
 .account-deletion{margin-top:14px}
+
+
+/* Authenticated customer support requests */
+.support-content { width: min(100%, 680px); }
+.support-ticket-form {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.support-ticket-form label { margin: 4px 0 0; }
+.support-ticket-form input,
+.support-ticket-form textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #45454a;
+  border-radius: 8px;
+  background: #0c0d10;
+  color: white;
+  font: inherit;
+}
+.support-ticket-form textarea { resize: vertical; min-height: 120px; }
+.support-ticket-history { margin-top: 24px; }
+.support-ticket-history h3 { margin-bottom: 12px; }
+.support-ticket-card {
+  margin: 10px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.support-ticket-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.support-ticket-card p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-ticket-card small { color: var(--muted); }
+#supportTicketSignIn { margin: 12px 8px 0 0; }
+@media (max-width: 560px) {
+  .support-ticket-form { padding: 14px; }
+  .support-ticket-heading { align-items: flex-start; flex-direction: column; }
+}
