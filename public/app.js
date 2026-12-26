@@ -576,6 +576,9 @@
     panel.hidden = true;
     nav.hidden = true;
     $("ownerFinancialArea").hidden = true;
+    $("ownerSupportQueue").hidden = true;
+    $("ownerSupportQueueList").replaceChildren();
+    $("ownerSupportQueueStatus").textContent = "Checking support access…";
     $("ownerRevenue").textContent = "—";
     $("ownerRefunds").textContent = "—";
     $("ownerCosts").textContent = "—";
@@ -611,8 +614,8 @@
       $("accountMessage").textContent = "Owner access could not be verified. Refresh the page and try again.";
       return;
     }
-    if (!roleRow || roleRow.role !== "owner") {
-      $("accountMessage").textContent = "This account is not the authorised WhipSub owner account. Owner workspace access is restricted to the single designated owner.";
+    if (!roleRow || !["owner", "admin", "support", "finance"].includes(roleRow.role)) {
+      $("accountMessage").textContent = "This account is not an authorised WhipSub staff account. The private workspace is restricted to approved staff.";
       return;
     }
 
@@ -735,7 +738,49 @@
         });
       }
     } else {
-      $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access. Financial reports are limited to the designated owner account.";
+      $("ownerDashboardStatus").textContent = "Authorised " + roleRow.role + " access with verified multi-factor authentication. Financial reports are limited to the designated owner account.";
+    }
+
+    if (["owner", "admin", "support"].includes(roleRow.role)) {
+      $("ownerSupportQueue").hidden = false;
+      $("ownerSupportQueueStatus").textContent = "Loading customer support requests…";
+      let supportResult;
+      try {
+        supportResult = await client.from("support_tickets")
+          .select("subject,message,status,created_at")
+          .order("created_at", { ascending: false }).limit(30);
+      } catch {
+        if (requestId !== ownerRequest) return;
+        $("ownerSupportQueueStatus").textContent = "Support requests could not be reached.";
+        $("ownerSupportQueueList").replaceChildren();
+        supportResult = { error: true };
+      }
+      if (requestId !== ownerRequest) return;
+      if (supportResult.error) {
+        $("ownerSupportQueueStatus").textContent = "Support requests could not be loaded. Refresh and try again.";
+      } else {
+        const tickets = supportResult.data || [];
+        $("ownerSupportQueueStatus").textContent = tickets.length
+          ? tickets.length + " recent support request(s). This queue is read-only."
+          : "No customer support requests have been submitted.";
+        const list = $("ownerSupportQueueList");
+        list.replaceChildren();
+        tickets.forEach(ticket => {
+          const card = document.createElement("article");
+          card.className = "owner-notification-card";
+          const title = document.createElement("strong");
+          title.textContent = ticket.subject;
+          const state = document.createElement("span");
+          state.className = "tag";
+          state.textContent = ticket.status === "open" ? "Open" : String(ticket.status || "Submitted");
+          const body = document.createElement("p");
+          body.textContent = ticket.message;
+          const date = document.createElement("small");
+          date.textContent = "Submitted " + displayDate(ticket.created_at);
+          card.append(title, state, body, date);
+          list.append(card);
+        });
+      }
     }
 
     let notificationResult;
