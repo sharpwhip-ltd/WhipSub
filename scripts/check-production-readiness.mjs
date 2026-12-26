@@ -41,12 +41,12 @@ assert.match(html, /id="guestBrowsePanel"/);
 assert.match(html, /id="startGuestBrowse"/);
 assert.match(html, /id="endGuestBrowse"/);
 assert.match(html, /30 minutes of inactivity/i);
-assert.match(app, /guestIdleLimitMs = 30 \\* 60 \\* 1000/);
-assert.match(app, /sessionStorage\\.setItem\\(guestSessionKey/);
-assert.match(app, /sessionStorage\\.removeItem\\(guestSessionKey/);
-assert.match(app, /clearGuestBrowse\\(\\)/);
+assert.ok(app.includes("const guestIdleLimitMs = 30 * 60 * 1000"));
+assert.ok(app.includes("sessionStorage.setItem(guestSessionKey"));
+assert.ok(app.includes("sessionStorage.removeItem(guestSessionKey"));
+assert.ok(app.includes("clearGuestBrowse("));
 assert.match(html, /does not unlock supplier plans, account data, saved orders, wallet functions or purchases/i);
-assert.match(compatCss, /\\.guest-browse-panel/);
+assert.ok(compatCss.includes(".guest-browse-panel"));
 assert.match(read("public/sw.js"), /whipsub-shell-v11/);
 assert.match(compatCss, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.mobile-nav\{display:flex\}/i);
 for (const id of ["authOpen", "heroAuth", "accountSignIn", "authDialog", "authForm"]) {

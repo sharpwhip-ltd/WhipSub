@@ -1131,13 +1131,13 @@
       await loadOwnerDashboard(session);
     } else {
       setDataCatalogueSession(null);
-      renderGuestBrowse();
       $("accountState").textContent = "You are not signed in.";
       $("accountEmail").textContent = "Sign in to view your account email.";
       $("accountVerification").textContent = "Email verification is required for a complete account.";
       $("accountResendVerification").hidden = true;
       $("signOut").hidden = true;
       $("accountSignIn").hidden = false;
+      renderGuestBrowse();
       $("profileForm").hidden = true;
       $("requestAccountDeletion").hidden = true;
       $("referralArea").hidden = true;
