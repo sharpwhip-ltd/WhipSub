@@ -113,6 +113,9 @@ jobs:
       - name: Check Edge Function fail-closed controls
         run: node scripts/check-edge-function-contract.mjs
 
+      - name: Check payment and wallet foundation release boundary
+        run: node scripts/check-payment-wallet-foundation.mjs
+
       - name: Check production release boundary
         run: node scripts/check-production-readiness.mjs
 

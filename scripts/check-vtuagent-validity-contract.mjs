@@ -33,7 +33,7 @@ assert.match(frontend, /function applyDataPlanFilters\(\)/);
 assert.match(frontend, /function renderDataPlanFilters\(\)/);
 assert.match(
   frontend,
-  /plans\.filter\(plan => typeof plan\.validity === "string" && plan\.validity\.trim\(\)\)/
+  /currentDataPlans\\.filter\\(plan => typeof plan\\.validity === "string" && plan\\.validity\\.trim\\(\\)\\)//
 );
 assert.match(frontend, /Read-only catalogue; purchases remain disabled/);
 

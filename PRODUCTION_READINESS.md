@@ -256,3 +256,14 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - Added documented provider coverage notes for airtime, TV and electricity, explicitly marked as not activated pending account-tier/provider verification.
 - Airtime-to-cash remains unavailable; no bank or phone details are collected and no payout path was enabled.
 - All catalogue interactions remain read-only; no purchase, wallet debit or payment operation was added.
+
+
+## Run 3 — payment and wallet foundation checkpoint (2026-12-26)
+
+- Added a repository contract test for wallet constraints, unique ledger references, idempotent/append-only journal controls, provider-event deduplication, order-reference guards and finance-operation settlement gates.
+- The wallet remains visibly inactive; funding and withdrawals remain disabled. The three financial Edge Function placeholders remain fail-closed and are not deployed in the current production Edge Function list.
+- Production schema inspection found RLS on wallet, wallet-ledger, order and journal tables, with anonymous reads and customer writes denied and authenticated reads constrained by owner-only policies.
+- Production migration history currently reports 12 entries while the repository contains additional order-verification/provider-event migrations. Production migration parity is not established; do not apply migrations until the adult project operator has reviewed a verified backup and reconciled schema/history.
+- This run does not implement or activate payment initiation, signed webhooks, wallet credits/debits, supplier purchases, refunds or payouts. See `PAYMENT_WALLET_FOUNDATION.md`.
+
+**Run 3 release decision: safe foundation and repository checks only; no live checkout, no customer funds, no wallet money movement, no supplier purchases, no refunds and no withdrawals.**
