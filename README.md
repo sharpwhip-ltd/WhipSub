@@ -71,6 +71,10 @@ Historical deployment note: the Pages workflow was updated to grant `actions: re
 A GitHub Actions workflow checks JavaScript syntax, migration safeguards, finance-operation controls, reconciliation view, protected dashboard data connections, owner-summary columns, pgTAP assertion-count consistency and the 16-card catalogue. A separate CI job starts a disposable local Supabase stack, applies all migrations from scratch and runs pgTAP; this does not touch the connected production Supabase project and does not deploy the branch to the live site. Do not treat the static validation job alone as proof that migrations execute successfully. Review the current 20-migration set and production migration history before any authorised production application; do not assume local CI has changed production. Do not rerun the core migration. See `DEPLOYMENT_CHECKLIST.md` before launch.
 
 
+## Guest browsing experience
+- The public site includes a tab-local, 30-minute inactivity guest-browsing convenience. It stores only an expiry timestamp in session storage, can be ended manually, and expires when the tab's guest timer elapses.
+- Guest browsing is not an authenticated Supabase session and grants no access to supplier plans, customer data, orders, wallets, support submission, purchases or other private actions. The server-side guest-session system remains unimplemented and the `guest_sessions` table remains locked.
+
 ## Customer account and support experience
 - Customer account overview displays the signed-in state, email address, email-verification status, and profile name where available. Customers can request a verification email through Supabase Auth without exposing privileged credentials.
 - Receipt history includes a manual refresh control and continues to show only trusted receipts created after verified payment and supplier delivery. Pending and failed orders are never presented as completed receipts.

@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./whipsub-compat.css?v=accessible-confirmation-1">
+  <link rel="stylesheet" href="./whipsub-compat.css?v=guest-browse-1">
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
@@ -111,6 +111,15 @@
         <div class="account-actions">
           <button class="btn btn-gold" id="accountSignIn" type="button">Sign in / Register</button>
           <button class="btn btn-outline" id="signOut" hidden type="button">Sign out</button>
+        </div>
+        <div class="guest-browse-panel" id="guestBrowsePanel" aria-labelledby="guestBrowseTitle">
+          <h3 id="guestBrowseTitle">Just browsing?</h3>
+          <p class="small-note" id="guestBrowseStatus" role="status" aria-live="polite">Browse public WhipSub pages as a guest for up to 30 minutes of inactivity. No account or personal details are collected for this browsing session.</p>
+          <div class="guest-browse-actions">
+            <button class="btn btn-outline" id="startGuestBrowse" type="button">Continue as guest · 30 minutes</button>
+            <button class="btn btn-outline" id="endGuestBrowse" type="button" hidden>End guest session</button>
+          </div>
+          <p class="guest-browse-note">Guest browsing is limited to public information. It does not unlock supplier plans, account data, saved orders, wallet functions or purchases.</p>
         </div>
         <p class="small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
         <form id="profileForm" class="account-profile-form" hidden>
@@ -462,7 +471,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=verified-catalogue-2"></script>
+<script src="./app.js?v=guest-browse-1"></script>
 
 </body>
 </html>

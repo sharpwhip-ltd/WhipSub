@@ -38,6 +38,93 @@
   let ownerMfaFactorId = null;
   let ownerMfaMode = "challenge";
 
+  // Tab-local guest browsing is a convenience, not an authenticated identity
+  // or server session. It never grants access to private data or actions.
+  const guestSessionKey = "whipsub_guest_browse_v1";
+  const guestIdleLimitMs = 30 * 60 * 1000;
+  let guestExpiresAt = 0;
+  let guestExpiryTimer = null;
+  let guestLastActivityWrite = 0;
+
+  function readGuestExpiry() {
+    try {
+      const stored = Number(sessionStorage.getItem(guestSessionKey));
+      if (Number.isFinite(stored) && stored > Date.now()) return stored;
+      sessionStorage.removeItem(guestSessionKey);
+    } catch {
+      // If tab storage is blocked, browsing works in memory until page close.
+    }
+    return 0;
+  }
+
+  function writeGuestExpiry(value) {
+    guestExpiresAt = value;
+    try { sessionStorage.setItem(guestSessionKey, String(value)); } catch { /* Optional storage. */ }
+    scheduleGuestExpiry();
+    renderGuestBrowse();
+  }
+
+  function scheduleGuestExpiry() {
+    if (guestExpiryTimer) window.clearTimeout(guestExpiryTimer);
+    if (!guestExpiresAt) return;
+    guestExpiryTimer = window.setTimeout(() => {
+      if (guestExpiresAt <= Date.now()) {
+        clearGuestBrowse("Your 30-minute guest browsing session has expired. You can continue viewing public pages or sign in.");
+      } else scheduleGuestExpiry();
+    }, Math.max(0, guestExpiresAt - Date.now()) + 50);
+  }
+
+  function clearGuestBrowse(messageText = "") {
+    if (guestExpiryTimer) window.clearTimeout(guestExpiryTimer);
+    guestExpiryTimer = null;
+    guestExpiresAt = 0;
+    try { sessionStorage.removeItem(guestSessionKey); } catch { /* Optional storage. */ }
+    renderGuestBrowse(messageText);
+  }
+
+  function renderGuestBrowse(messageText = "") {
+    const panel = $("guestBrowsePanel");
+    if (!panel) return;
+    const signedIn = $("signOut") && !$("signOut").hidden;
+    panel.hidden = Boolean(signedIn);
+    if (panel.hidden) return;
+    const active = guestExpiresAt > Date.now();
+    $("startGuestBrowse").hidden = active;
+    $("endGuestBrowse").hidden = !active;
+    if (messageText) $("guestBrowseStatus").textContent = messageText;
+    else if (active) {
+      const expiry = new Date(guestExpiresAt).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
+      $("guestBrowseStatus").textContent = "Guest browsing is active in this tab and expires around " + expiry + " after 30 minutes without activity.";
+    } else {
+      $("guestBrowseStatus").textContent = "Browse public WhipSub pages as a guest for up to 30 minutes of inactivity. No account or personal details are collected for this browsing session.";
+    }
+  }
+
+  function startGuestBrowse() {
+    guestLastActivityWrite = Date.now();
+    writeGuestExpiry(Date.now() + guestIdleLimitMs);
+  }
+
+  function recordGuestActivity() {
+    if (!guestExpiresAt || guestExpiresAt <= Date.now()) return;
+    const now = Date.now();
+    if (now - guestLastActivityWrite < 15000) return;
+    guestLastActivityWrite = now;
+    writeGuestExpiry(now + guestIdleLimitMs);
+  }
+
+  $("startGuestBrowse").addEventListener("click", startGuestBrowse);
+  $("endGuestBrowse").addEventListener("click", () => clearGuestBrowse("Your guest browsing session has ended. Public pages remain available."));
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(eventName => window.addEventListener(eventName, recordGuestActivity, { passive: true }));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && guestExpiresAt && guestExpiresAt <= Date.now()) {
+      clearGuestBrowse("Your 30-minute guest browsing session has expired. You can continue viewing public pages or sign in.");
+    }
+  });
+  guestExpiresAt = readGuestExpiry();
+  scheduleGuestExpiry();
+
+
   const serviceLabels = {
     airtime: "Airtime",
     data: "Data bundle",
@@ -921,6 +1008,7 @@
     $("myReferralCode").textContent = "";
     $("referralCodeStatus").textContent = "";
     if (!client) {
+      renderGuestBrowse();
       $("accountState").textContent = "Account service not configured.";
       $("profileForm").hidden = true;
       $("requestAccountDeletion").hidden = true;
@@ -944,6 +1032,7 @@
       $("myReferralCode").textContent = "";
       $("profileFullName").value = "";
       $("accountDeletionStatus").textContent = "";
+      $("guestBrowsePanel").hidden = true;
       $("accountState").textContent = "Sign-in status unavailable.";
       $("profileForm").hidden = true;
       $("requestAccountDeletion").hidden = true;
@@ -968,6 +1057,7 @@
       $("accountDeletionStatus").textContent = "";
       $("profileForm").hidden = true;
       $("requestAccountDeletion").hidden = true;
+      $("guestBrowsePanel").hidden = true;
       $("accountState").textContent = "Sign-in status unavailable.";
       $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
       $("accountVerification").textContent = "Refresh the page before using account features.";
@@ -981,6 +1071,8 @@
       return;
     }
     if (session) {
+      clearGuestBrowse();
+      $("guestBrowsePanel").hidden = true;
       const email = session.user.email || "Email unavailable";
       const verified = Boolean(session.user.email_confirmed_at || session.user.confirmed_at);
       setDataCatalogueSession(verified ? session : null);
@@ -1039,6 +1131,7 @@
       await loadOwnerDashboard(session);
     } else {
       setDataCatalogueSession(null);
+      renderGuestBrowse();
       $("accountState").textContent = "You are not signed in.";
       $("accountEmail").textContent = "Sign in to view your account email.";
       $("accountVerification").textContent = "Email verification is required for a complete account.";

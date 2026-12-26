@@ -245,3 +245,7 @@ This checkpoint supersedes older repository migration/test counts and deployment
 Production Supabase migration-history/schema/backup review and authorised application; independent Edge Function source/version and secret attestation; eligible adult account-holder/provider approvals; Paystack payment initiation and signed webhook verification; VTUAgent purchase/fulfilment/reconciliation/refund implementation; PIN/passkey verification; payout-account encryption and managed key lifecycle; owner provisioning and MFA/AAL2; email delivery; hosting security headers; approved legal/support policies; and full device/accessibility/end-to-end QA remain outstanding.
 
 **Release decision remains unchanged: website shell deployed; no live checkout, no customer funds, no supplier purchases, no refunds and no withdrawals.**
+
+### Run 1 — customer-facing website experience
+- Public, tab-local guest browsing has a 30-minute inactivity expiry and manual end control. It stores only a timestamp in sessionStorage and does not authenticate a user or expose private data.
+- The server-side guest-session system is still not implemented; the guest_sessions table remains inaccessible to browser roles. This UI-only browsing mode is not a substitute for the planned backend guest-session service.

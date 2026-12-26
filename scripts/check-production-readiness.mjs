@@ -36,6 +36,18 @@ assert.match(html, /WHIPSUB WALLET[\s\S]*?Not activated[\s\S]*?Wallet funding an
 assert.match(html, /id="activity"[\s\S]*?id="transactionList"/i);
 assert.match(html, /id="account"[\s\S]*?id="accountEmail"/i);
 assert.match(html, /<nav class="mobile-nav"[\s\S]*?href="#account"/i);
+
+assert.match(html, /id="guestBrowsePanel"/);
+assert.match(html, /id="startGuestBrowse"/);
+assert.match(html, /id="endGuestBrowse"/);
+assert.match(html, /30 minutes of inactivity/i);
+assert.match(app, /guestIdleLimitMs = 30 \\* 60 \\* 1000/);
+assert.match(app, /sessionStorage\\.setItem\\(guestSessionKey/);
+assert.match(app, /sessionStorage\\.removeItem\\(guestSessionKey/);
+assert.match(app, /clearGuestBrowse\\(\\)/);
+assert.match(html, /does not unlock supplier plans, account data, saved orders, wallet functions or purchases/i);
+assert.match(compatCss, /\\.guest-browse-panel/);
+assert.match(read("public/sw.js"), /whipsub-shell-v11/);
 assert.match(compatCss, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.mobile-nav\{display:flex\}/i);
 for (const id of ["authOpen", "heroAuth", "accountSignIn", "authDialog", "authForm"]) {
   assert.match(html, new RegExp(`id="${id}"`));
@@ -76,8 +88,8 @@ const app = read("public/app.js");
 assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription"'));
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
-assert.ok(html.includes('href="./whipsub-compat.css?v=accessible-confirmation-1"'));
-assert.ok(html.includes('src="./app.js?v=verified-catalogue-2"'));
+assert.ok(html.includes('href="./whipsub-compat.css?v=guest-browse-1"'));
+assert.ok(html.includes('src="./app.js?v=guest-browse-1"'));
 assert.ok(compatCss.includes("#actionConfirmDialog") && compatCss.includes(".action-confirm-actions"));
 assert.ok(app.includes('function confirmAction({ title, description, confirmLabel = "Continue" })'));
 assert.ok(app.includes("dialog.showModal()"));
