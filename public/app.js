@@ -1515,6 +1515,66 @@
   });
   refreshSession();
 
+  // PWA installation is user-initiated; offline mode is limited to the public app shell.
+  const installButton = $("pwaInstallButton");
+  const installStatus = $("pwaInstallStatus");
+  const connectionNotice = $("connectionNotice");
+  let deferredInstallPrompt = null;
+
+  function updateConnectionNotice() {
+    if (connectionNotice) connectionNotice.hidden = navigator.onLine;
+  }
+
+  updateConnectionNotice();
+  window.addEventListener("online", updateConnectionNotice);
+  window.addEventListener("offline", updateConnectionNotice);
+
+  const alreadyInstalled = window.matchMedia?.("(display-mode: standalone)")?.matches ||
+    navigator.standalone === true;
+  if (alreadyInstalled && installButton) {
+    installButton.hidden = true;
+    if (installStatus) installStatus.textContent = "WhipSub is installed on this device.";
+  }
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+
+  if (installButton) installButton.addEventListener("click", async () => {
+    if (alreadyInstalled) {
+      if (installStatus) installStatus.textContent = "WhipSub is already installed on this device.";
+      return;
+    }
+    if (!deferredInstallPrompt) {
+      if (installStatus) installStatus.textContent =
+        "To install, open your browser menu and choose Install app or Add to Home screen. The option depends on your browser and device.";
+      return;
+    }
+    installButton.disabled = true;
+    try {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (installStatus) installStatus.textContent = choice?.outcome === "accepted"
+        ? "Installation accepted. Follow any remaining browser instructions."
+        : "Installation was not completed. You can try again from the browser menu.";
+    } catch {
+      if (installStatus) installStatus.textContent =
+        "The install prompt could not be opened. Use your browser menu to install WhipSub if available.";
+    } finally {
+      installButton.disabled = false;
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installButton) installButton.hidden = true;
+    if (installStatus) installStatus.textContent = "WhipSub was installed on this device.";
+  });
+
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }

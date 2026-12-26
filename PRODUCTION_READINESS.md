@@ -267,3 +267,14 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - This run does not implement or activate payment initiation, signed webhooks, wallet credits/debits, supplier purchases, refunds or payouts. See `PAYMENT_WALLET_FOUNDATION.md`.
 
 **Run 3 release decision: safe foundation and repository checks only; no live checkout, no customer funds, no wallet money movement, no supplier purchases, no refunds and no withdrawals.**
+
+
+## Run 4 — PWA installation and offline safety (2026-12-26)
+
+- Added a user-initiated **Install app** control. Supported browsers can show their native install prompt; browsers without that prompt receive manual Install app / Add to Home screen guidance.
+- Added an accessible offline notice that clearly limits offline support to the cached public application shell. Sign-in, live plans, account data and services still require internet connectivity.
+- Kept private/API responses outside the service-worker cache. The public shell remains network-first with a cached fallback.
+- Bumped the public app asset version and service-worker cache to refresh the updated shell.
+- Extended the production-readiness contract to check the install controls, fallback guidance, connection listeners and private-data cache boundary.
+
+**Run 4 release boundary:** PWA installation and public-shell offline fallback only. No offline transactions, payments, private account data or supplier operations are enabled.

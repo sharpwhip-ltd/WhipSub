@@ -48,7 +48,7 @@ assert.ok(app.includes("sessionStorage.removeItem(guestSessionKey"));
 assert.ok(app.includes("clearGuestBrowse("));
 assert.match(html, /does not unlock supplier plans, account data, saved orders, wallet functions or purchases/i);
 assert.ok(compatCss.includes(".guest-browse-panel"));
-assert.match(read("public/sw.js"), /whipsub-shell-v12/);
+assert.match(read("public/sw.js"), /whipsub-shell-v13/);
 assert.match(compatCss, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.mobile-nav\{display:flex\}/i);
 for (const id of ["authOpen", "heroAuth", "accountSignIn", "authDialog", "authForm"]) {
   assert.match(html, new RegExp(`id="${id}"`));
@@ -89,7 +89,7 @@ assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actio
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
 assert.ok(html.includes('href="./whipsub-compat.css?v=guest-browse-1"'));
-assert.ok(html.includes('src="./app.js?v=catalogue-experience-1"'));
+assert.ok(html.includes('src="./app.js?v=pwa-install-1"'));
 assert.ok(html.includes('id="dataPlanControls"'));
 assert.ok(html.includes('id="dataPlanSearch"'));
 assert.ok(html.includes('id="dataPlanFilters"'));
@@ -112,5 +112,17 @@ assert.ok(app.includes('$("actionConfirmDialog").addEventListener("close"'));
 assert.ok(app.includes('title: "Remove authenticator?"') && app.includes("At least one other verified authenticator must remain."));
 assert.ok(app.includes('title: "Request account deletion?"') && app.includes("will not be deleted immediately."));
 assert.ok(!app.includes("window.confirm("), "native browser confirmation dialogs must not be used");
+
+assert.ok(html.includes('id="pwaInstallButton"'));
+assert.ok(html.includes('id="connectionNotice"'));
+assert.ok(html.includes('id="pwaInstallStatus"'));
+assert.ok(app.includes("beforeinstallprompt"));
+assert.ok(app.includes("Add to Home screen"));
+assert.ok(app.includes('addEventListener("online", updateConnectionNotice)'));
+assert.ok(app.includes('addEventListener("offline", updateConnectionNotice)'));
+assert.ok(app.includes('addEventListener("appinstalled"'));
+const pwaWorkerSource = read("public/sw.js");
+assert.ok(pwaWorkerSource.includes("whipsub-shell-v13"));
+assert.ok(pwaWorkerSource.includes("Dynamic same-origin pages and API responses may contain private data: never cache them"));
 
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");
