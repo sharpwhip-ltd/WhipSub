@@ -34,6 +34,8 @@ jobs:
           test -s public/whipsub-compat.css
           node --check public/app.js
           node --check public/sw.js
+          node scripts/check-static-page-security.mjs
+          node scripts/check-static-links.mjs
           node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
           node <<'NODE'
           const fs = require('node:fs');

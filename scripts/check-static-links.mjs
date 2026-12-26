@@ -9,7 +9,8 @@ const pages = [
   "public/terms.html",
   "public/refunds.html",
   "public/support.html",
-  "public/status.html"
+  "public/status.html",
+  "public/security.html"
 ];
 const htmlByPath = new Map(pages.map(path => [path, readFileSync(path, "utf8")]));
 const origin = "https://whipsub.test/";

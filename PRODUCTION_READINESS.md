@@ -2,7 +2,7 @@
 
 **Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY (2026-12-26).**
 
-- Latest verified code commit before this documentation refresh: `0bb6e412db2855cd50416ecc084a720b683c25ec`. GitHub Pages deployment #99 and development checks #390 both completed successfully; validation and isolated database tests passed. The release-boundary assertion was corrected and is now green.
+- Latest verified code commit before Run 10: `212e9d7acfabf31e1330f1cd5174fd42f54e2e9b` (Run 9). Development checks [#51992075265](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992075265) and Pages deployment [#51992075201](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992075201) both completed successfully; validation, isolated database tests and deployment passed.
 - Customer support ticket submission is implemented for signed-in, email-verified customers. Customers can read their own recent tickets. The private staff support queue is MFA/AAL2-gated and read-only; staff replies are not implemented. Production currently has zero provisioned staff accounts and zero tickets.
 - The read-only VTUAgent catalogue remains the only supplier integration. Validity diagnostics report supplied/missing values; missing durations are never inferred. The actual supplier response still needs confirmation through safe diagnostics.
 - Verified production database changes include customer receipt schema/guard, owner notifications, financial ledger structures, referral-code support, support-ticket controls and security hardening. Production migration tracking could not be reconciled, so do not assume every repository migration is applied.
@@ -336,3 +336,14 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - No account data, support-ticket content, secrets, provider settings, database schema, payment operation or money-movement capability was changed.
 
 **Run 9 boundary:** public, static safety information only. This does not constitute legal policy approval, verified customer support staffing or financial-service activation.
+
+
+## Run 10 — include Account Safety in static-page release checks (2026-12-26)
+
+- Added `public/security.html` to the static-page Content Security Policy and referrer-policy contract, so its restrictive no-script/no-network policy is checked alongside the other public information pages.
+- Added the Account Safety page to the static local-link and anchor scan, covering its links as well as links pointing to it from the other checked pages.
+- Added both static-page security and local-link checks to the GitHub Pages deployment validation, so a release cannot publish if these checks fail even when development CI has not completed.
+- Updated the release checkpoint with Run 9's verified commit and green workflow results.
+- No frontend behaviour, customer data, authentication, database schema, supplier integration, provider settings, payment operation or money-movement capability changed.
+
+**Run 10 boundary:** static-page security and navigation regression coverage only. Financial services remain disabled and production approval remains outstanding.
