@@ -1,17 +1,3 @@
--- Keep the owner-role helper invoker-safe; admin_users RLS permits only the caller's own role row.
-create or replace function public.has_admin_role(required_roles text[])
-returns boolean language sql stable security invoker
-set search_path = pg_catalog, public, auth
-as $$
-  select exists (
-    select 1 from public.admin_users au
-    where au.user_id = (select auth.uid())
-      and au.role = any(required_roles)
-  );
-$$;
-revoke all on function public.has_admin_role(text[]) from public, anon;
-grant execute on function public.has_admin_role(text[]) to authenticated;
-
 -- Combine customer and staff reads into one permissive policy per table/action.
 drop policy if exists "privileged staff reads orders" on public.orders;
 drop policy if exists "customer reads own orders" on public.orders;
