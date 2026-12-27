@@ -45,6 +45,12 @@
   let guestExpiresAt = 0;
   let guestExpiryTimer = null;
   let guestLastActivityWrite = 0;
+  const guestServerTokenKey = "whipsub_guest_server_token_v1";
+  const guestServerRefreshIntervalMs = 10 * 60 * 1000;
+  let guestServerToken = "";
+  let guestServerExpiresAt = 0;
+  let guestLastServerRefresh = 0;
+  let guestServerRequest = 0;
 
   function readGuestExpiry() {
     try {
@@ -78,8 +84,70 @@
     if (guestExpiryTimer) window.clearTimeout(guestExpiryTimer);
     guestExpiryTimer = null;
     guestExpiresAt = 0;
-    try { sessionStorage.removeItem(guestSessionKey); } catch { /* Optional storage. */ }
+    guestServerToken = "";
+    guestServerExpiresAt = 0;
+    guestLastServerRefresh = 0;
+    guestServerRequest++;
+    try {
+      sessionStorage.removeItem(guestSessionKey);
+      sessionStorage.removeItem(guestServerTokenKey);
+    } catch { /* Optional storage. */ }
     renderGuestBrowse(messageText);
+  }
+
+  function storeGuestServerToken(token, expiresAt) {
+    guestServerToken = typeof token === "string" ? token : "";
+    guestServerExpiresAt = Number.isFinite(Number(expiresAt)) ? Number(expiresAt) : 0;
+    guestLastServerRefresh = Date.now();
+    try {
+      if (guestServerToken) sessionStorage.setItem(guestServerTokenKey, guestServerToken);
+      else sessionStorage.removeItem(guestServerTokenKey);
+    } catch { /* Optional storage. */ }
+    renderGuestBrowse();
+  }
+
+  async function requestGuestServerSession(action) {
+    if (!client) throw new Error("Guest session service is not connected.");
+    const body = { action };
+    if (action !== "start") {
+      if (!guestServerToken) throw new Error("No server guest session is available.");
+      body.token = guestServerToken;
+    }
+    const { data, error } = await client.functions.invoke("guest-session", { body });
+    if (error) throw error;
+    if (!data || typeof data.token !== "string" || !Number.isFinite(Number(data.expiresAt))) {
+      throw new Error("Guest session response was incomplete.");
+    }
+    storeGuestServerToken(data.token, Number(data.expiresAt));
+  }
+
+  async function startGuestServerSession() {
+    const requestId = ++guestServerRequest;
+    try {
+      await requestGuestServerSession("start");
+      if (requestId !== guestServerRequest || !guestExpiresAt) return;
+      $("guestBrowseStatus").textContent = "Guest browsing is active in this tab with a server-issued, public-only session. It expires after 30 minutes without activity.";
+    } catch {
+      if (requestId !== guestServerRequest || !guestExpiresAt) return;
+      storeGuestServerToken("", 0);
+      $("guestBrowseStatus").textContent = "Guest browsing is active locally in this tab only. The server guest-session service is not available yet; no account or private data is accessed.";
+    }
+  }
+
+  async function refreshGuestServerSession(force = false) {
+    if (!guestServerToken || !client) return;
+    const now = Date.now();
+    if (!force && now - guestLastServerRefresh < guestServerRefreshIntervalMs) return;
+    const requestId = ++guestServerRequest;
+    try {
+      await requestGuestServerSession("refresh");
+      if (requestId !== guestServerRequest || !guestExpiresAt) return;
+      $("guestBrowseStatus").textContent = "Guest browsing is active in this tab with a refreshed server-issued, public-only session.";
+    } catch {
+      if (requestId !== guestServerRequest) return;
+      storeGuestServerToken("", 0);
+      $("guestBrowseStatus").textContent = "Guest browsing continues locally in this tab only. The server session could not be refreshed; no account or private data is accessed.";
+    }
   }
 
   function renderGuestBrowse(messageText = "") {
@@ -94,7 +162,9 @@
     if (messageText) $("guestBrowseStatus").textContent = messageText;
     else if (active) {
       const expiry = new Date(guestExpiresAt).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
-      $("guestBrowseStatus").textContent = "Guest browsing is active in this tab and expires around " + expiry + " after 30 minutes without activity.";
+      $("guestBrowseStatus").textContent = (guestServerToken && guestServerExpiresAt > Date.now()
+        ? "Server-issued, public-only guest browsing is active in this tab and expires around "
+        : "Local-only guest browsing is active in this tab and expires around ") + expiry + " after 30 minutes without activity.";
     } else {
       $("guestBrowseStatus").textContent = "Browse public WhipSub pages as a guest for up to 30 minutes of inactivity. No account or personal details are collected for this browsing session.";
     }
@@ -103,6 +173,7 @@
   function startGuestBrowse() {
     guestLastActivityWrite = Date.now();
     writeGuestExpiry(Date.now() + guestIdleLimitMs);
+    void startGuestServerSession();
   }
 
   function recordGuestActivity() {
@@ -111,6 +182,7 @@
     if (now - guestLastActivityWrite < 15000) return;
     guestLastActivityWrite = now;
     writeGuestExpiry(now + guestIdleLimitMs);
+    void refreshGuestServerSession();
   }
 
   $("startGuestBrowse").addEventListener("click", startGuestBrowse);
@@ -122,7 +194,11 @@
     }
   });
   guestExpiresAt = readGuestExpiry();
+  try {
+    guestServerToken = sessionStorage.getItem(guestServerTokenKey) || "";
+  } catch { guestServerToken = ""; }
   scheduleGuestExpiry();
+  if (guestExpiresAt && guestServerToken) void refreshGuestServerSession(true);
 
 
   const serviceLabels = {

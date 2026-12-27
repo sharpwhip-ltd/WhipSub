@@ -379,3 +379,14 @@ The deletion control remains a **request for review**, protected by an app-owned
 The account page continues to state the actual service boundary. Wallet funding, withdrawals, checkout, supplier purchases, fulfilment, refunds and other money movement remain disabled. Guest browsing remains public-only. No secrets or privileged credentials are added to browser code.
 
 **Verification contract:** `scripts/check-customer-dashboard-contract.mjs` checks required account controls, unique DOM IDs, accessible profile validation, password-reset behavior, customer-scoped profile updates, deletion-request-only behavior and responsive/reduced-motion styles. It is wired into both development validation and the Pages pre-deployment checks. Passing CI verifies repository contracts and deployment, not real-browser accessibility, production Supabase migration parity, account deletion completion or live financial readiness.
+
+
+## Run 13 — password recovery and guest-session foundation (2026-12-27)
+
+The repository now includes a stateless guest-session Edge Function and browser integration. The function signs short-lived, 30-minute public-browsing tokens with HMAC-SHA-256, validates and refreshes them, and refuses to operate unless a 32-character-or-longer signing secret and an exact origin allowlist are configured. It stores no token, IP address, or guest profile in the database. The token is not an authentication credential and must never authorise access to customer records, supplier plans, orders, wallets, support, or financial operations.
+
+The browser stores the token only in tab-scoped session storage, refreshes it while activity continues, and falls back to clearly labelled local-only guest browsing if the server function is unavailable. The existing `guest_sessions` table remains locked and unused; no production migration was added.
+
+The existing password-recovery flow was already present in the customer auth interface. Run 13 adds regression assertions for the recovery redirect, `PASSWORD_RECOVERY` handling, password confirmation, minimum length and Supabase Auth password update. This does not replace live email-delivery and recovery-link testing.
+
+**Production status: NOT DEPLOYED / NOT CONFIGURED.** An adult project operator must configure `GUEST_SESSION_SIGNING_SECRET` (at least 32 random characters) and `GUEST_SESSION_ALLOWED_ORIGINS` (exactly `https://sharpwhip-ltd.github.io` for the current public site, with any additional origins explicitly reviewed), then deploy only this Edge Function and verify its configured response. Do not put the signing secret in the website, repository, or chat. Until then, the UI intentionally remains local-only. No database migration, customer-data access, supplier action, payment, wallet operation, or money movement is enabled.

@@ -37,6 +37,7 @@ jobs:
           node scripts/check-static-page-security.mjs
           node scripts/check-static-links.mjs
           node scripts/check-customer-dashboard-contract.mjs
+          node scripts/check-guest-session-contract.mjs
           node -e "JSON.parse(require('node:fs').readFileSync('public/manifest.webmanifest', 'utf8'))"
           node <<'NODE'
           const fs = require('node:fs');

@@ -1,8 +1,8 @@
 # WhipSub — deployable website and backend foundation
 
-## Current verified status — 2026-12-26
+## Current verified status — 2026-12-27
 
-- **Latest verified main commit:** `0bb6e412db2855cd50416ecc084a720b683c25ec`.
+- **Latest verified main commit:** `b8f17dc6323ca8e229946221dc0732a628178aca`.
 - **GitHub Pages deployment #99:** completed successfully for this commit. **Development checks #390:** completed successfully; both `validate` and `database-tests` passed. The release-boundary check that previously failed on a stale asset-version assertion now passes. Database tests ran in an isolated local Supabase stack; they do not certify production schema state.
 - The website includes the read-only VTUAgent catalogue panel, customer email authentication/profile controls, referral-code display, customer support ticket submission for verified signed-in users, and an MFA/AAL2-gated staff support queue. The staff queue is read-only; staff replies are not implemented. Production currently has zero provisioned staff accounts and zero support tickets.
 - The catalogue function is authenticated and read-only. The website reports how many plans include validity and how many omit it. Missing supplier validity is not guessed; the actual VTUAgent account response still needs safe diagnostic confirmation.
@@ -72,8 +72,8 @@ A GitHub Actions workflow checks JavaScript syntax, migration safeguards, financ
 
 
 ## Guest browsing experience
-- The public site includes a tab-local, 30-minute inactivity guest-browsing convenience. It stores only an expiry timestamp in session storage, can be ended manually, and expires when the tab's guest timer elapses.
-- Guest browsing is not an authenticated Supabase session and grants no access to supplier plans, customer data, orders, wallets, support submission, purchases or other private actions. The server-side guest-session system remains unimplemented and the `guest_sessions` table remains locked.
+- Guest browsing has a tab-local 30-minute inactivity timer and now optionally requests a stateless, HMAC-signed server guest token. The token is stored only in `sessionStorage`, refreshed while the tab is active, and grants no access to private data or actions. If the Edge Function is not deployed or its adult-managed signing secret and exact origin allowlist are not configured, the browser explicitly falls back to local-only guest browsing.
+- The server guest-session Edge Function is repository code only; it has not been deployed to the production Supabase project. It stores no guest token or IP address in the database and does not use the existing locked `guest_sessions` table. Its token is only a public-browsing session marker and must never be accepted as authentication for customer data, supplier plans, orders, wallets, support, purchases or other private actions.
 
 ## Customer account and support experience
 - The customer dashboard groups account identity, email verification, profile editing, password-reset email requests, referral-code sharing and privacy controls into a responsive account workspace. Profile changes are scoped to the signed-in customer's own profile.
@@ -224,3 +224,15 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - Airtime, TV and electricity provider coverage is labelled as documented API capability only; account-tier availability and service activation remain unverified.
 - Airtime-to-cash remains unavailable until a supplier, legal/policy review and secure payout process are approved. No bank or phone details are collected by this preview.
 - All supplier catalogue functions remain read-only. No purchase endpoint, wallet debit or customer charge is invoked.
+
+
+## Run 13 — password-recovery regression coverage and stateless guest-session foundation (2026-12-27)
+
+- Confirmed the existing customer password-recovery flow uses Supabase Auth's email recovery, opens a dedicated new-password form on the `PASSWORD_RECOVERY` event, checks password confirmation and updates the password through Auth. Expanded the regression contract to protect those behaviours.
+- Added a stateless `guest-session` Edge Function. It issues 30-minute HMAC-SHA-256 signed tokens, validates them, and refreshes them on active browsing. It uses Web Crypto only, keeps tokens out of the database, and does not store IP addresses or other guest identity data.
+- The guest endpoint requires a signing secret of at least 32 characters and an exact comma-separated origin allowlist. It returns a fail-closed 503 until both are configured. Its only purpose is to mark a public browsing session; it is not an authentication or authorisation credential.
+- The browser stores the token in tab-scoped `sessionStorage`, refreshes it at most every 10 minutes while active, and clearly labels local-only fallback if the server function is missing or unavailable.
+- Added contract tests and local Edge Runtime smoke checks. The local CI test deliberately expects the function to return `GUEST_SESSION_NOT_CONFIGURED` when no signing secret/origin configuration is supplied.
+- No database migration, production Supabase deployment, secret configuration, payment integration, supplier purchase, customer-data access, or money movement is included. The production `guest_sessions` table remains locked and unused.
+
+**Run 13 boundary:** the code and regression coverage are prepared, but server-issued guest sessions remain inactive in production until the adult project operator configures the secret/origin allowlist and separately deploys the Edge Function. Local-only guest browsing remains available. All financial operations remain disabled.

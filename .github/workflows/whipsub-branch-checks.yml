@@ -58,7 +58,12 @@ jobs:
           admin_status=$(curl -sS -o /tmp/admin-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/admin-update-order)
           test "$admin_status" = "503"
           grep -q 'ADMIN_FLOW_NOT_CONFIGURED' /tmp/admin-response.json
-          catalogue_status=$(curl -sS -o /tmp/catalogue-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/vtuagent-data-plans)
+          guest_get_status=$(curl -sS -o /tmp/guest-get-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/guest-session)
+          test "$guest_get_status" = "405"
+          guest_post_status=$(curl -sS -o /tmp/guest-post-response.json -w '%{http_code}' -X POST -H 'Origin: https://sharpwhip-ltd.github.io' -H 'Content-Type: application/json' --data '{"action":"start"}' http://127.0.0.1:54321/functions/v1/guest-session)
+          test "$guest_post_status" = "503"
+          grep -q 'GUEST_SESSION_NOT_CONFIGURED' /tmp/guest-post-response.json
+                    catalogue_status=$(curl -sS -o /tmp/catalogue-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/vtuagent-data-plans)
           test "$catalogue_status" = "401"
           grep -q 'Authentication required' /tmp/catalogue-response.json
           echo "Edge Runtime smoke tests passed; the catalogue function loads and remains authenticated, and all financial endpoints remain fail-closed."
@@ -103,6 +108,9 @@ jobs:
 
       - name: Check customer authentication safety contract
         run: node scripts/check-auth-contract.mjs
+
+      - name: Check server-backed guest session and local-only fallback contract
+        run: node scripts/check-guest-session-contract.mjs
 
       - name: Check keyboard accessibility and reduced-motion support
         run: node scripts/check-accessibility-contract.mjs

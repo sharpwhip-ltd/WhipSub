@@ -101,6 +101,19 @@ assert.match(app, /function escapeHtml\(value\)/, "printed receipt fields must u
 assert.match(app, /escapeHtml\(receipt\.customer_reference/, "customer reference must be escaped in printed receipts");
 assert.match(app, /escapeHtml\(receipt\.supplier_reference/, "supplier reference must be escaped in printed receipts");
 
+assert.match(app, /client\.auth\.resetPasswordForEmail\(email,\s*\{\s*redirectTo: window\.location\.origin \+ window\.location\.pathname/,
+  "password-reset email must use the current approved site URL as its recovery redirect");
+assert.match(app, /event === "PASSWORD_RECOVERY"[\s\S]*?openAuth\("updatePassword"\)/,
+  "a recovery callback must open the new-password form");
+assert.match(app, /client\.auth\.updateUser\(\{ password \}\)/,
+  "recovery form must update the password through Supabase Auth");
+assert.match(app, /password !== \$\("confirmPassword"\)\.value/,
+  "new password must be confirmed before submission");
+assert.match(app, /if \(password\.length < 8\)/,
+  "new password must enforce the existing minimum length");
+assert.match(app, /if \(mode === "forgot"\)[\s\S]*?resetPasswordForEmail/,
+  "forgot-password mode must send a recovery email rather than attempting sign-in");
+
 console.log("WhipSub customer authentication safety contract passed.");
 
 assert.match(app, /async function resendVerificationEmail\(email, feedbackTarget = "auth"\)/, "verification resend must support account-area feedback");

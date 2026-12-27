@@ -22,3 +22,6 @@ additional_redirect_urls = ["http://localhost:3000"]
 
 [functions.vtuagent-data-plans]
 verify_jwt = true
+
+[functions.guest-session]
+verify_jwt = false
