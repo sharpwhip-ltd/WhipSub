@@ -118,19 +118,20 @@
     if (!data || typeof data.token !== "string" || !Number.isFinite(Number(data.expiresAt))) {
       throw new Error("Guest session response was incomplete.");
     }
-    storeGuestServerToken(data.token, Number(data.expiresAt));
+    return { token: data.token, expiresAt: Number(data.expiresAt) };
   }
 
   async function startGuestServerSession() {
     const requestId = ++guestServerRequest;
     try {
-      await requestGuestServerSession("start");
+      const session = await requestGuestServerSession("start");
       if (requestId !== guestServerRequest || !guestExpiresAt) return;
+      storeGuestServerToken(session.token, session.expiresAt);
       $("guestBrowseStatus").textContent = "Guest browsing is active in this tab with a server-issued, public-only session. It expires after 30 minutes without activity.";
     } catch {
       if (requestId !== guestServerRequest || !guestExpiresAt) return;
       storeGuestServerToken("", 0);
-      $("guestBrowseStatus").textContent = "Guest browsing is active locally in this tab only. The server guest-session service is not available yet; no account or private data is accessed.";
+      $("guestBrowseStatus").textContent = "Local-only guest browsing is active in this tab only. The server guest-session service is not available yet; no account or private data is accessed.";
     }
   }
 
@@ -140,8 +141,9 @@
     if (!force && now - guestLastServerRefresh < guestServerRefreshIntervalMs) return;
     const requestId = ++guestServerRequest;
     try {
-      await requestGuestServerSession("refresh");
+      const session = await requestGuestServerSession("refresh");
       if (requestId !== guestServerRequest || !guestExpiresAt) return;
+      storeGuestServerToken(session.token, session.expiresAt);
       $("guestBrowseStatus").textContent = "Guest browsing is active in this tab with a refreshed server-issued, public-only session.";
     } catch {
       if (requestId !== guestServerRequest) return;
