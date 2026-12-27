@@ -128,6 +128,9 @@ jobs:
       - name: Check customer-facing trust and availability
         run: node scripts/check-customer-trust-contract.mjs
 
+      - name: Check customer dashboard, profile and account settings
+        run: node scripts/check-customer-dashboard-contract.mjs
+
       - name: Check support form limits, accessible counters and duplicate-submit guard
         run: node scripts/check-support-form-contract.mjs
 

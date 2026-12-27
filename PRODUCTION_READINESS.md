@@ -368,3 +368,14 @@ This documentation-only run reconciles the historical Runs 2, 3, 5 and 10 workfl
 - Production Supabase migration parity, adult account-holder/provider approval, secure payout-account encryption, owner provisioning/MFA, provider end-to-end tests, approved legal/support policies and device QA remain separate launch gates.
 
 **Run 11 scope:** historical CI reconciliation and release documentation only. Financial operations remain disabled.
+
+
+## Run 12 — customer dashboard, profile and account settings
+
+Run 12 adds a structured customer account workspace to the existing mobile-first WhipSub dashboard. The account area groups identity and email-verification status, profile editing, password-reset email requests, referral-code sharing and privacy controls into clearly labelled panels. Profile validation is inline, associated with the field, and keeps the entered value available for correction. Password-reset requests and profile saves expose pending and recovery feedback.
+
+The deletion control remains a **request for review**, protected by an app-owned confirmation dialog. It does not directly delete an authentication identity, profile, transaction, or retained record. Existing row-level security and customer ownership checks remain the source of access control; this run adds no database migration and does not change Supabase production state.
+
+The account page continues to state the actual service boundary. Wallet funding, withdrawals, checkout, supplier purchases, fulfilment, refunds and other money movement remain disabled. Guest browsing remains public-only. No secrets or privileged credentials are added to browser code.
+
+**Verification contract:** `scripts/check-customer-dashboard-contract.mjs` checks required account controls, unique DOM IDs, accessible profile validation, password-reset behavior, customer-scoped profile updates, deletion-request-only behavior and responsive/reduced-motion styles. It is wired into both development validation and the Pages pre-deployment checks. Passing CI verifies repository contracts and deployment, not real-browser accessibility, production Supabase migration parity, account deletion completion or live financial readiness.

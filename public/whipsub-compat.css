@@ -392,3 +392,54 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 .guest-browse-actions .btn{min-height:42px;font-size:11px}
 .guest-browse-note{margin:12px 0 0;color:var(--muted);font-size:10px}
 @media(max-width:420px){.guest-browse-actions{display:grid}.guest-browse-actions .btn{width:100%}}
+
+
+/* Run 12 — customer account workspace */
+.customer-account-card{display:grid;gap:16px;align-content:start}
+.customer-account-card .profile-heading{justify-content:flex-start;align-items:center}
+.account-identity-mark{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #d8b56d77;border-radius:14px;background:linear-gradient(145deg,#d8b56d2c,#d8b56d08);color:var(--gold-light);font-size:21px;font-weight:900;box-shadow:inset 0 1px #fff3,0 8px 22px #0005}
+.account-heading-copy{min-width:0;flex:1}
+.account-heading-copy h2{margin:4px 0 0}
+.account-greeting{margin:2px 0 0!important;color:var(--muted);font-size:12px}
+.account-status-mark{flex:0 0 auto;padding:6px 9px;border:1px solid #d8b56d45;border-radius:999px;background:#d8b56d12;color:var(--gold-light);font-size:10px;font-weight:750}
+.account-status-mark.is-verified{border-color:#36c99a66;background:#36c99a14;color:#a6f2d5}
+.account-identity{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.account-field-label{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.2px}
+.account-email,.account-verification{margin:5px 0 0!important;overflow-wrap:anywhere;font-size:12px}
+.account-verification-wrap{min-width:0}
+.account-actions{margin:0}
+.account-message{margin:0;min-height:18px}
+.account-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-settings-panel{min-width:0;padding:15px;border:1px solid #ffffff18;border-radius:13px;background:linear-gradient(145deg,#20242dba,#10141bba);box-shadow:inset 0 1px #ffffff09}
+.account-panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.account-panel-heading h3{margin:0;font-size:13px}
+.account-panel-heading p{margin:2px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.account-panel-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid currentColor;border-radius:10px;font-size:17px;background:#ffffff08}
+.account-panel-icon-gold{color:var(--gold-light);background:#d8b56d12}
+.account-panel-icon-blue{color:#9bc7ff;background:#398cff12}
+.account-panel-icon-purple{color:#c4a3ff;background:#a879ff12}
+.account-panel-icon-teal{color:#81e5d8;background:#21d6c512}
+.account-profile-form{display:grid;gap:9px;margin:0;padding:0;border:0}
+.account-profile-form[hidden]{display:none}
+.account-profile-form label{display:block;color:#e9e7e1;font-size:11px;font-weight:700}
+.account-profile-form input{display:block;width:100%;min-height:44px;margin-top:6px;padding:10px 12px;border:1px solid #555b68;border-radius:9px;background:#0d1118;color:var(--text);font:inherit}
+.account-profile-form input:focus-visible{outline:2px solid #8bbcff;outline-offset:2px;border-color:#8bbcff}
+.account-profile-form input[aria-invalid=true]{border-color:#ff8b8b}
+.account-field-help,.account-panel-note{display:block;margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.account-field-error{margin:0;color:#ffaaaa;font-size:11px}
+.account-field-error[hidden]{display:none}
+.account-save-button{min-height:42px;min-width:124px}
+.account-settings-panel .btn{min-height:42px;padding:9px 12px;font-size:11px}
+.account-panel-feedback{min-height:16px;margin:8px 0 0;color:#b9d8cb;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.account-referral-code{display:block;margin:5px 0 10px;color:var(--gold-light);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:18px;letter-spacing:2px}
+.account-referral-panel[hidden]{display:none}
+.account-danger-details{border-top:1px solid #ffffff14;padding-top:9px}
+.account-danger-details summary{width:fit-content;color:#f0c7c7;font-size:11px;font-weight:750;cursor:pointer}
+.account-danger-details summary:focus-visible{outline:2px solid #ff9c9c;outline-offset:4px;border-radius:3px}
+.account-danger-details .account-panel-note{margin:9px 0}
+.account-danger-button{border-color:#8a5555!important;color:#ffd0d0!important}
+.customer-account-card button:focus-visible{outline:2px solid #9bc7ff;outline-offset:3px}
+.customer-account-card button:disabled{cursor:not-allowed;opacity:.62;transform:none}
+@media(max-width:1050px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.account-identity,.account-settings-grid{grid-template-columns:minmax(0,1fr)}.account-identity{gap:10px}.account-status-mark{font-size:9px;padding:5px 7px}.account-settings-panel{padding:13px}}
+@media(prefers-reduced-motion:reduce){.customer-account-card .btn{transition:none}.customer-account-card .btn:hover{transform:none}}

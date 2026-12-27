@@ -121,47 +121,62 @@
         </div>
       </article>
 
-      <article class="profile-card" id="account">
+      <article class="profile-card customer-account-card" id="account" aria-labelledby="customerAccountTitle">
         <div class="profile-heading">
-          <div class="profile-avatar">W</div>
-          <div>
-            <span class="wallet-kicker">ACCOUNT OVERVIEW</span>
-            <h2>My account</h2>
+          <div class="account-identity-mark" aria-hidden="true">W</div>
+          <div class="account-heading-copy">
+            <span class="wallet-kicker">CUSTOMER WORKSPACE</span>
+            <h2 id="customerAccountTitle">My account</h2>
+            <p id="accountState" class="account-greeting">You are not signed in.</p>
           </div>
+          <span class="account-status-mark" id="accountStatusMark">Guest</span>
         </div>
-        <p id="accountState">You are not signed in.</p>
-        <p class="account-email" id="accountEmail">Sign in to view your account email.</p>
-        <p class="account-verification" id="accountVerification" role="status" aria-live="polite" aria-atomic="true">Email verification status will appear here.</p>
-        <button class="auth-link" id="accountResendVerification" type="button" hidden>Resend verification email</button>
-        <div class="account-actions">
-          <button class="btn btn-gold" id="accountSignIn" type="button">Sign in / Register</button>
-          <button class="btn btn-outline" id="signOut" hidden type="button">Sign out</button>
+        <div class="account-identity">
+          <div><span class="account-field-label">ACCOUNT EMAIL</span><p class="account-email" id="accountEmail">Sign in to view your account email.</p></div>
+          <div class="account-verification-wrap"><span class="account-field-label">VERIFICATION</span><p class="account-verification" id="accountVerification" role="status" aria-live="polite" aria-atomic="true">Email verification status will appear here.</p><button class="auth-link" id="accountResendVerification" type="button" hidden>Resend verification email</button></div>
         </div>
+        <div class="account-actions"><button class="btn btn-gold" id="accountSignIn" type="button">Sign in / Register</button><button class="btn btn-outline" id="signOut" hidden type="button">Sign out</button></div>
         <div class="guest-browse-panel" id="guestBrowsePanel" aria-labelledby="guestBrowseTitle">
           <h3 id="guestBrowseTitle">Just browsing?</h3>
           <p class="small-note" id="guestBrowseStatus" role="status" aria-live="polite">Browse public WhipSub pages as a guest for up to 30 minutes of inactivity. No account or personal details are collected for this browsing session.</p>
-          <div class="guest-browse-actions">
-            <button class="btn btn-outline" id="startGuestBrowse" type="button">Continue as guest · 30 minutes</button>
-            <button class="btn btn-outline" id="endGuestBrowse" type="button" hidden>End guest session</button>
-          </div>
+          <div class="guest-browse-actions"><button class="btn btn-outline" id="startGuestBrowse" type="button">Continue as guest · 30 minutes</button><button class="btn btn-outline" id="endGuestBrowse" type="button" hidden>End guest session</button></div>
           <p class="guest-browse-note">Guest browsing is limited to public information. It does not unlock supplier plans, account data, saved orders, wallet functions or purchases.</p>
         </div>
-        <p class="small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
-        <form id="profileForm" class="account-profile-form" hidden>
-          <label for="profileFullName">Full name</label>
-          <input id="profileFullName" name="fullName" type="text" autocomplete="name" maxlength="80" minlength="2" required>
-          <button class="btn btn-outline" id="saveProfile" type="submit">Save profile</button>
-        </form>
-        <div id="referralArea" class="account-deletion" hidden>
-          <h3>Your referral code</h3>
-          <p class="small-note">Share this code with someone creating a WhipSub account. A referral reward is considered only after a qualifying successful order.</p>
-          <strong id="myReferralCode" aria-label="Your referral code"></strong>
-          <button class="btn btn-outline" id="copyReferralCode" type="button">Copy referral code</button>
-          <p class="small-note" id="referralCodeStatus" role="status" aria-live="polite"></p>
-        </div>
-        <div class="account-deletion">
-          <button class="auth-link" id="requestAccountDeletion" type="button" hidden>Request account deletion</button>
-          <p class="small-note" id="accountDeletionStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="account-message small-note" id="accountMessage" role="status" aria-live="polite" aria-atomic="true">Your account information will appear here. Keep your password private and never share one-time codes.</p>
+        <div class="account-settings-grid">
+          <section class="account-settings-panel" aria-labelledby="profileSettingsTitle">
+            <div class="account-panel-heading"><span class="account-panel-icon account-panel-icon-gold" aria-hidden="true">◈</span><div><h3 id="profileSettingsTitle">Profile details</h3><p>Keep your account name up to date.</p></div></div>
+            <form id="profileForm" class="account-profile-form" novalidate hidden>
+              <label for="profileFullName">Full name</label>
+              <input id="profileFullName" name="fullName" type="text" autocomplete="name" maxlength="80" minlength="2" aria-describedby="profileNameHelp profileNameError" required>
+              <span class="account-field-help" id="profileNameHelp">Use 2–80 characters. Your email address is managed separately.</span>
+              <p class="account-field-error" id="profileNameError" role="alert" hidden></p>
+              <button class="btn btn-outline account-save-button" id="saveProfile" type="submit">Save profile</button>
+            </form>
+            <p class="account-panel-note" id="profileUnavailableNote">Sign in and verify your email to edit profile details.</p>
+          </section>
+          <section class="account-settings-panel" id="accountSecurityPanel" aria-labelledby="accountSecurityTitle" hidden>
+            <div class="account-panel-heading"><span class="account-panel-icon account-panel-icon-blue" aria-hidden="true">⌑</span><div><h3 id="accountSecurityTitle">Account security</h3><p>Manage access to your WhipSub account.</p></div></div>
+            <p class="account-panel-note">Password changes are completed through a private email link. Never share your password or verification codes.</p>
+            <button class="btn btn-outline" id="accountPasswordReset" type="button">Email me a password reset link</button>
+            <p class="account-panel-feedback" id="accountSecurityStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+          <section class="account-settings-panel account-referral-panel" id="referralArea" hidden aria-labelledby="referralTitle">
+            <div class="account-panel-heading"><span class="account-panel-icon account-panel-icon-purple" aria-hidden="true">✧</span><div><h3 id="referralTitle">Your referral code</h3><p>Share your code with someone creating an account.</p></div></div>
+            <strong id="myReferralCode" class="account-referral-code" aria-label="Your referral code"></strong>
+            <button class="btn btn-outline" id="copyReferralCode" type="button">Copy referral code</button>
+            <p class="account-panel-feedback" id="referralCodeStatus" role="status" aria-live="polite"></p>
+            <p class="account-panel-note">A reward is considered only after a qualifying successful order. No reward is promised for sign-up alone.</p>
+          </section>
+          <section class="account-settings-panel account-privacy-panel" aria-labelledby="accountPrivacyTitle">
+            <div class="account-panel-heading"><span class="account-panel-icon account-panel-icon-teal" aria-hidden="true">⌂</span><div><h3 id="accountPrivacyTitle">Privacy & account</h3><p>Choose what happens to your account information.</p></div></div>
+            <details class="account-danger-details" id="accountPrivacyDetails">
+              <summary>Request account deletion</summary>
+              <p class="account-panel-note">This sends a request for review. It does not immediately delete your account or remove records that must be retained by law.</p>
+              <button class="btn btn-outline account-danger-button" id="requestAccountDeletion" type="button" hidden>Submit deletion request</button>
+              <p class="account-panel-feedback" id="accountDeletionStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+            </details>
+          </section>
         </div>
       </article>
     </section>

@@ -76,6 +76,8 @@ A GitHub Actions workflow checks JavaScript syntax, migration safeguards, financ
 - Guest browsing is not an authenticated Supabase session and grants no access to supplier plans, customer data, orders, wallets, support submission, purchases or other private actions. The server-side guest-session system remains unimplemented and the `guest_sessions` table remains locked.
 
 ## Customer account and support experience
+- The customer dashboard groups account identity, email verification, profile editing, password-reset email requests, referral-code sharing and privacy controls into a responsive account workspace. Profile changes are scoped to the signed-in customer's own profile.
+- Account deletion is a review request only; it does not immediately delete the authentication identity or customer records. The request remains subject to the existing account-deletion RLS policy and authorised review.
 - Customer account overview displays the signed-in state, email address, email-verification status, and profile name where available. Customers can request a verification email through Supabase Auth without exposing privileged credentials.
 - Receipt history includes a manual refresh control and continues to show only trusted receipts created after verified payment and supplier delivery. Pending and failed orders are never presented as completed receipts.
 - The customer support form accepts tickets only from signed-in, email-verified customers. Customers can view their own recent tickets. The private staff queue requires authorised MFA/AAL2 access and is read-only; no staff account is currently provisioned, and staff replies are not implemented. No unverified public support email or phone number is advertised.

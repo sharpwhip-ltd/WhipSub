@@ -1105,6 +1105,9 @@
       renderGuestBrowse();
       $("accountState").textContent = "Account service not configured.";
       $("profileForm").hidden = true;
+      $("profileUnavailableNote").hidden = false;
+      $("accountSecurityPanel").hidden = true;
+      $("accountPasswordReset").hidden = true;
       $("requestAccountDeletion").hidden = true;
       $("accountEmail").textContent = "Account email unavailable.";
       $("accountVerification").textContent = "Account setup is not connected.";
@@ -1129,6 +1132,9 @@
       $("guestBrowsePanel").hidden = true;
       $("accountState").textContent = "Sign-in status unavailable.";
       $("profileForm").hidden = true;
+      $("profileUnavailableNote").hidden = true;
+      $("accountSecurityPanel").hidden = true;
+      $("accountPasswordReset").hidden = true;
       $("requestAccountDeletion").hidden = true;
       $("accountEmail").textContent = "Account details are hidden until sign-in status can be checked.";
       $("accountVerification").textContent = "Refresh the page before using account features.";
@@ -1150,6 +1156,9 @@
       $("profileFullName").value = "";
       $("accountDeletionStatus").textContent = "";
       $("profileForm").hidden = true;
+      $("profileUnavailableNote").hidden = true;
+      $("accountSecurityPanel").hidden = true;
+      $("accountPasswordReset").hidden = true;
       $("requestAccountDeletion").hidden = true;
       $("guestBrowsePanel").hidden = true;
       $("accountState").textContent = "Sign-in status unavailable.";
@@ -1175,6 +1184,10 @@
         dataCatalogueStatus.textContent = "Verify your email address before requesting the supplier catalogue.";
       }
       $("accountState").textContent = "Signed in";
+      $("accountStatusMark").textContent = verified ? "Verified account" : "Verify email";
+      $("accountStatusMark").classList.toggle("is-verified", verified);
+      $("accountSecurityPanel").hidden = false;
+      $("accountPasswordReset").hidden = false;
       $("accountEmail").textContent = email;
       $("accountVerification").textContent = verified
         ? "Email address verified."
@@ -1196,6 +1209,7 @@
       }
       if (requestId !== sessionRequest) return;
       $("profileForm").hidden = !verified || Boolean(profileResult?.error || !profileResult);
+      $("profileUnavailableNote").hidden = verified && !$("profileForm").hidden;
       $("requestAccountDeletion").hidden = false;
       if (verified) {
         try {
@@ -1226,6 +1240,11 @@
     } else {
       setDataCatalogueSession(null);
       $("accountState").textContent = "You are not signed in.";
+      $("accountStatusMark").textContent = "Guest view";
+      $("accountStatusMark").classList.remove("is-verified");
+      $("accountSecurityPanel").hidden = true;
+      $("accountPasswordReset").hidden = true;
+      $("profileUnavailableNote").hidden = false;
       $("accountEmail").textContent = "Sign in to view your account email.";
       $("accountVerification").textContent = "Email verification is required for a complete account.";
       $("accountResendVerification").hidden = true;
@@ -1466,15 +1485,31 @@
     }
   });
 
+  $("profileFullName").addEventListener("input", () => {
+    $("profileFullName").removeAttribute("aria-invalid");
+    $("profileNameError").hidden = true;
+    $("profileNameError").textContent = "";
+  });
+
   $("profileForm").addEventListener("submit", async event => {
     event.preventDefault();
     const name = $("profileFullName").value.trim();
     if (name.length < 2 || name.length > 80) {
-      $("accountMessage").textContent = "Enter a name between 2 and 80 characters.";
+      $("profileFullName").setAttribute("aria-invalid", "true");
+      $("profileNameError").textContent = "Enter a name between 2 and 80 characters.";
+      $("profileNameError").hidden = false;
+      $("profileFullName").focus();
       return;
     }
+    if (!client) {
+      $("accountMessage").textContent = "Account service is not connected. Your profile was not changed.";
+      return;
+    }
+    $("profileFullName").removeAttribute("aria-invalid");
+    $("profileNameError").hidden = true;
     const button = $("saveProfile");
     button.disabled = true;
+    button.setAttribute("aria-busy", "true");
     button.textContent = "Saving…";
     try {
       const { data: { session }, error: sessionError } = await client.auth.getSession();
@@ -1489,12 +1524,44 @@
       $("accountMessage").textContent = error.message || "Your profile could not be saved.";
     } finally {
       button.disabled = false;
+      button.removeAttribute("aria-busy");
       button.textContent = "Save profile";
     }
   });
 
+  let passwordResetInProgress = false;
+  $("accountPasswordReset").addEventListener("click", async () => {
+    if (!client || passwordResetInProgress) return;
+    passwordResetInProgress = true;
+    const button = $("accountPasswordReset");
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    $("accountSecurityStatus").textContent = "Requesting a secure password reset email…";
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session?.user?.email) {
+        throw new Error("Your sign-in session could not be confirmed. Sign in again and retry.");
+      }
+      const { error } = await client.auth.resetPasswordForEmail(session.user.email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) throw error;
+      $("accountSecurityStatus").textContent = "If this account can receive a reset link, an email will be sent. Check your inbox and follow the private link.";
+    } catch (error) {
+      $("accountSecurityStatus").textContent = authErrorMessage(error, "The password reset email could not be requested. Please try again later.");
+    } finally {
+      passwordResetInProgress = false;
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+  });
+
   $("requestAccountDeletion").addEventListener("click", async () => {
-    if (!(await confirmAction({ title: "Request account deletion?", description: "This submits a request for review. Your account will not be deleted immediately.", confirmLabel: "Submit deletion request" }))) return;
+    if (!client) {
+      $("accountDeletionStatus").textContent = "Account service is not connected. No deletion request was submitted.";
+      return;
+    }
+    if (!(await confirmAction({ title: "Request account deletion?", description: "This submits a request for review. Your account will not be deleted immediately. You may be contacted to confirm the request.", confirmLabel: "Submit deletion request" }))) return;
     const button = $("requestAccountDeletion");
     button.disabled = true;
     button.textContent = "Submitting…";
