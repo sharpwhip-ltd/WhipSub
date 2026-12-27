@@ -2,7 +2,7 @@
 
 **Status: CUSTOMER WEBSITE DEPLOYED; FINANCIAL SERVICES NOT PRODUCTION READY (2026-12-26).**
 
-- Latest verified code commit before Run 10: `212e9d7acfabf31e1330f1cd5174fd42f54e2e9b` (Run 9). Development checks [#51992075265](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992075265) and Pages deployment [#51992075201](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992075201) both completed successfully; validation, isolated database tests and deployment passed.
+- Latest verified code commit before Run 11: `984b275110b9913583e51c79f56db9bbc06ad0fe` (Run 10). Run 10 development checks [#51992294632](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992294632) and Pages deployment [#51992294701](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992294701) both completed successfully; frontend validation, isolated database tests and deployment passed.
 - Customer support ticket submission is implemented for signed-in, email-verified customers. Customers can read their own recent tickets. The private staff support queue is MFA/AAL2-gated and read-only; staff replies are not implemented. Production currently has zero provisioned staff accounts and zero tickets.
 - The read-only VTUAgent catalogue remains the only supplier integration. Validity diagnostics report supplied/missing values; missing durations are never inferred. The actual supplier response still needs confirmation through safe diagnostics.
 - Verified production database changes include customer receipt schema/guard, owner notifications, financial ledger structures, referral-code support, support-ticket controls and security hardening. Production migration tracking could not be reconciled, so do not assume every repository migration is applied.
@@ -347,3 +347,24 @@ Production Supabase migration-history/schema/backup review and authorised applic
 - No frontend behaviour, customer data, authentication, database schema, supplier integration, provider settings, payment operation or money-movement capability changed.
 
 **Run 10 boundary:** static-page security and navigation regression coverage only. Financial services remain disabled and production approval remains outstanding.
+
+
+## Run 11 — historical CI and release checkpoint reconciliation (2026-12-27)
+
+This documentation-only run reconciles the historical Runs 2, 3, 5 and 10 workflow records against GitHub Actions evidence. It does not change frontend behaviour, database schema, customer data, authentication, provider settings, Edge Functions, secrets or financial operations.
+
+### Historical run outcomes
+
+- **Run 2:** the first development workflow was cancelled when superseded. The follow-up development validation failed at the VTUAgent validity-field contract assertion; its Pages deployment succeeded. The later Run 10 validation job passed the current VTUAgent validity-field contract, so the historical failure is superseded by current-main CI evidence. The supplier's actual missing validity values remain a supplier-data issue and are not inferred.
+- **Run 3:** frontend validation passed, but the isolated database job could not start its local Supabase stack because host port 54324 was already in use. Its Pages deployment succeeded. Subsequent isolated database-test jobs, including Run 10, completed successfully; the original port collision remains recorded as a historical environment failure, not a production database test.
+- **Run 5:** the database-test job passed and Pages deployment succeeded, but validation failed at the production release-boundary assertion because the test expected the earlier PWA asset/cache identifiers. **Run 6** corrected the expected identifiers and controller/update assertions; Run 6 development checks and Pages deployment both passed.
+- **Run 10:** development validation and isolated database tests both passed, and the Pages deployment completed successfully. Job-level evidence: [development checks #51992294632](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992294632) and [Pages deployment #51992294701](https://github.com/sharpwhip-ltd/WhipSub/actions/runs/51992294701).
+
+### Current release boundary
+
+- The latest main commit entering Run 11 is 984b275110b9913583e51c79f56db9bbc06ad0fe.
+- Runs 2, 3 and 5 retain their historical failure/cancellation records; they are not rewritten as successful. Later green checks provide current-main regression evidence for the repaired contracts.
+- Run 11 changes this readiness record only. It does not activate checkout, wallet funding, customer debits, refunds, supplier purchases, fulfilment, airtime-to-cash or withdrawals.
+- Production Supabase migration parity, adult account-holder/provider approval, secure payout-account encryption, owner provisioning/MFA, provider end-to-end tests, approved legal/support policies and device QA remain separate launch gates.
+
+**Run 11 scope:** historical CI reconciliation and release documentation only. Financial operations remain disabled.
