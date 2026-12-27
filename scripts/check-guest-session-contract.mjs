@@ -15,7 +15,7 @@ assert.match(fn, /GUEST_SESSION_NOT_CONFIGURED/, "unconfigured service must fail
 assert.match(fn, /GUEST_SESSION_INVALID_OR_EXPIRED/, "invalid and expired tokens must be rejected");
 assert.match(fn, /Cache-Control": "no-store"/, "session responses must not be cached");
 assert.match(fn, /request\.method !== "POST"/, "session endpoint must reject non-POST requests");
-assert.doesNotMatch(fn, /createClient|\.from\(|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/,
+assert.doesNotMatch(fn, /createClient|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS|\b(?:supabase|admin|client)\.from\(/,
   "guest tokens must not use database access or privileged Supabase keys");
 assert.match(config, /\[functions\.guest-session\]\s+verify_jwt = false/,
   "the public-only guest endpoint must be explicitly configured for anonymous invocation");

@@ -2,18 +2,18 @@ const SESSION_TTL_SECONDS = 30 * 60;
 const encoder = new TextEncoder();
 
 function jsonResponse(status: number, payload: Record<string, unknown>, origin: string) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "Pragma": "no-cache",
-      "Vary": "Origin",
-      "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-      "Access-Control-Allow-Methods": "POST, OPTIONS"
-    }
-  });
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+    "Vary": "Origin"
+  };
+  if (origin && allowedOrigins().includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Headers"] = "authorization, x-client-info, apikey, content-type";
+    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+  }
+  return new Response(JSON.stringify(payload), { status, headers });
 }
 
 function allowedOrigins(): string[] {
@@ -111,6 +111,9 @@ Deno.serve(async request => {
     if (raw.length > 2048) return jsonResponse(413, { error: "REQUEST_TOO_LARGE" }, origin);
     body = JSON.parse(raw);
   } catch {
+    return jsonResponse(400, { error: "INVALID_REQUEST" }, origin);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return jsonResponse(400, { error: "INVALID_REQUEST" }, origin);
   }
 
