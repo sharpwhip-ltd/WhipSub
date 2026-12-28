@@ -247,3 +247,12 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - Added a CI contract for the activity UI, scoped read queries, session reset, ordering and safe rendering.
 
 **Run 14 boundary:** this is a read-only customer activity view. It does not create notifications or claim real-time delivery; it reflects records available when the page loads or the user refreshes. All financial operations remain disabled.
+
+
+## Run 15 — distinct MTN and Airtel data-plan highlights (2026-12-28)
+
+- Added a dedicated featured-options area above the full live catalogue: up to 10 distinct MTN plan names and up to 7 distinct Airtel plan names from the authenticated VTUAgent response.
+- Featured options are selected only from the supplier's current active plans, de-duplicated by supplier plan name and ordered by supplier-returned price. The original complete catalogue, network filters and search remain available.
+- Each featured option shows the supplier plan name, supplier price and supplier validity only when supplied. Missing validity remains explicitly labelled; no plan names, sizes, prices or durations are fabricated.
+- If VTUAgent returns fewer distinct options for a network, the interface reports the actual returned count rather than manufacturing entries.
+- Added mobile-responsive styling, cache versioning and a CI contract. This remains an authenticated read-only catalogue; purchases, wallet debits and payment operations remain disabled.

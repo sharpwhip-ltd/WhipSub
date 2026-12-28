@@ -48,7 +48,7 @@ assert.ok(app.includes("sessionStorage.removeItem(guestSessionKey"));
 assert.ok(app.includes("clearGuestBrowse("));
 assert.match(html, /does not unlock supplier plans, account data, saved orders, wallet functions or purchases/i);
 assert.ok(compatCss.includes(".guest-browse-panel"));
-assert.match(read("public/sw.js"), /whipsub-shell-v14/);
+assert.match(read("public/sw.js"), /whipsub-shell-v15/);
 assert.match(compatCss, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.mobile-nav\{display:flex\}/i);
 for (const id of ["authOpen", "heroAuth", "accountSignIn", "authDialog", "authForm"]) {
   assert.match(html, new RegExp(`id="${id}"`));
@@ -89,11 +89,16 @@ assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actio
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
 assert.ok(html.includes('href="./whipsub-compat.css?v=guest-browse-1"'));
-assert.ok(html.includes('src="./app.js?v=run14-account-activity-1"'));
+assert.ok(html.includes('src="./app.js?v=run15-data-plan-options-1"'));
 assert.ok(html.includes('id="dataPlanControls"'));
 assert.ok(html.includes('id="dataPlanSearch"'));
 assert.ok(html.includes('id="dataPlanFilters"'));
 assert.ok(html.includes('id="dataPlanEmpty"'));
+assert.ok(html.includes('id="dataPlanHighlights"'));
+assert.ok(app.includes("function renderFeaturedDataPlans(plans)"));
+assert.ok(app.includes('{ label: "MTN", limit: 10 }'));
+assert.ok(app.includes('{ label: "Airtel", limit: 7 }'));
+assert.ok(app.includes("distinct named options for this network"));
 assert.ok(app.includes("function applyDataPlanFilters()"));
 assert.ok(app.includes("function renderDataPlanFilters()"));
 assert.ok(app.includes("Validity not supplied by VTUAgent"));
@@ -130,7 +135,7 @@ assert.ok(app.includes("window.location.reload()"));
 assert.ok(app.includes("const hadController = Boolean(navigator.serviceWorker.controller)"));
 assert.ok(html.includes("A WhipSub update is ready."));
 const pwaWorkerSource = read("public/sw.js");
-assert.ok(pwaWorkerSource.includes("whipsub-shell-v14"));
+assert.ok(pwaWorkerSource.includes("whipsub-shell-v15"));
 assert.ok(pwaWorkerSource.includes("Dynamic same-origin pages and API responses may contain private data: never cache them"));
 
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");

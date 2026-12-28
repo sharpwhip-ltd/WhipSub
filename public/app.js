@@ -244,6 +244,7 @@
   const dataPlanFilters = $("dataPlanFilters");
   const dataPlanResultsCount = $("dataPlanResultsCount");
   const dataPlanEmpty = $("dataPlanEmpty");
+  const dataPlanHighlights = $("dataPlanHighlights");
   let currentDataPlans = [];
   let activeDataPlanNetwork = "all";
 
@@ -256,6 +257,7 @@
       currentDataPlans = [];
       activeDataPlanNetwork = "all";
       dataCatalogueResults.replaceChildren();
+      dataPlanHighlights.replaceChildren();
       dataPlanFilters.replaceChildren();
       dataPlanControls.hidden = true;
       dataPlanEmpty.hidden = true;
@@ -302,10 +304,69 @@
     });
   }
 
+
+  function renderFeaturedDataPlans(plans) {
+    dataPlanHighlights.replaceChildren();
+    const featuredNetworks = [{ label: "MTN", limit: 10 }, { label: "Airtel", limit: 7 }];
+    featuredNetworks.forEach(({ label, limit }) => {
+      const networkPlans = plans.filter(plan => String(plan.network || "").trim().toLocaleLowerCase() === label.toLocaleLowerCase());
+      const seen = new Set();
+      const distinct = networkPlans.filter(plan => {
+        const name = String(plan.plan_name || plan.name || "").trim().toLocaleLowerCase();
+        if (!name || seen.has(name)) return false;
+        seen.add(name);
+        return true;
+      }).sort((left, right) => Number(left.price) - Number(right.price)).slice(0, limit);
+      const section = document.createElement("section");
+      section.className = "data-plan-highlight";
+      section.dataset.highlightNetwork = label.toLocaleLowerCase();
+      const heading = document.createElement("div");
+      heading.className = "data-plan-highlight-heading";
+      const title = document.createElement("h4");
+      title.textContent = label + " data options";
+      const count = document.createElement("span");
+      count.className = "data-plan-highlight-count";
+      count.textContent = distinct.length + " of " + limit + " shown";
+      heading.append(title, count);
+      const note = document.createElement("p");
+      note.className = "small-note";
+      note.textContent = distinct.length < limit
+        ? "VTUAgent currently returned " + distinct.length + " distinct named options for this network."
+        : "Showing " + limit + " distinct supplier-listed options, ordered by displayed price.";
+      const list = document.createElement("div");
+      list.className = "data-plan-highlight-list";
+      distinct.forEach(plan => {
+        const item = document.createElement("article");
+        item.className = "data-plan-highlight-item";
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = String(plan.plan_name || plan.name);
+        const validity = document.createElement("small");
+        const value = typeof plan.validity === "string" ? plan.validity.trim() : "";
+        validity.textContent = value ? "Validity: " + value : "Validity not supplied by VTUAgent";
+        details.append(name, validity);
+        const price = document.createElement("strong");
+        price.className = "data-plan-highlight-price";
+        price.textContent = "₦" + String(plan.price);
+        item.append(details, price);
+        list.append(item);
+      });
+      if (!distinct.length) {
+        const empty = document.createElement("p");
+        empty.className = "data-plan-highlight-empty";
+        empty.textContent = "No active " + label + " options were returned by VTUAgent.";
+        list.append(empty);
+      }
+      section.append(heading, note, list);
+      dataPlanHighlights.append(section);
+    });
+  }
+
   function renderDataPlans(plans, diagnostics = {}) {
     currentDataPlans = Array.isArray(plans) ? plans : [];
     activeDataPlanNetwork = "all";
     dataCatalogueResults.replaceChildren();
+    dataPlanHighlights.replaceChildren();
     dataPlanFilters.replaceChildren();
     dataPlanSearch.value = "";
     dataPlanEmpty.hidden = true;
@@ -314,6 +375,7 @@
       dataCatalogueStatus.textContent = "VTUAgent responded, but no active data plans are currently available for this account.";
       return;
     }
+    renderFeaturedDataPlans(currentDataPlans);
     const groups = new Map();
     currentDataPlans.forEach(plan => {
       const network = String(plan.network || "Other network");
