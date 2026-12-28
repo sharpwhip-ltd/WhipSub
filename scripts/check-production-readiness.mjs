@@ -89,7 +89,7 @@ assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actio
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
 assert.ok(html.includes('href="./whipsub-compat.css?v=guest-browse-1"'));
-assert.ok(html.includes('src="./app.js?v=pwa-update-1"'));
+assert.ok(html.includes('src="./app.js?v=run14-account-activity-1"'));
 assert.ok(html.includes('id="dataPlanControls"'));
 assert.ok(html.includes('id="dataPlanSearch"'));
 assert.ok(html.includes('id="dataPlanFilters"'));
