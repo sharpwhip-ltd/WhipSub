@@ -236,3 +236,14 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - No database migration, production Supabase deployment, secret configuration, payment integration, supplier purchase, customer-data access, or money movement is included. The production `guest_sessions` table remains locked and unused.
 
 **Run 13 boundary:** the code and regression coverage are prepared, but server-issued guest sessions remain inactive in production until the adult project operator configures the secret/origin allowlist and separately deploys the Edge Function. Local-only guest browsing remains available. All financial operations remain disabled.
+
+
+## Run 14 — private customer activity timeline (2026-12-28)
+
+- Added a customer-facing account activity timeline combining the signed-in customer's verified delivery receipts and, after email verification, their own support-request summaries.
+- Activity is ordered newest first, rendered with safe text nodes, and cleared when there is no verified session. The feed does not expose owner notifications, staff records, provider payloads or other customers' data.
+- The timeline reuses existing protected receipt and support-ticket records. No database migration, production schema change, notification write path, payment operation or supplier purchase was introduced.
+- Support-request activity is a submission/status summary; staff replies and real-time push notifications are not implemented.
+- Added a CI contract for the activity UI, scoped read queries, session reset, ordering and safe rendering.
+
+**Run 14 boundary:** this is a read-only customer activity view. It does not create notifications or claim real-time delivery; it reflects records available when the page loads or the user refreshes. All financial operations remain disabled.

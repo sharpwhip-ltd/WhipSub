@@ -33,6 +33,7 @@
   const client = configured ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   let mode = "login";
   let receiptRequest = 0;
+  let accountActivityRequest = 0;
   let ownerRequest = 0;
   let sessionRequest = 0;
   let ownerMfaFactorId = null;
@@ -640,6 +641,93 @@
       : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
   }
 
+
+  async function loadAccountActivity(session, verified = false) {
+    const requestId = ++accountActivityRequest;
+    const list = $("accountActivityList");
+    list.replaceChildren();
+    if (!session || !client) {
+      $("accountActivityStatus").textContent = "Sign in to view private account activity.";
+      return;
+    }
+    $("accountActivityStatus").textContent = "Loading your recent account activity…";
+    let receiptResult;
+    let ticketResult = { data: [], error: null };
+    try {
+      receiptResult = await client.from("customer_receipts")
+        .select("receipt_number,service_type,amount_kobo,delivered_at")
+        .order("delivered_at", { ascending: false }).limit(20);
+      if (verified) {
+        ticketResult = await client.from("support_tickets")
+          .select("subject,status,created_at")
+          .order("created_at", { ascending: false }).limit(10);
+      }
+    } catch {
+      if (requestId !== accountActivityRequest) return;
+      $("accountActivityStatus").textContent = "Account activity could not be reached. Refresh and try again.";
+      return;
+    }
+    if (requestId !== accountActivityRequest) return;
+    if (receiptResult?.error && ticketResult.error) {
+      $("accountActivityStatus").textContent = "Account activity is temporarily unavailable. Please try again later.";
+      return;
+    }
+    const items = [];
+    if (!receiptResult?.error) {
+      (receiptResult?.data || []).forEach(receipt => {
+        const service = serviceLabels[receipt.service_type] || "Digital service";
+        items.push({
+          kind: "delivery", timestamp: receipt.delivered_at,
+          title: service + " delivery confirmed",
+          detail: "Verified receipt " + (receipt.receipt_number || "number unavailable"),
+          meta: moneyFromKobo(receipt.amount_kobo) + " · " + displayDate(receipt.delivered_at)
+        });
+      });
+    }
+    if (!ticketResult.error) {
+      (ticketResult.data || []).forEach(ticket => {
+        const state = String(ticket.status || "submitted").replace(/[_-]+/g, " ");
+        items.push({
+          kind: "support", timestamp: ticket.created_at,
+          title: "Support request · " + state,
+          detail: ticket.subject || "Support request",
+          meta: "Submitted " + displayDate(ticket.created_at)
+        });
+      });
+    }
+    items.sort((left, right) => (Date.parse(right.timestamp || "") || 0) - (Date.parse(left.timestamp || "") || 0));
+    items.slice(0, 20).forEach(item => {
+      const card = document.createElement("article");
+      card.className = "account-activity-item";
+      card.dataset.activityType = item.kind;
+      const marker = document.createElement("span");
+      marker.className = "account-activity-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = item.kind === "delivery" ? "✓" : "•";
+      const content = document.createElement("div");
+      content.className = "account-activity-content";
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const detail = document.createElement("p");
+      detail.textContent = item.detail;
+      const meta = document.createElement("small");
+      meta.textContent = item.meta;
+      content.append(title, detail, meta);
+      card.append(marker, content);
+      list.append(card);
+    });
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "account-activity-empty";
+      empty.textContent = "No account activity has been recorded yet. Verified deliveries and support requests will appear here.";
+      list.append(empty);
+    }
+    const sourceErrors = [receiptResult?.error, ticketResult.error].filter(Boolean).length;
+    $("accountActivityStatus").textContent = sourceErrors
+      ? "Showing available activity. Some account records could not be loaded."
+      : "Showing your latest " + Math.min(items.length, 20) + " account update(s). Only your own records are shown.";
+  }
+
   function formatKobo(value) {
     if (value === null || value === undefined || value === "") return "Amount unavailable";
     const amount = Number(value);
@@ -1193,6 +1281,7 @@
       $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
+      await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1222,6 +1311,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
     }
@@ -1248,6 +1338,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
     }
@@ -1314,6 +1405,7 @@
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
       await loadSupportTickets(session, verified);
+      await loadAccountActivity(session, verified);
       await loadOwnerDashboard(session);
     } else {
       setDataCatalogueSession(null);
@@ -1338,6 +1430,7 @@
       $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
+      await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
     }
@@ -1544,6 +1637,7 @@
       const { data: { session }, error } = await client.auth.getSession();
       if (error) throw error;
       await loadReceipts(session);
+      await loadAccountActivity(session, Boolean(session?.user?.email_confirmed_at || session?.user?.confirmed_at));
     } catch {
       $("transactionStatus").textContent = "Could not refresh receipt history. Please try again.";
     } finally {

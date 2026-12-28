@@ -443,3 +443,19 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 @media(max-width:1050px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.account-identity,.account-settings-grid{grid-template-columns:minmax(0,1fr)}.account-identity{gap:10px}.account-status-mark{font-size:9px;padding:5px 7px}.account-settings-panel{padding:13px}}
 @media(prefers-reduced-motion:reduce){.customer-account-card .btn{transition:none}.customer-account-card .btn:hover{transform:none}}
+
+
+/* Run 14: customer account activity timeline */
+.account-activity-panel{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.account-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-activity-heading h3{margin:0;font-size:16px}
+.account-activity-heading .small-note{margin:6px 0 0}
+.account-activity-list{display:grid;gap:10px;margin-top:12px}
+.account-activity-item{display:flex;align-items:flex-start;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-raised,var(--surface))}
+.account-activity-marker{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#c5a45c1c;color:var(--gold,#c5a45c);font-weight:800}
+.account-activity-content{min-width:0;display:grid;gap:4px}
+.account-activity-content strong{font-size:13px}
+.account-activity-content p{margin:0;font-size:13px;overflow-wrap:anywhere}
+.account-activity-content small{color:var(--muted,#999);font-size:11px}
+.account-activity-empty{margin:0;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted,#999);font-size:13px}
+@media(max-width:600px){.account-activity-panel{padding:15px}.account-activity-item{padding:11px}}

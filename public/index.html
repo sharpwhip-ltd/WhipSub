@@ -409,6 +409,13 @@
         <p>Delivered orders and their receipts will appear here after payment and supplier delivery are both confirmed.</p>
       </div>
       <div id="transactionList" class="receipt-list" hidden></div>
+      <section class="account-activity-panel" aria-labelledby="accountActivityTitle">
+        <div class="account-activity-heading">
+          <div><h3 id="accountActivityTitle">Account updates</h3><p class="small-note">A private timeline of verified deliveries and your support requests.</p></div>
+        </div>
+        <p id="accountActivityStatus" class="small-note" role="status" aria-live="polite">Sign in to view private account activity.</p>
+        <div id="accountActivityList" class="account-activity-list" aria-live="polite"></div>
+      </section>
     </section>
 
     <section class="journey-section" aria-labelledby="journeyTitle">
@@ -557,7 +564,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=pwa-update-1"></script>
+<script src="./app.js?v=run14-account-activity-1"></script>
 
 </body>
 </html>
