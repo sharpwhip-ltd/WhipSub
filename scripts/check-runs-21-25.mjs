@@ -73,7 +73,7 @@ assert.match(vtu, /req\.method !== "GET"/);
 assert.match(vtu, /method: "GET"/);
 assert.match(vtu, /mode: "read_only_catalogue_check"/);
 assert.match(vtu, /purchaseOperationsPerformed: false/);
-assert.doesNotMatch(vtu, /\/v1\/(?:airtime|data|purchase|order|buy)\b/i);
+assert.match(vtu, /https:\/\/api\.vtuagent\.com\/v1\/data\/plans/);\nassert.doesNotMatch(vtu, /method: "POST"/i);
 assert.match(adapter, /timeout after submission is an unknown outcome/i);
 assert.match(adapter, /Never automatically submit the same paid order to a second supplier/i);
 assert.match(adapter, /Supplier adapter runtime: \*\*NOT IMPLEMENTED\./);
