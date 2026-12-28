@@ -221,7 +221,7 @@
   const serviceDetailStatus = $("serviceDetailStatus");
   const serviceDetailDescription = $("serviceDetailDescription");
   const serviceDetailNote = $("serviceDetailNote");
-  const serviceDetails = {"Airtime":["Coming soon","Top-ups for supported Nigerian mobile networks. Network, phone-number and amount checks will be required only after an approved supplier and secure checkout are ready.","No phone number or payment information is collected in this preview."],"Data bundles":["Read-only catalogue available","Browse supplier-listed data plans after signing in. The live catalogue can show up to 10 distinct MTN options and 7 distinct Airtel options when returned by VTUAgent; the complete returned catalogue remains searchable.","Plan validity is shown only when supplied by VTUAgent. Selecting a plan does not place an order or charge an account."],"TV subscriptions":["Coming soon","TV provider and package coverage must be verified before this service can be enabled.","A future flow will need a supported provider and smartcard or IUC verification. No details are collected now."],"Electricity bills":["Coming soon","Electricity distribution-company coverage, meter validation and token delivery must be tested before activation.","A future flow will need a supported disco and meter verification. No meter details are collected now."],"Airtime to cash":["Not activated","No approved supplier, legal/policy process or secure payout workflow is configured.","No phone number, bank account or payout details are requested."],"Wallet & records":["Wallet inactive · records available","Verified account records and delivery receipts can be reviewed when available. Wallet funding, balances for spending and withdrawals are disabled.","No funds can be added, spent or withdrawn."],"Broadband subscriptions":["Supplier pending","Connectivity providers, plan coverage and fulfilment need independent verification.","No address or account details are collected."],"Gift cards":["Supplier pending","Only eligible gift cards from authorised sources can be considered after supplier and regional restrictions are verified.","No card codes or payment details are collected."],"Domains":["Supplier pending","Domain availability, registration terms, renewal pricing and ownership controls need a verified registrar integration.","No domain purchase or registration is available."],"Website hosting":["Supplier pending","Hosting packages, resource limits, renewal terms, support and provider reliability need verification.","No hosting order or payment is available."],"Business email":["Supplier pending","Mailbox providers, seat limits, domain verification and renewal terms need verification.","No email subscription or domain credentials are collected."],"Online learning":["Supplier pending","Learning platforms and subscription entitlements must be confirmed with authorised providers.","No course purchase or subscription is available."],"Exam services":["Authorisation pending","Any examination-related service must have explicit authorisation and a verified provider before it can be offered.","No exam PIN, voucher or candidate information is collected."],"Cloud storage":["Supplier pending","Storage providers, capacity, privacy, access recovery and renewal terms need verification.","No storage account or credentials are collected."],"Graphic design":["Workflow pending","A clear service scope, delivery process, revision policy and support workflow must be prepared before accepting requests.","No brief, files or payment are submitted through this preview."],"International airtime":["Supplier pending","Country, network coverage, currency handling and delivery confirmation need supplier verification.","No international top-up or payment is available."]};
+  const serviceDetails = {"Airtime":["Coming soon","Top-ups for supported Nigerian mobile networks. Network, phone-number and amount checks will be required only after an approved supplier and secure checkout are ready.","No phone number or payment information is collected in this preview."],"Data bundles":["Read-only catalogue available","Browse supplier-listed data plans from supported networks together in one consistent catalogue. Search and network filters apply to the same complete supplier response.","Plan validity is shown only when supplied by VTUAgent. Selecting a plan does not place an order or charge an account."],"TV subscriptions":["Coming soon","TV provider and package coverage must be verified before this service can be enabled.","A future flow will need a supported provider and smartcard or IUC verification. No details are collected now."],"Electricity bills":["Coming soon","Electricity distribution-company coverage, meter validation and token delivery must be tested before activation.","A future flow will need a supported disco and meter verification. No meter details are collected now."],"Airtime to cash":["Not activated","No approved supplier, legal/policy process or secure payout workflow is configured.","No phone number, bank account or payout details are requested."],"Wallet & records":["Wallet inactive · records available","Verified account records and delivery receipts can be reviewed when available. Wallet funding, balances for spending and withdrawals are disabled.","No funds can be added, spent or withdrawn."],"Broadband subscriptions":["Supplier pending","Connectivity providers, plan coverage and fulfilment need independent verification.","No address or account details are collected."],"Gift cards":["Supplier pending","Only eligible gift cards from authorised sources can be considered after supplier and regional restrictions are verified.","No card codes or payment details are collected."],"Domains":["Supplier pending","Domain availability, registration terms, renewal pricing and ownership controls need a verified registrar integration.","No domain purchase or registration is available."],"Website hosting":["Supplier pending","Hosting packages, resource limits, renewal terms, support and provider reliability need verification.","No hosting order or payment is available."],"Business email":["Supplier pending","Mailbox providers, seat limits, domain verification and renewal terms need verification.","No email subscription or domain credentials are collected."],"Online learning":["Supplier pending","Learning platforms and subscription entitlements must be confirmed with authorised providers.","No course purchase or subscription is available."],"Exam services":["Authorisation pending","Any examination-related service must have explicit authorisation and a verified provider before it can be offered.","No exam PIN, voucher or candidate information is collected."],"Cloud storage":["Supplier pending","Storage providers, capacity, privacy, access recovery and renewal terms need verification.","No storage account or credentials are collected."],"Graphic design":["Workflow pending","A clear service scope, delivery process, revision policy and support workflow must be prepared before accepting requests.","No brief, files or payment are submitted through this preview."],"International airtime":["Supplier pending","Country, network coverage, currency handling and delivery confirmation need supplier verification.","No international top-up or payment is available."]};
   function openServiceDetails(card) {
     const title = card.querySelector("h3")?.textContent?.trim() || "";
     const info = serviceDetails[title];
@@ -1166,6 +1166,8 @@
   }
 
   let supportTicketRequest = 0;
+  let supportTicketSession = null;
+  let supportTicketVerified = false;
 
   function renderSupportTickets(tickets) {
     const list = $("supportTicketList");
@@ -1179,6 +1181,13 @@
       history.hidden = false;
       return;
     }
+    const statusLabels = {
+      open: "Open",
+      pending: "Pending",
+      in_progress: "In progress",
+      resolved: "Resolved",
+      closed: "Closed"
+    };
     tickets.forEach(ticket => {
       const card = document.createElement("article");
       card.className = "support-ticket-card";
@@ -1188,13 +1197,20 @@
       subject.textContent = ticket.subject;
       const status = document.createElement("span");
       status.className = "tag";
-      status.textContent = ticket.status === "open" ? "Open" : String(ticket.status || "Submitted");
+      status.textContent = statusLabels[ticket.status] || "Submitted";
       heading.append(subject, status);
       const body = document.createElement("p");
       body.textContent = ticket.message;
+      const meta = document.createElement("div");
+      meta.className = "support-ticket-meta";
+      const reference = document.createElement("small");
+      reference.textContent = ticket.id
+        ? "Reference WS-" + String(ticket.id).slice(0, 8).toUpperCase()
+        : "Reference unavailable";
       const date = document.createElement("small");
       date.textContent = "Submitted " + displayDate(ticket.created_at);
-      card.append(heading, body, date);
+      meta.append(reference, date);
+      card.append(heading, body, meta);
       list.append(card);
     });
     history.hidden = false;
@@ -1206,9 +1222,13 @@
     const signIn = $("supportTicketSignIn");
     const status = $("supportTicketStatus");
     const history = $("supportTicketHistory");
-    if (!session || !verified || !client) {
+    const refresh = $("refreshSupportTickets");
+    supportTicketSession = session || null;
+    supportTicketVerified = Boolean(session && verified && client);
+    if (!supportTicketVerified) {
       form.hidden = true;
       history.hidden = true;
+      refresh.hidden = true;
       signIn.hidden = false;
       status.textContent = session
         ? "Verify your email address before submitting a support request."
@@ -1217,26 +1237,39 @@
     }
     signIn.hidden = true;
     form.hidden = false;
-    status.textContent = "Your support requests are private to your account.";
+    history.hidden = false;
+    refresh.hidden = false;
+    refresh.disabled = true;
+    refresh.textContent = "Refreshing…";
+    status.textContent = "Loading your private support-request history…";
     let result;
     try {
       result = await client.from("support_tickets")
-        .select("subject,message,status,created_at")
+        .select("id,subject,message,status,created_at")
         .order("created_at", { ascending: false }).limit(10);
     } catch {
       if (requestId !== supportTicketRequest) return;
-      history.hidden = true;
+      refresh.disabled = false;
+      refresh.textContent = "Refresh";
       status.textContent = "Your support history could not be loaded. You can still submit a new request.";
       return;
     }
     if (requestId !== supportTicketRequest) return;
+    refresh.disabled = false;
+    refresh.textContent = "Refresh";
     if (result.error) {
-      history.hidden = true;
       status.textContent = "Your support history is temporarily unavailable. Please try again later.";
       return;
     }
     renderSupportTickets(result.data || []);
+    status.textContent = "Your support requests are private to your account. Showing up to 10 recent requests.";
   }
+
+  $("refreshSupportTickets").addEventListener("click", () => {
+    if (supportTicketVerified && supportTicketSession) {
+      loadSupportTickets(supportTicketSession, true);
+    }
+  });
 
   function updateSupportCharacterCount(inputId, outputId, maximum) {
     const input = $(inputId);

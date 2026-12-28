@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./whipsub-compat.css?v=run16-service-interfaces-1">
+  <link rel="stylesheet" href="./whipsub-compat.css?v=run17-support-tracking-1">
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
@@ -501,8 +501,12 @@
           <button id="submitSupportTicket" class="btn btn-primary" type="submit">Send support request</button>
         </form>
         <div id="supportTicketHistory" class="support-ticket-history" hidden>
-          <h3>Your recent requests</h3>
-          <div id="supportTicketList"></div>
+          <div class="support-ticket-history-heading">
+            <h3>Your recent requests</h3>
+            <button id="refreshSupportTickets" class="btn btn-outline" type="button" hidden>Refresh</button>
+          </div>
+          <p class="small-note">Each request has a reference and a status. Refresh to check for updates; staff replies are not available in this view yet.</p>
+          <div id="supportTicketList" aria-live="polite" aria-relevant="additions text"></div>
         </div>
         <button id="supportTicketSignIn" class="btn btn-outline" type="button">Sign in to contact support</button>
         <a class="btn btn-outline" href="./support.html">Visit Help Centre</a>
@@ -571,7 +575,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=run16-service-interfaces-1"></script>
+<script src="./app.js?v=run17-support-tracking-1"></script>
 
 </body>
 </html>

@@ -788,3 +788,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .provider-readiness-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(216,181,109,.3);border-radius:11px;color:var(--gold);font-size:1.2rem}
 .provider-readiness-pending{border-color:rgba(231,193,123,.3)}
 @media(max-width:560px){.data-plan-filters{gap:.4rem}.data-plan-filters .filter-chip{font-size:.75rem;padding:.5rem .65rem}.provider-readiness-card{padding:.9rem}}
+
+/* Run 17: customer support request references, status and refresh controls. */
+.support-ticket-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.support-ticket-history-heading h3{margin:0}
+.support-ticket-history-heading button{min-height:38px;padding:8px 12px}
+.support-ticket-history-heading button:disabled{opacity:.65;cursor:wait}
+.support-ticket-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.support-ticket-meta small{color:var(--muted);font-size:.78rem}
+@media(max-width:560px){.support-ticket-history-heading{align-items:flex-start;flex-direction:column}.support-ticket-meta{align-items:flex-start;flex-direction:column;gap:5px}}

@@ -266,3 +266,16 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - Added a regression contract for coverage of all 16 services, safe text rendering, keyboard-accessible controls, cache versioning and the disabled financial boundary.
 
 **Run 16 boundary:** this is a service-information interface, not checkout or provider activation. Wallet funding, supplier purchases, refunds, airtime-to-cash and withdrawals remain disabled.
+
+
+## Run 17 — customer support request tracking (2026-12-28)
+
+- Customer support history now shows a short reference for each of the customer's own recent requests, alongside its submission date and a customer-friendly status label.
+- Added a manual refresh control so a signed-in, email-verified customer can reload the latest ten requests without leaving the page.
+- Status rendering uses a fixed allowlist of readable labels; unexpected database values are shown as **Submitted** rather than copied into the interface.
+- Ticket content and references are rendered with text nodes. The existing customer RLS scope is retained; no staff-only records or other customers' requests are exposed.
+- The interface clearly states that staff replies are not available in this view yet. No database migration, staff messaging, financial operation or supplier purchase was introduced.
+- Updated the data-bundles service description to explain that supported networks share one catalogue, with no separate MTN/Airtel featured block.
+- Added regression coverage, bumped the public app-shell cache to v17 and versioned the updated app assets.
+
+**Run 17 boundary:** customer support history is read-only apart from the existing verified-user ticket submission flow. Refresh does not create or alter tickets. Payments, wallet funding, purchases, refunds, airtime-to-cash and withdrawals remain disabled.
