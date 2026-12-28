@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const app = readFileSync("public/app.js", "utf8");
 const html = readFileSync("public/index.html", "utf8");
-const css = readFileSync("public/whipsub-compat.css", "utf8");
+const css = readFileSync("public/styles.css", "utf8");
 const worker = readFileSync("public/sw.js", "utf8");
 
 // MTN, Airtel and every other supplier network share one consistent catalogue.
