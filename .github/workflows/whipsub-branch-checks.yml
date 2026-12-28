@@ -177,5 +177,8 @@ jobs:
       - name: Check five-stage transaction safety specification
         run: node scripts/check-transaction-safety-spec.mjs
 
+      - name: Check payment-verification fail-closed gate
+        run: node scripts/check-payment-verification-gate.mjs
+
       - name: Check PR #18 release documentation status
         run: node scripts/check-pr18-release-status.mjs
