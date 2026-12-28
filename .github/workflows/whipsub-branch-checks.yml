@@ -180,5 +180,8 @@ jobs:
       - name: Check payment-verification fail-closed gate
         run: node scripts/check-payment-verification-gate.mjs
 
+      - name: Check supplier-fulfilment fail-closed gate
+        run: node scripts/check-supplier-fulfilment-gate.mjs
+
       - name: Check PR #18 release documentation status
         run: node scripts/check-pr18-release-status.mjs
