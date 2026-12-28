@@ -14,9 +14,9 @@ for (const forbidden of ["req.text(", "req.json(", "crypto.subtle", "createHmac"
 }
 assert.ok(order.includes("VENDING_NOT_CONFIGURED"), "order creation must remain disabled until payment verification exists");
 assert.ok(spec.includes("raw request body"), "gate must require raw-body signature verification");
-assert.ok(spec.includes("Fetch/verify the transaction server-side with the provider"), "gate must require provider-side transaction lookup");
-assert.ok(spec.includes("Persist provider event IDs with a uniqueness constraint"), "gate must require event deduplication");
-assert.ok(spec.includes("Match merchant account, reference, amount, currency"), "gate must require exact payment matching");
+assert.ok(spec.includes("Independently query the provider server-side"), "gate must require provider-side transaction lookup");
+assert.ok(spec.includes("unique provider/event constraint"), "gate must require event deduplication");
+assert.ok(spec.includes("Match amount, currency, merchant account and order reference"), "gate must require exact payment matching");
 assert.ok(spec.includes("Run 19 — payment verification gate"), "Run 19 documentation is missing");
 assert.ok(spec.includes("NO PAYMENT PROCESSING"), "Run 19 must retain the release boundary");
 
