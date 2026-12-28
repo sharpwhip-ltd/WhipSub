@@ -22,5 +22,5 @@ assert.doesNotMatch(app, /innerHTML\s*=\s*plan\.(name|plan_name|validity)/);
 for (const token of [".data-plan-list", ".data-plan-item", ".data-plan-network[hidden]"]) {
   assert.ok(css.includes(token), "Missing unified catalogue style: " + token);
 }
-assert.match(worker, /whipsub-shell-v16/);
+assert.match(worker, /whipsub-shell-v17/);
 console.log("Unified data catalogue contract passed: all supplier networks use the same plan-card layout, with network filters, search, truthful supplier validity and no separate MTN/Airtel highlight block.");
