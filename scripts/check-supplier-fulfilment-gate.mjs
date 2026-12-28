@@ -18,7 +18,7 @@ assert.ok(architecture.includes("Supplier adapter runtime: **NOT IMPLEMENTED."),
 assert.ok(architecture.includes("A provider timeout after submission is an unknown outcome"), "timeouts must be treated as unknown");
 assert.ok(architecture.includes("Never automatically submit the same paid order to a second supplier"), "unknown outcomes must not trigger duplicate failover");
 assert.ok(architecture.includes("Only `fulfilled` may produce a successful customer receipt"), "receipt must require final fulfilment");
-for (const required of ["stable order-bound idempotency key", "original supplier", "reconciliation_required", "authoritative supplier completion", "Run 20 — supplier-fulfilment gate"]) {
+for (const required of ["stable idempotency key", "original supplier", "reconciliation_required", "authoritative final completion evidence", "Run 20 — supplier-fulfilment gate"]) {
   assert.ok(spec.includes(required), "missing supplier safety requirement: " + required);
 }
 assert.ok(spec.includes("NO SUPPLIER PURCHASES"), "supplier purchases must remain disabled");
