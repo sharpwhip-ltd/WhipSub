@@ -19,5 +19,5 @@ assert.match(app, /dataPlanHighlights\.replaceChildren\(\)/);
 assert.match(app, /renderFeaturedDataPlans\(currentDataPlans\)/);
 assert.doesNotMatch(app, /innerHTML\s*=\s*plan\.(name|plan_name|validity)/);
 for (const token of [".data-plan-highlights", ".data-plan-highlight", ".data-plan-highlight-item", ".data-plan-highlight-empty"]) assert.ok(css.includes(token), "Missing responsive featured-plan style: " + token);
-assert.match(worker, /whipsub-shell-v15/);
+assert.match(worker, /whipsub-shell-v16/);
 console.log("Data-plan highlights contract passed: up to 10 distinct supplier MTN plans and 7 distinct supplier Airtel plans, truthful counts, safe rendering and supplier-only validity.");
