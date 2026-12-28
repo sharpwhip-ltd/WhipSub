@@ -461,23 +461,6 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 @media(max-width:600px){.account-activity-panel{padding:15px}.account-activity-item{padding:11px}}
 
 
-/* Run 15: distinct MTN and Airtel supplier-plan highlights */
-.data-plan-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
-.data-plan-highlight{min-width:0;padding:15px;border:1px solid #d8b56d38;border-radius:14px;background:linear-gradient(145deg,#20252f,#111720)}
-.data-plan-highlight-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.data-plan-highlight-heading h4{margin:0;font-size:14px;color:var(--gold-light,#e7c77f)}
-.data-plan-highlight-count{font-size:10px;font-weight:800;color:#b9d8cb;white-space:nowrap}
-.data-plan-highlight>.small-note{margin:7px 0 12px;font-size:10px;line-height:1.5}
-.data-plan-highlight-list{display:grid;gap:8px}
-.data-plan-highlight-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #ffffff16;border-radius:10px;background:#090d14a8}
-.data-plan-highlight-item>div{display:grid;gap:4px;min-width:0}
-.data-plan-highlight-item>div strong{font-size:11px;overflow-wrap:anywhere}
-.data-plan-highlight-item small{font-size:9px;color:var(--muted,#aab0ba)}
-.data-plan-highlight-price{flex:0 0 auto;font-size:12px;color:var(--gold-light,#e7c77f)}
-.data-plan-highlight-empty{margin:0;padding:12px;border:1px dashed #ffffff28;border-radius:9px;font-size:11px;color:var(--muted,#aab0ba)}
-@media(max-width:650px){.data-plan-highlights{grid-template-columns:minmax(0,1fr)}}
-
-
 /* Run 16: safe, accessible information interfaces for all catalogue services */
 .service-detail-button{margin-top:auto;min-height:38px;padding:8px 11px;border:1px solid #d8b56d55;border-radius:9px;background:#d8b56d12;color:var(--gold-light,#e7c77f);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
 .service-detail-button:hover{background:#d8b56d22;border-color:#d8b56d99}

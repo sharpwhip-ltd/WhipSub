@@ -249,13 +249,12 @@ Checkout does not exist yet. The first implementation must require a server-veri
 **Run 14 boundary:** this is a read-only customer activity view. It does not create notifications or claim real-time delivery; it reflects records available when the page loads or the user refreshes. All financial operations remain disabled.
 
 
-## Run 15 — distinct MTN and Airtel data-plan highlights (2026-12-28)
+## Run 15 — unified live data-plan catalogue (2026-12-28)
 
-- Added a dedicated featured-options area above the full live catalogue: up to 10 distinct MTN plan names and up to 7 distinct Airtel plan names from the authenticated VTUAgent response.
-- Featured options are selected only from the supplier's current active plans, de-duplicated by supplier plan name and ordered by supplier-returned price. The original complete catalogue, network filters and search remain available.
-- Each featured option shows the supplier plan name, supplier price and supplier validity only when supplied. Missing validity remains explicitly labelled; no plan names, sizes, prices or durations are fabricated.
-- If VTUAgent returns fewer distinct options for a network, the interface reports the actual returned count rather than manufacturing entries.
-- Added mobile-responsive styling, cache versioning and a CI contract. This remains an authenticated read-only catalogue; purchases, wallet debits and payment operations remain disabled.
+- The authenticated VTUAgent response supplies the data-plan catalogue, including the requested distinct MTN and Airtel options where the supplier actually returns them.
+- MTN, Airtel and other networks are presented together in the same catalogue structure and consistent plan-card design. There is no separate featured MTN/Airtel panel or duplicated set of plan cards.
+- Network filters and search apply to the same complete supplier catalogue. Supplier plan names and prices are shown as returned; validity is displayed only when supplied and is never estimated.
+- The interface does not fabricate plan names, sizes, prices, durations or availability. This remains a read-only catalogue; purchases, wallet debits and payment operations remain disabled.
 
 
 ## Run 16 — customer-facing service information interfaces (2026-12-28)
