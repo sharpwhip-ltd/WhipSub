@@ -50,6 +50,8 @@ jobs:
           webhook_post_status=$(curl -sS -o /tmp/webhook-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/payment-webhook)
           test "$webhook_post_status" = "503"
           grep -q 'WEBHOOK_NOT_CONFIGURED' /tmp/webhook-response.json
+          create_get_status=$(curl -sS -o /tmp/create-order-get-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/create-order)
+          test "$create_get_status" = "405"
           create_status=$(curl -sS -o /tmp/create-order-response.json -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/create-order)
           test "$create_status" = "401"
           grep -q 'Authentication required' /tmp/create-order-response.json
@@ -66,7 +68,7 @@ jobs:
                     catalogue_status=$(curl -sS -o /tmp/catalogue-response.json -w '%{http_code}' http://127.0.0.1:54321/functions/v1/vtuagent-data-plans)
           test "$catalogue_status" = "401"
           grep -q 'Authentication required' /tmp/catalogue-response.json
-          echo "Edge Runtime smoke tests passed; the catalogue function loads and remains authenticated, and all financial endpoints remain fail-closed."
+          echo "Edge Runtime smoke tests passed; order creation rejects non-POST and unauthenticated requests, the catalogue remains authenticated, and all financial endpoints remain fail-closed."
 
       - name: Execute migrations and pgTAP database tests
         run: supabase test db

@@ -279,3 +279,13 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - Added regression coverage, bumped the public app-shell cache to v17 and versioned the updated app assets.
 
 **Run 17 boundary:** customer support history is read-only apart from the existing verified-user ticket submission flow. Refresh does not create or alter tickets. Payments, wallet funding, purchases, refunds, airtime-to-cash and withdrawals remain disabled.
+
+
+## Run 18 — secure order-creation gate verification (2026-12-28)
+
+- Revalidated the existing `create-order` Edge Function's POST-only method check, Supabase user-session verification and explicit HTTP 503 `VENDING_NOT_CONFIGURED` response.
+- Expanded regression checks to prevent provider/network calls, database writes, request-body-trusted order data or privileged credentials from entering the disabled scaffold.
+- Extended local Edge Runtime smoke tests to assert GET returns 405 and unauthenticated POST returns 401.
+- No order creation, confirmation challenge consumption, payment intent, supplier request, migration, production Supabase change or provider configuration was performed.
+
+**Run 18 boundary:** this is a security gate and regression-verification run, not checkout activation. Server-side PIN/passkey verification, eligible adult-owned provider approval and full sandbox evidence remain mandatory. Payments, wallet funding, purchases, refunds, successful receipts and payouts remain disabled.

@@ -111,3 +111,13 @@ Receipt requested before payment, before fulfilment, for another user, with alte
 - The current local Edge Runtime's Deno 2.1.4 compatibility gap remains unresolved. Hosted runtime version is not verified. Do not add an unreviewed cryptographic dependency or write a custom cryptographic implementation.
 - The read-only VTUAgent catalogue is the only supplier integration demonstrated. The latest hardened function still needs separate production Supabase redeployment confirmation.
 - All write/financial endpoints remain fail-closed. The release decision remains unchanged: no live checkout, no customer money collection, no supplier purchase, no successful receipt and no payout.
+
+
+## Run 18 — secure order-creation gate verification (2026-12-28)
+
+- Rechecked the existing `create-order` Edge Function: POST only, authenticated Supabase user required, invalid sessions rejected, and HTTP 503 `VENDING_NOT_CONFIGURED` remains the response for authenticated callers while transaction confirmation and approved provider integration are unavailable.
+- Strengthened regression coverage to prevent supplier/network calls, database mutations, privileged credentials or browser-trusted order data from entering the disabled endpoint.
+- Extended local Edge Runtime smoke coverage to verify non-POST order requests return 405 and unauthenticated POST requests return 401.
+- No order is inserted, no confirmation challenge is consumed, no payment intent is created, and no supplier request is sent. No database migration, production Supabase change or provider configuration is included.
+
+**Run 18 boundary:** secure order creation remains a blocked release workstream, not an enabled checkout feature. A maintained, runtime-compatible server-side PIN/passkey verifier, verified adult-owned provider onboarding and complete sandbox tests are still required before order creation can be enabled. All financial endpoints remain fail-closed.
