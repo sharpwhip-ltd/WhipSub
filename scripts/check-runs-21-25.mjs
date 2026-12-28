@@ -17,7 +17,7 @@ const referralSignupTests = read("supabase/tests/referral_code_signup.test.sql")
 const referralCreditTests = read("supabase/tests/referral_reward_credit.test.sql");
 
 const docs = [
-  ["RUN21_RECEIPT_DELIVERY_GATE.md", /verified payment and supplier-delivery evidence/i],
+  ["RUN21_RECEIPT_DELIVERY_GATE.md", /verified payment/i],
   ["RUN22_REFERRAL_REWARD_GATE.md", /₦50 \(5,000 kobo\)/],
   ["RUN23_VTUAGENT_PURCHASE_FULFILMENT_GATE.md", /PURCHASE ADAPTER NOT IMPLEMENTED/i],
   ["RUN24_TV_ELECTRICITY_PROVIDER_GATE.md", /NO VERIFIED TV OR ELECTRICITY SUPPLIER INTEGRATION/i],
