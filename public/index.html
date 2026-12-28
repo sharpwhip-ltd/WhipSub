@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./whipsub-compat.css?v=guest-browse-1">
+  <link rel="stylesheet" href="./whipsub-compat.css?v=run16-service-interfaces-1">
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
@@ -335,6 +335,13 @@
         <article class="service-card" data-category="digital"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m4 17 4-4 3 2 6-7"/><path d="M14 8h3v3"/></svg></span><h3>Graphic design</h3><p>Clearly scoped design packages and work orders.</p><span class="tag">Coming soon · workflow pending</span></article>
         <article class="service-card" data-category="mobile"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18"/></svg></span><h3>International airtime</h3><p>Top-ups for countries and networks we can verify.</p><span class="tag">Coming soon · supplier pending</span></article>
       </div>
+      <section class="service-detail-panel" id="serviceDetailPanel" aria-labelledby="serviceDetailTitle" hidden>
+        <div class="service-detail-heading"><div><span class="eyebrow">SERVICE INFORMATION</span><h3 id="serviceDetailTitle">Service details</h3></div><button class="btn btn-outline" id="serviceDetailClose" type="button">Close details</button></div>
+        <span class="tag" id="serviceDetailStatus">Availability pending</span>
+        <p id="serviceDetailDescription"></p>
+        <p class="small-note" id="serviceDetailNote"></p>
+        <p class="service-detail-safety">Information only. This panel cannot submit an order, charge an account or collect sensitive details.</p>
+      </section>
       <section class="data-catalogue-panel" aria-labelledby="dataCatalogueTitle">
         <div class="data-catalogue-heading">
           <div><span class="eyebrow">SUPPLIER CONNECTION CHECK</span><h3 id="dataCatalogueTitle">Live data plans</h3></div>
@@ -565,7 +572,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=run15-data-plan-options-1"></script>
+<script src="./app.js?v=run16-service-interfaces-1"></script>
 
 </body>
 </html>

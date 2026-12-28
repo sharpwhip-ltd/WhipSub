@@ -256,3 +256,14 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - Each featured option shows the supplier plan name, supplier price and supplier validity only when supplied. Missing validity remains explicitly labelled; no plan names, sizes, prices or durations are fabricated.
 - If VTUAgent returns fewer distinct options for a network, the interface reports the actual returned count rather than manufacturing entries.
 - Added mobile-responsive styling, cache versioning and a CI contract. This remains an authenticated read-only catalogue; purchases, wallet debits and payment operations remain disabled.
+
+
+## Run 16 — customer-facing service information interfaces (2026-12-28)
+
+- Added a clear **View service details** action to each of the 16 catalogue cards.
+- Added an accessible, mobile-responsive detail panel with service-specific availability, prerequisites and plain-language boundaries.
+- Data bundles accurately distinguish the authenticated read-only VTUAgent catalogue from purchasing; other services remain pending until their supplier, authorisation and fulfilment checks are complete.
+- The panel is information-only: it does not collect phone, meter, smartcard, bank, card-code or account credentials and cannot create orders or charge customers.
+- Added a regression contract for coverage of all 16 services, safe text rendering, keyboard-accessible controls, cache versioning and the disabled financial boundary.
+
+**Run 16 boundary:** this is a service-information interface, not checkout or provider activation. Wallet funding, supplier purchases, refunds, airtime-to-cash and withdrawals remain disabled.

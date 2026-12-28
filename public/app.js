@@ -215,6 +215,37 @@
   // Catalogue browsing only: every listed service remains unavailable until verified and enabled.
   const serviceSearch = $("serviceSearch");
   const serviceCards = [...document.querySelectorAll(".service-card[data-category]")];
+  const serviceDetailPanel = $("serviceDetailPanel");
+  const serviceDetailClose = $("serviceDetailClose");
+  const serviceDetailTitle = $("serviceDetailTitle");
+  const serviceDetailStatus = $("serviceDetailStatus");
+  const serviceDetailDescription = $("serviceDetailDescription");
+  const serviceDetailNote = $("serviceDetailNote");
+  const serviceDetails = {"Airtime":["Coming soon","Top-ups for supported Nigerian mobile networks. Network, phone-number and amount checks will be required only after an approved supplier and secure checkout are ready.","No phone number or payment information is collected in this preview."],"Data bundles":["Read-only catalogue available","Browse supplier-listed data plans after signing in. The live catalogue can show up to 10 distinct MTN options and 7 distinct Airtel options when returned by VTUAgent; the complete returned catalogue remains searchable.","Plan validity is shown only when supplied by VTUAgent. Selecting a plan does not place an order or charge an account."],"TV subscriptions":["Coming soon","TV provider and package coverage must be verified before this service can be enabled.","A future flow will need a supported provider and smartcard or IUC verification. No details are collected now."],"Electricity bills":["Coming soon","Electricity distribution-company coverage, meter validation and token delivery must be tested before activation.","A future flow will need a supported disco and meter verification. No meter details are collected now."],"Airtime to cash":["Not activated","No approved supplier, legal/policy process or secure payout workflow is configured.","No phone number, bank account or payout details are requested."],"Wallet & records":["Wallet inactive · records available","Verified account records and delivery receipts can be reviewed when available. Wallet funding, balances for spending and withdrawals are disabled.","No funds can be added, spent or withdrawn."],"Broadband subscriptions":["Supplier pending","Connectivity providers, plan coverage and fulfilment need independent verification.","No address or account details are collected."],"Gift cards":["Supplier pending","Only eligible gift cards from authorised sources can be considered after supplier and regional restrictions are verified.","No card codes or payment details are collected."],"Domains":["Supplier pending","Domain availability, registration terms, renewal pricing and ownership controls need a verified registrar integration.","No domain purchase or registration is available."],"Website hosting":["Supplier pending","Hosting packages, resource limits, renewal terms, support and provider reliability need verification.","No hosting order or payment is available."],"Business email":["Supplier pending","Mailbox providers, seat limits, domain verification and renewal terms need verification.","No email subscription or domain credentials are collected."],"Online learning":["Supplier pending","Learning platforms and subscription entitlements must be confirmed with authorised providers.","No course purchase or subscription is available."],"Exam services":["Authorisation pending","Any examination-related service must have explicit authorisation and a verified provider before it can be offered.","No exam PIN, voucher or candidate information is collected."],"Cloud storage":["Supplier pending","Storage providers, capacity, privacy, access recovery and renewal terms need verification.","No storage account or credentials are collected."],"Graphic design":["Workflow pending","A clear service scope, delivery process, revision policy and support workflow must be prepared before accepting requests.","No brief, files or payment are submitted through this preview."],"International airtime":["Supplier pending","Country, network coverage, currency handling and delivery confirmation need supplier verification.","No international top-up or payment is available."]};
+  function openServiceDetails(card) {
+    const title = card.querySelector("h3")?.textContent?.trim() || "";
+    const info = serviceDetails[title];
+    if (!info || !serviceDetailPanel) return;
+    serviceDetailTitle.textContent = title;
+    serviceDetailStatus.textContent = info[0];
+    serviceDetailDescription.textContent = info[1];
+    serviceDetailNote.textContent = info[2];
+    serviceDetailPanel.hidden = false;
+    serviceDetailClose.focus();
+  }
+  serviceCards.forEach(card => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "service-detail-button";
+    button.textContent = "View service details";
+    button.setAttribute("aria-controls", "serviceDetailPanel");
+    button.addEventListener("click", () => openServiceDetails(card));
+    card.append(button);
+  });
+  serviceDetailClose?.addEventListener("click", () => {
+    serviceDetailPanel.hidden = true;
+  });
+
   const serviceFilters = [...document.querySelectorAll("[data-service-filter]")];
   const serviceCount = $("serviceCount");
   const serviceEmpty = $("serviceEmpty");

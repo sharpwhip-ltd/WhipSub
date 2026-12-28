@@ -476,3 +476,18 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 .data-plan-highlight-price{flex:0 0 auto;font-size:12px;color:var(--gold-light,#e7c77f)}
 .data-plan-highlight-empty{margin:0;padding:12px;border:1px dashed #ffffff28;border-radius:9px;font-size:11px;color:var(--muted,#aab0ba)}
 @media(max-width:650px){.data-plan-highlights{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Run 16: safe, accessible information interfaces for all catalogue services */
+.service-detail-button{margin-top:auto;min-height:38px;padding:8px 11px;border:1px solid #d8b56d55;border-radius:9px;background:#d8b56d12;color:var(--gold-light,#e7c77f);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.service-detail-button:hover{background:#d8b56d22;border-color:#d8b56d99}
+.service-detail-button:focus-visible,.service-detail-panel button:focus-visible{outline:2px solid #9bc7ff;outline-offset:3px}
+.service-detail-panel{margin:18px 0;padding:18px;border:1px solid #d8b56d55;border-radius:15px;background:linear-gradient(145deg,#1c2430,#10151d)}
+.service-detail-panel[hidden]{display:none}
+.service-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.service-detail-heading h3{margin:3px 0 0;font-size:18px}
+.service-detail-panel>p{max-width:760px;line-height:1.65}
+.service-detail-panel>#serviceDetailDescription{margin:12px 0 6px}
+.service-detail-panel>#serviceDetailNote{margin:6px 0;color:var(--muted,#aab0ba)}
+.service-detail-safety{padding:10px 12px;border-left:3px solid #63b9a8;background:#63b9a80d;color:#c7eee5;font-size:11px}
+@media(max-width:560px){.service-detail-panel{padding:14px}.service-detail-heading{align-items:flex-start;flex-direction:column}.service-detail-heading .btn{min-height:38px}}

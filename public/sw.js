@@ -1,4 +1,4 @@
-const CACHE = "whipsub-shell-v15";
+const CACHE = "whipsub-shell-v16";
 const BASE = self.registration.scope;
 const SHELL_PATHS = [
   "", "styles.css", "whipsub-compat.css", "app.js",
