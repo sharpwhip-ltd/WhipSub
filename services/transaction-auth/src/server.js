@@ -138,7 +138,19 @@ class SupabaseStore {
   }
 }
 
-export function createAuthService({ store, auth, crypto = { argon2 }, config, now = () => Date.now() }) {
+export function createAuthService({
+  store,
+  auth,
+  crypto = { argon2 },
+  webauthn = {
+    generateAuthenticationOptions,
+    generateRegistrationOptions,
+    verifyAuthenticationResponse,
+    verifyRegistrationResponse,
+  },
+  config,
+  now = () => Date.now(),
+}) {
   async function rateAllowed(userId, purpose) {
     const rows = await store.select('customer_transaction_auth_limits', {
       user_id: 'eq.' + userId,
@@ -260,7 +272,7 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
           user_id: 'eq.' + userId, method: 'eq.passkey', revoked_at: 'is.null',
           select: 'webauthn_credential_id,webauthn_transports',
         });
-        const options = await generateRegistrationOptions({
+        const options = await webauthn.generateRegistrationOptions({
           rpName: config.rpName,
           rpID: config.rpId,
           userName: user.email || userId,
@@ -294,7 +306,7 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
         if (!(await rateAllowed(userId, 'passkey-register'))) return json(res, 429, { error: 'Try again later' });
         let verification;
         try {
-          verification = await verifyRegistrationResponse({
+          verification = await webauthn.verifyRegistrationResponse({
             response: body.response,
             expectedChallenge: challenge.challenge,
             expectedOrigin: config.origin,
@@ -334,7 +346,7 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
           select: 'webauthn_credential_id,webauthn_transports',
         });
         if (!rows?.length) return json(res, 409, { error: 'No active passkey is enrolled' });
-        const options = await generateAuthenticationOptions({
+        const options = await webauthn.generateAuthenticationOptions({
           rpID: config.rpId,
           allowCredentials: rows.map(row => ({
             id: row.webauthn_credential_id,
@@ -376,7 +388,7 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
         }
         let verification;
         try {
-          verification = await verifyAuthenticationResponse({
+          verification = await webauthn.verifyAuthenticationResponse({
             response: body.response,
             expectedChallenge: challenge.challenge,
             expectedOrigin: config.origin,
