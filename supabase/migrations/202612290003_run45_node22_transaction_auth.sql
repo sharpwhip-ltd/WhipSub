@@ -52,43 +52,39 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public
 as $$
-declare
-  current_row public.customer_transaction_auth_limits%rowtype;
-  next_count integer;
-  next_window timestamptz;
-  next_lock timestamptz;
 begin
   if p_user_id is null or p_purpose not in
     ('pin-enrol','pin-verify','passkey-register','passkey-verify','recovery') then
     raise exception 'Invalid authentication limit request';
   end if;
 
-  select * into current_row
-  from public.customer_transaction_auth_limits
-  where user_id = p_user_id and purpose = p_purpose
-  for update;
-
-  if not found or current_row.window_started_at <= now() - interval '15 minutes' then
-    next_count := 1;
-    next_window := now();
-    next_lock := null;
-  else
-    next_count := current_row.failed_attempts + 1;
-    next_window := current_row.window_started_at;
-    next_lock := case when next_count >= 5 then now() + interval '15 minutes'
-                      else current_row.locked_until end;
-  end if;
-
   insert into public.customer_transaction_auth_limits
     (user_id, purpose, window_started_at, failed_attempts, locked_until, updated_at)
-  values (p_user_id, p_purpose, next_window, next_count, next_lock, now())
+  values (p_user_id, p_purpose, now(), 1, null, now())
   on conflict (user_id, purpose) do update set
-    window_started_at = excluded.window_started_at,
-    failed_attempts = excluded.failed_attempts,
-    locked_until = excluded.locked_until,
-    updated_at = excluded.updated_at;
+    window_started_at = case
+      when public.customer_transaction_auth_limits.window_started_at <= now() - interval '15 minutes'
+      then now()
+      else public.customer_transaction_auth_limits.window_started_at
+    end,
+    failed_attempts = case
+      when public.customer_transaction_auth_limits.window_started_at <= now() - interval '15 minutes'
+      then 1
+      else public.customer_transaction_auth_limits.failed_attempts + 1
+    end,
+    locked_until = case
+      when public.customer_transaction_auth_limits.window_started_at <= now() - interval '15 minutes'
+      then null
+      when public.customer_transaction_auth_limits.failed_attempts + 1 >= 5
+      then now() + interval '15 minutes'
+      else public.customer_transaction_auth_limits.locked_until
+    end,
+    updated_at = now();
 
-  return query select next_count, next_lock;
+  return query
+    select limits.failed_attempts, limits.locked_until
+    from public.customer_transaction_auth_limits as limits
+    where limits.user_id = p_user_id and limits.purpose = p_purpose;
 end;
 $$;
 
