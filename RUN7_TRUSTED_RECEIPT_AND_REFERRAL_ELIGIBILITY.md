@@ -2,7 +2,7 @@
 
 ## Database code added (repository only)
 - Replaces the receipt validator with a strict evidence check: successful order, non-empty payment and supplier provider references, payment verification timestamp, supplier delivery timestamp, and delivery not earlier than payment.
-- Rebuilds `create_customer_receipt(order_id)` as an idempotent service-role-only function. It derives every receipt field from the order row, locks that row while checking, and returns the same receipt on a safe retry.
+- Rebuilds `create_customer_receipt(order_id)` as an idempotent service-role-only function. All SECURITY DEFINER routines pin `search_path` with `pg_catalog` first. It derives every receipt field from the order row, locks that row while checking, and returns the same receipt on a safe retry.
 - Blocks direct receipt INSERT/UPDATE/DELETE from browser roles and service_role. The trusted function is the only supported write path.
 - Adds `qualify_referral_reward(reward_id, order_id)`. It checks the referred customer owns the order, the order is successful, payment and supplier evidence are complete, and timestamps are chronologically valid. It records only `pending -> eligible`.
 - Qualification is idempotent for the same order and rejects self-referrals, reversed rewards, wrong-customer orders, unsuccessful orders and attempts to replace an existing qualifying order.
