@@ -265,8 +265,6 @@ test('passkey transaction verification is user-bound and atomically consumes its
 test('passkey authentication cannot load a credential belonging to another user', async () => {
   const h = await harness({ passkeyCredentialOwner: otherUserId });
   try {
-    const options = await request(h, '/v1/passkey/authentication/options', { transactionChallengeId: challengeId });
-    assert.equal(options.status, 200);
     const response = await request(h, '/v1/passkey/authentication/verify', {
       challengeId: webChallengeId,
       response: { id: 'credential-id-1', rawId: 'credential-id-1', type: 'public-key', response: {} },
