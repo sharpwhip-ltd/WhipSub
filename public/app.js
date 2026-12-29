@@ -364,7 +364,7 @@
         const item = document.createElement("article");
         item.className = "data-plan-item";
         item.dataset.network = network;
-        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, network].filter(Boolean).join(" ").toLocaleLowerCase();
+        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, plan.validity, plan.price, network].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ").toLocaleLowerCase();
         const details = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = String(plan.plan_name || plan.name || "Data plan");
