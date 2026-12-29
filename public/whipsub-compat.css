@@ -76,6 +76,14 @@
 .receipt-actions .btn{font-size:11px;padding:9px 12px}
 
 
+/* Run 4: accessible receipt history pagination. */
+.receipt-history-controls{display:flex;justify-content:center;margin:16px 0 4px}
+.receipt-history-controls[hidden]{display:none}
+.receipt-history-controls .btn{min-height:44px;min-width:190px}
+.receipt-history-controls .btn:disabled{cursor:wait;opacity:.65}
+@media(max-width:560px){.receipt-history-controls .btn{width:100%}}
+
+
 .owner-section{padding:28px;margin:10px 0 48px;border:1px solid #78613b;border-radius:16px;background:linear-gradient(145deg,#1a1a19,#111318)}
 .owner-section[hidden],.owner-financial-area[hidden]{display:none}
 .owner-section .section-heading{margin-bottom:12px}

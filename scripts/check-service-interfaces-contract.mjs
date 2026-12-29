@@ -24,6 +24,6 @@ assert.match(app, /Wallet inactive/);
 assert.match(html, /cannot submit an order, charge an account or collect sensitive details/);
 assert.match(css, /\.service-detail-panel\[hidden\]\{display:none\}/);
 assert.match(css, /\.service-detail-button:focus-visible/);
-assert.match(worker, /whipsub-shell-v17/);
-assert.match(html, /app\.js\?v=run17-support-tracking-1/);
+assert.match(worker, /whipsub-shell-v19/);
+assert.match(html, /app\.js\?v=run19-receipt-history-1/);
 console.log("Run 16 service-interface contract passed: all 16 services have accessible information panels and no checkout/data-collection controls.");
