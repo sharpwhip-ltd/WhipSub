@@ -1568,7 +1568,10 @@
         }
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: { full_name: fullName, referral_code: referralCode || null } }
+          options: {
+            data: { full_name: fullName, referral_code: referralCode || null },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
         });
         if (error) throw error;
         message(data.session ? "Account created. You are signed in." : "Account created. Check your email to verify your address.");
