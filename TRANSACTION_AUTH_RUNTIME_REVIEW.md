@@ -1,7 +1,7 @@
 # Transaction-authentication runtime compatibility review
 
 **Review date:** 2026-12-10  
-**Decision:** PARTIALLY VERIFIED; cryptographic compatibility remains BLOCKED. Customer checkout remains disabled.
+**Decision:** PARTIALLY VERIFIED; cryptographic compatibility remains BLOCKED. Customer checkout remains disabled. Runs 41–45 did not bypass this gate.
 
 ## Verified local runtime
 
@@ -46,3 +46,11 @@ Adding an unverified cryptographic dependency could break authentication or weak
 ## Current safe state
 
 The database-only atomic approval-consumption boundary remains implemented and tested. CI local Edge Runtime smoke tests pass for existing fail-closed endpoints. No PIN/passkey verification endpoint has been added, and no customer purchase can be confirmed.
+
+
+## Runs 41–45 compatibility outcome
+
+- The repository's pinned local CI runtime remains Edge Runtime v1.80.0 / Deno 2.1.4. The reviewed SimpleWebAuthn 14.2.x and built-in Deno Argon2id requirements remain incompatible.
+- This development pass does not claim to have resolved the runtime issue: the hosted project's actual Edge Runtime version is not available in repository evidence, and upgrading a production Edge Runtime is outside the requested repository-only scope.
+- No cryptographic dependency was added, no PIN hash or WebAuthn verifier was improvised, and no browser-supplied approval can mark a challenge verified.
+- PIN/passkey endpoints remain unimplemented and checkout remains disabled. A compatible maintained cryptographic runtime/library combination remains a blocking technical requirement.
