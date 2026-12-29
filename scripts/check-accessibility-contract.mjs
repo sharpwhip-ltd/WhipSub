@@ -16,10 +16,10 @@ assert.match(html, /class="skip-link" href="#mainContent"/, "main page must prov
 assert.match(html, /name="viewport" content="width=device-width, initial-scale=1"/,
   "mobile viewport must use the device width and a stable initial scale");
 const compat = readFileSync("public/whipsub-compat.css", "utf8");
-assert.match(compat, /:where\\(a,button,input,select,textarea,summary,\\[tabindex\\]:not\\(\\[tabindex="-1"\\]\\)\\):focus-visible/,
+assert.ok(compat.includes(':where(a,button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])):focus-visible'),
   "all keyboard-focusable controls must receive a visible focus treatment");
-assert.match(compat, /\\.filter-chip\\{min-height:44px\\}/,
+assert.ok(compat.includes(".filter-chip{min-height:44px}"),
   "catalogue filter controls must meet the 44px touch-target baseline");
-assert.match(compat, /\\.mobile-nav a\\{min-width:44px;min-height:44px/,
+assert.ok(compat.includes(".mobile-nav a{min-width:44px;min-height:44px"),
   "mobile navigation targets must meet the 44px touch-target baseline");
 console.log("WhipSub accessibility and reduced-motion contract passed.");
