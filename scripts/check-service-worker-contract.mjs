@@ -96,6 +96,12 @@ listeners.get("fetch")({
   respondWith(promise) { versionedAssetResponse = promise; }
 });
 await versionedAssetResponse;
+let versionedCssResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/whipsub-compat.css?v=run17", mode: "same-origin" },
+  respondWith(promise) { versionedCssResponse = promise; }
+});
+await versionedCssResponse;
 networkFails = true;
 let versionedOfflineResponse;
 listeners.get("fetch")({
@@ -104,6 +110,13 @@ listeners.get("fetch")({
 });
 assert.equal((await versionedOfflineResponse).url, "https://whipsub.test/app.js?v=run20",
   "versioned public assets must resolve from their normalized offline cache entry");
+let versionedCssOfflineResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/whipsub-compat.css?v=run17", mode: "same-origin" },
+  respondWith(promise) { versionedCssOfflineResponse = promise; }
+});
+assert.equal((await versionedCssOfflineResponse).url, "https://whipsub.test/whipsub-compat.css?v=run17",
+  "versioned stylesheet URLs must resolve from their normalized offline cache entry");
 
 
 let offlineResponse;
@@ -121,7 +134,7 @@ listeners.get("fetch")({
 });
 await assert.rejects(privateOfflineResponse, /offline/,
   "offline private API requests must fail closed instead of returning cached application content");
-assert.equal(cacheWrites, writesBeforePrivateRequest + 2,
+assert.equal(cacheWrites, writesBeforePrivateRequest + 3,
   "offline private requests must not write application-shell or private data into Cache Storage");
 
 console.log("WhipSub service-worker privacy, network isolation and offline contract passed.");
