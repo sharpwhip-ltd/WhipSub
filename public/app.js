@@ -36,6 +36,7 @@
   let receiptOffset = 0;
   let receiptHasMore = false;
   let receiptLoading = false;
+  let referralRewardsRequest = 0;
   const receiptPageSize = 20;
   let accountActivityRequest = 0;
   let ownerRequest = 0;
@@ -702,6 +703,52 @@
         : "Receipt history could not be reached. Please try refreshing.";
     } finally {
       if (requestId === receiptRequest) receiptLoading = false;
+    }
+  }
+
+  async function loadReferralRewards(session) {
+    const requestId = ++referralRewardsRequest;
+    const list = $("referralRewardList");
+    const status = $("referralRewardsStatus");
+    if (!session || !client) {
+      list.replaceChildren();
+      status.textContent = "Sign in with a verified email to view referral records.";
+      return;
+    }
+    list.replaceChildren();
+    status.textContent = "Loading your referral records…";
+    try {
+      const { data, error } = await client.from("referral_rewards")
+        .select("amount_kobo,status,created_at")
+        .eq("referrer_user_id", session.user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (requestId !== referralRewardsRequest) return;
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      const labels = {
+        pending: "Pending qualification",
+        eligible: "Eligible · awaiting owner review",
+        credited: "Recorded as credited",
+        reversed: "Reversed"
+      };
+      rows.forEach(reward => {
+        const item = document.createElement("article");
+        item.className = "referral-reward-item";
+        const amount = document.createElement("strong");
+        amount.textContent = moneyFromKobo(reward.amount_kobo);
+        const detail = document.createElement("span");
+        detail.textContent = (labels[reward.status] || "Status unavailable") + " · " + displayDate(reward.created_at);
+        item.append(amount, detail);
+        list.append(item);
+      });
+      status.textContent = rows.length
+        ? "Showing your latest " + rows.length + " referral record" + (rows.length === 1 ? "." : "s.")
+        : "No referral rewards have been recorded yet. Sign-up alone does not qualify for a reward.";
+    } catch {
+      if (requestId !== referralRewardsRequest) return;
+      list.replaceChildren();
+      status.textContent = "Referral records could not be loaded. No reward or wallet balance has been changed.";
     }
   }
 
@@ -1377,6 +1424,7 @@
       $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
@@ -1500,6 +1548,7 @@
       else if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
+      await loadReferralRewards(verified ? session : null);
       await loadSupportTickets(session, verified);
       await loadAccountActivity(session, verified);
       await loadOwnerDashboard(session);
