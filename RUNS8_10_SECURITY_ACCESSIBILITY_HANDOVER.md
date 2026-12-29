@@ -10,7 +10,7 @@
 - Raised catalogue filter and mobile navigation touch targets to a 44px minimum.
 - Added regression checks for the mobile viewport, keyboard focus and touch-target baselines.
 - Fixed a service-worker offline-cache mismatch: versioned asset URLs such as app.js?v=... previously did not match the unversioned pre-cache entries. Shell assets are now stored and retrieved by normalized same-origin pathname, and the shell cache version is bumped to whipsub-shell-v21.
-- Added a regression test proving a versioned public app asset remains available from the offline shell cache. Private API responses and non-GET requests remain uncached.
+- Added regression tests proving versioned JavaScript and stylesheet assets remain available from the offline shell cache. Private API responses and non-GET requests remain uncached.
 
 ## Run 9 — database and security review
 
