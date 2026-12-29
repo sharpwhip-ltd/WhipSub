@@ -1455,6 +1455,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1482,6 +1483,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1575,6 +1577,7 @@
       $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
