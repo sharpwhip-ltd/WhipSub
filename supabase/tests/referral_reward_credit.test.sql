@@ -1,7 +1,7 @@
 -- Referral wallet credit remains disabled; eligibility is a separate, non-financial step.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(14);
 
 select ok(
   to_regprocedure('public.credit_referral_reward(uuid,uuid)') is not null,
@@ -38,6 +38,44 @@ select ok(
 );
 select ok(not has_table_privilege('service_role','public.referral_rewards','UPDATE'),
   'service role cannot bypass the qualification function with direct updates');
+select ok(
+  not has_table_privilege('service_role','public.referral_rewards','INSERT')
+  and not has_table_privilege('service_role','public.referral_rewards','UPDATE')
+  and not has_table_privilege('service_role','public.referral_rewards','DELETE')
+  and not has_table_privilege('service_role','public.referral_rewards','TRUNCATE')
+  and not has_table_privilege('service_role','public.referral_rewards','TRIGGER')
+  and not has_table_privilege('service_role','public.referral_rewards','REFERENCES'),
+  'service role has no direct referral mutation or table-control privileges'
+);
+select ok(
+  not has_table_privilege('anon','public.referral_rewards','SELECT')
+  and not has_table_privilege('anon','public.referral_rewards','TRUNCATE')
+  and not has_table_privilege('authenticated','public.referral_rewards','INSERT')
+  and not has_table_privilege('authenticated','public.referral_rewards','UPDATE')
+  and not has_table_privilege('authenticated','public.referral_rewards','DELETE')
+  and not has_table_privilege('authenticated','public.referral_rewards','TRUNCATE')
+  and not has_table_privilege('authenticated','public.referral_rewards','TRIGGER')
+  and not has_table_privilege('authenticated','public.referral_rewards','REFERENCES'),
+  'referral records expose only the intended authenticated read access'
+);
+select ok(
+  not has_table_privilege('anon','public.wallets','TRUNCATE')
+  and not has_table_privilege('authenticated','public.wallets','INSERT')
+  and not has_table_privilege('authenticated','public.wallets','UPDATE')
+  and not has_table_privilege('authenticated','public.wallets','DELETE')
+  and not has_table_privilege('authenticated','public.wallets','TRUNCATE')
+  and not has_table_privilege('authenticated','public.wallet_ledger','INSERT')
+  and not has_table_privilege('authenticated','public.wallet_ledger','UPDATE')
+  and not has_table_privilege('authenticated','public.wallet_ledger','DELETE')
+  and not has_table_privilege('authenticated','public.wallet_ledger','TRUNCATE')
+  and not has_table_privilege('service_role','public.wallets','INSERT')
+  and not has_table_privilege('service_role','public.wallets','UPDATE')
+  and not has_table_privilege('service_role','public.wallets','DELETE')
+  and not has_table_privilege('service_role','public.wallet_ledger','INSERT')
+  and not has_table_privilege('service_role','public.wallet_ledger','UPDATE')
+  and not has_table_privilege('service_role','public.wallet_ledger','DELETE'),
+  'wallet and ledger changes require a separately reviewed trusted write path'
+);
 select ok(not has_table_privilege('authenticated','public.wallets','UPDATE'),
   'customers cannot directly mutate wallet balances');
 select ok(not has_table_privilege('authenticated','public.wallet_ledger','INSERT'),
