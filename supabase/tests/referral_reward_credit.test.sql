@@ -1,7 +1,7 @@
 -- Referral wallet credit remains disabled; eligibility is a separate, non-financial step.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 select ok(
   to_regprocedure('public.credit_referral_reward(uuid,uuid)') is not null,
@@ -16,7 +16,7 @@ select ok(
   not has_function_privilege('service_role','public.credit_referral_reward(uuid,uuid)','EXECUTE')
   and not has_function_privilege('anon','public.credit_referral_reward(uuid,uuid)','EXECUTE')
   and not has_function_privilege('authenticated','public.credit_referral_reward(uuid,uuid)','EXECUTE'),
-  'no application role can execute referral wallet credit'
+  'browser roles cannot credit referral rewards; service-role execution is also revoked'
 );
 select ok(
   has_function_privilege('service_role','public.qualify_referral_reward(uuid,uuid)','EXECUTE'),
@@ -42,6 +42,12 @@ select ok(not has_table_privilege('authenticated','public.wallets','UPDATE'),
   'customers cannot directly mutate wallet balances');
 select ok(not has_table_privilege('authenticated','public.wallet_ledger','INSERT'),
   'customers cannot directly create wallet ledger credits');
+select ok(
+  not exists (select 1 from pg_policies where schemaname='public'
+    and tablename in ('wallets','wallet_ledger')
+    and cmd in ('INSERT','UPDATE','DELETE','ALL')),
+  'browser roles have no wallet mutation policies'
+);
 
 select * from finish();
 rollback;
