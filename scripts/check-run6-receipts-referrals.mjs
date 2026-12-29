@@ -16,6 +16,7 @@ assert.match(app, /credited: "Recorded as credited"/);
 assert.match(app, /No reward or wallet balance has been changed/);
 assert.match(app, /await loadReferralRewards\(verified \? session : null\)/);
 assert.match(app, /await loadReferralRewards\(null\)/);
+assert.match(app, /await loadReceipts\(null\);\s*await loadReferralRewards\(null\);\s*await loadAccountActivity\(null, false\)/);
 assert.doesNotMatch(app, /from\("referral_rewards"\)[\s\S]{0,500}\.(?:insert|update|upsert|delete)\(/);
 assert.doesNotMatch(app, /wallet_ledger[\s\S]{0,250}referral/i);
 for (const token of [".referral-reward-history", ".referral-reward-item"]) assert.ok(css.includes(token));
