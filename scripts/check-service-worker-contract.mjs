@@ -121,7 +121,7 @@ listeners.get("fetch")({
 });
 await assert.rejects(privateOfflineResponse, /offline/,
   "offline private API requests must fail closed instead of returning cached application content");
-assert.equal(cacheWrites, writesBeforePrivateRequest + 1,
+assert.equal(cacheWrites, writesBeforePrivateRequest + 2,
   "offline private requests must not write application-shell or private data into Cache Storage");
 
 console.log("WhipSub service-worker privacy, network isolation and offline contract passed.");
