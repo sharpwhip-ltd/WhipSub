@@ -298,3 +298,5 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - Added an eight-assertion pgTAP contract and a frontend/SQL source contract in CI.
 - PIN/passkey verification was **not** implemented: the documented local Edge Runtime v1.80.0 embeds Deno 2.1.4, below the reviewed requirements for SimpleWebAuthn 14.2.x and built-in Argon2id. The hosted runtime remains unverified, and no compatible maintained cryptographic package has passed review. No weak substitute or homemade cryptography was introduced.
 - No production Supabase migration or Edge Function deployment, provider configuration, payment operation or money movement was performed.
+
+- Updated the existing support-form regression assertion to reflect the newly available staff reply history.
