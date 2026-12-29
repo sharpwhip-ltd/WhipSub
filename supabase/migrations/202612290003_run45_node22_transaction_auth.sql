@@ -53,31 +53,31 @@ security definer
 set search_path = pg_catalog, public
 as $$
 begin
-  if p_user_id is null or p_purpose not in
+  if p_user_id is null or p_purpose is null or p_purpose not in
     ('pin-enrol','pin-verify','passkey-register','passkey-verify','recovery') then
     raise exception 'Invalid authentication limit request';
   end if;
 
-  insert into public.customer_transaction_auth_limits
+  insert into public.customer_transaction_auth_limits as current_limit
     (user_id, purpose, window_started_at, failed_attempts, locked_until, updated_at)
   values (p_user_id, p_purpose, now(), 1, null, now())
   on conflict (user_id, purpose) do update set
     window_started_at = case
-      when public.customer_transaction_auth_limits.window_started_at <= now() - interval '15 minutes'
+      when current_limit.window_started_at <= now() - interval '15 minutes'
       then now()
       else public.customer_transaction_auth_limits.window_started_at
     end,
     failed_attempts = case
       when public.customer_transaction_auth_limits.window_started_at <= now() - interval '15 minutes'
       then 1
-      else public.customer_transaction_auth_limits.failed_attempts + 1
+      else current_limit.failed_attempts + 1
     end,
     locked_until = case
       when public.customer_transaction_auth_limits.window_started_at <= now() - interval '15 minutes'
       then null
       when public.customer_transaction_auth_limits.failed_attempts + 1 >= 5
       then now() + interval '15 minutes'
-      else public.customer_transaction_auth_limits.locked_until
+      else current_limit.locked_until
     end,
     updated_at = now();
 
