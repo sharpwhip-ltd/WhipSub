@@ -15,6 +15,8 @@ assert.match(app, /const groups = new Map\(\)/);
 assert.match(app, /groups\.forEach\(\(networkPlans, network\) =>/);
 assert.match(app, /item\.className = "data-plan-item"/);
 assert.match(app, /item\.dataset\.network = network/);
+assert.match(app, /plan\.plan_id, plan\.validity, plan\.price, network/, "catalogue search must include plan ID, supplier-provided validity and price");
+assert.match(app, /value !== null && value !== undefined && String\(value\)\.trim\(\) !== ""/, "catalogue search must safely omit missing optional values");
 assert.match(app, /Validity not supplied by VTUAgent/);
 assert.match(app, /currentDataPlans\.length\} active plans retrieved/);
 assert.match(app, /Number\.isInteger\(diagnostics\.validitySuppliedCount\)/);
