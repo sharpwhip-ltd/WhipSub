@@ -2,7 +2,7 @@
 -- Fixtures are disposable and all changes roll back after the assertions.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(20);
 
 insert into auth.users
   (id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -74,11 +74,37 @@ select ok(has_function_privilege('service_role','public.create_customer_receipt(
 select ok(not has_function_privilege('anon','public.create_customer_receipt(uuid)','EXECUTE')
   and not has_function_privilege('authenticated','public.create_customer_receipt(uuid)','EXECUTE'),
   'browser roles cannot call receipt creation');
-select ok((select proconfig @> array['search_path=pg_catalog, public'] from pg_proc
+select ok((select proconfig @> array['search_path=""'] from pg_proc
   where oid='public.create_customer_receipt(uuid)'::regprocedure),
   'receipt creation uses an empty trusted search_path');
 select ok(not has_table_privilege('service_role','public.customer_receipts','INSERT'),
   'service role cannot bypass the trusted receipt function with direct inserts');
+select ok(
+  not has_table_privilege('service_role','public.customer_receipts','INSERT')
+  and not has_table_privilege('service_role','public.customer_receipts','UPDATE')
+  and not has_table_privilege('service_role','public.customer_receipts','DELETE')
+  and not has_table_privilege('service_role','public.customer_receipts','TRUNCATE')
+  and not has_table_privilege('service_role','public.customer_receipts','TRIGGER')
+  and not has_table_privilege('service_role','public.customer_receipts','REFERENCES'),
+  'service role has no direct receipt mutation or table-control privileges'
+);
+select ok(
+  not has_table_privilege('anon','public.customer_receipts','SELECT')
+  and not has_table_privilege('anon','public.customer_receipts','TRUNCATE')
+  and not has_table_privilege('authenticated','public.customer_receipts','INSERT')
+  and not has_table_privilege('authenticated','public.customer_receipts','UPDATE')
+  and not has_table_privilege('authenticated','public.customer_receipts','DELETE')
+  and not has_table_privilege('authenticated','public.customer_receipts','TRUNCATE')
+  and not has_table_privilege('authenticated','public.customer_receipts','TRIGGER')
+  and not has_table_privilege('authenticated','public.customer_receipts','REFERENCES'),
+  'browser roles have only the intended authenticated receipt read access'
+);
+select ok(
+  not has_table_privilege('authenticated','public.customer_receipts','INSERT')
+  and not has_table_privilege('authenticated','public.customer_receipts','UPDATE')
+  and not has_table_privilege('authenticated','public.customer_receipts','DELETE'),
+  'customers cannot mutate receipt records directly'
+);
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
@@ -100,7 +126,7 @@ select ok(
   'receipt trigger validation remains SECURITY DEFINER'
 );
 select ok(
-  (select proconfig @> array['search_path=pg_catalog, public']
+  (select proconfig @> array['search_path=""']
    from pg_catalog.pg_proc
    where oid = 'public.validate_customer_receipt_order()'::regprocedure),
   'receipt trigger uses an empty trusted search_path'
