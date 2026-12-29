@@ -34,6 +34,7 @@ assert.match(worker, /cache\.put\(cacheKey, response\.clone\(\)\)/);
 assert.match(worker, /cache\.match\(cacheKey\)/);
 assert.match(workerTests, /app\.js\?v=run20/);
 assert.match(workerTests, /versioned public assets must resolve from their normalized offline cache entry/);
+assert.match(workerTests, /versioned stylesheet URLs must resolve from their normalized offline cache entry/);
 
 assert.match(compat, /:where\(a,button,input,select,textarea,summary/);
 assert.match(compat, /\.filter-chip\{min-height:44px\}/);
