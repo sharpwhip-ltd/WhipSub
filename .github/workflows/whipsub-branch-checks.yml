@@ -200,5 +200,8 @@ jobs:
       - name: Check Runs 31–40 operational assurance gates
         run: node scripts/check-runs-31-40.mjs
 
+      - name: Check Runs 8–10 mobile, database and handover safeguards
+        run: node scripts/check-runs-8-10.mjs
+
       - name: Check PR #18 release documentation status
         run: node scripts/check-pr18-release-status.mjs
