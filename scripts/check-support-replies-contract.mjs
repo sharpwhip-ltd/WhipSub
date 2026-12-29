@@ -9,6 +9,7 @@ const css = read("public/whipsub-compat.css");
 for (const token of ["enable row level security","customers read replies on own support tickets","aal2 staff read support ticket replies","aal2 support staff insert replies","author_user_id = (select auth.uid())"]) assert.ok(migration.includes(token),"Missing migration control: "+token);
 assert.ok(test.includes("select plan(8)"));
 assert.ok(app.includes('from("support_ticket_replies")'));
+assert.ok(app.includes('.select("id,subject,message,status,created_at")'));
 assert.ok(app.includes("mfa.getAuthenticatorAssuranceLevel()"));
 assert.ok(app.includes('currentLevel !== "aal2"'));
 assert.ok(app.includes("support-staff-reply-form"));
