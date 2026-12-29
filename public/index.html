@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./whipsub-compat.css?v=run17-support-tracking-1">
+  <link rel="stylesheet" href="./whipsub-compat.css?v=runs41-45-support-replies-1">
   <title>WhipSub — Your Digital Hub</title>
 </head>
 <body>
@@ -211,7 +211,7 @@
     <div id="ownerSupportQueue" class="owner-notifications" hidden role="region" aria-labelledby="ownerSupportQueueTitle">
       <div class="owner-panel-heading">
         <div><span class="eyebrow">CUSTOMER CARE</span><h3 id="ownerSupportQueueTitle">Support request queue</h3></div>
-        <span class="tag">Authorised staff · read only</span>
+        <span class="tag">Authorised staff · AAL2 replies</span>
       </div>
       <p id="ownerSupportQueueStatus" class="small-note" role="status" aria-live="polite">Checking support access…</p>
       <div id="ownerSupportQueueList" class="owner-notification-list"></div>
@@ -505,7 +505,7 @@
             <h3>Your recent requests</h3>
             <button id="refreshSupportTickets" class="btn btn-outline" type="button" hidden>Refresh</button>
           </div>
-          <p class="small-note">Each request has a reference and a status. Refresh to check for updates; staff replies are not available in this view yet.</p>
+          <p class="small-note">Each request has a reference, status and any replies from authorised support staff.</p>
           <div id="supportTicketList" aria-live="polite" aria-relevant="additions text"></div>
         </div>
         <button id="supportTicketSignIn" class="btn btn-outline" type="button">Sign in to contact support</button>
@@ -575,7 +575,7 @@
 
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./app.js?v=run17-support-tracking-1"></script>
+<script src="./app.js?v=runs41-45-support-replies-1"></script>
 
 </body>
 </html>
