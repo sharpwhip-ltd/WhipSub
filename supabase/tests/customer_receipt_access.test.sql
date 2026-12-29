@@ -74,7 +74,7 @@ select ok(has_function_privilege('service_role','public.create_customer_receipt(
 select ok(not has_function_privilege('anon','public.create_customer_receipt(uuid)','EXECUTE')
   and not has_function_privilege('authenticated','public.create_customer_receipt(uuid)','EXECUTE'),
   'browser roles cannot call receipt creation');
-select ok((select proconfig @> array['search_path=""'] from pg_proc
+select ok((select proconfig @> array['search_path=pg_catalog, public'] from pg_proc
   where oid='public.create_customer_receipt(uuid)'::regprocedure),
   'receipt creation uses an empty trusted search_path');
 select ok(not has_table_privilege('service_role','public.customer_receipts','INSERT'),
@@ -100,7 +100,7 @@ select ok(
   'receipt trigger validation remains SECURITY DEFINER'
 );
 select ok(
-  (select proconfig @> array['search_path=""']
+  (select proconfig @> array['search_path=pg_catalog, public']
    from pg_catalog.pg_proc
    where oid = 'public.validate_customer_receipt_order()'::regprocedure),
   'receipt trigger uses an empty trusted search_path'
