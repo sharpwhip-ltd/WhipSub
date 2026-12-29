@@ -90,7 +90,22 @@ listeners.get("fetch")({
 await appResponse;
 assert.ok(cacheWrites > writesBeforePrivateRequest, "public app-shell assets should refresh the cache");
 
+let versionedAssetResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/app.js?v=run20", mode: "same-origin" },
+  respondWith(promise) { versionedAssetResponse = promise; }
+});
+await versionedAssetResponse;
 networkFails = true;
+let versionedOfflineResponse;
+listeners.get("fetch")({
+  request: { method: "GET", url: "https://whipsub.test/app.js?v=run20", mode: "same-origin" },
+  respondWith(promise) { versionedOfflineResponse = promise; }
+});
+assert.equal((await versionedOfflineResponse).url, "https://whipsub.test/app.js?v=run20",
+  "versioned public assets must resolve from their normalized offline cache entry");
+
+
 let offlineResponse;
 listeners.get("fetch")({
   request: { method: "GET", url: "https://whipsub.test/", mode: "navigate" },
