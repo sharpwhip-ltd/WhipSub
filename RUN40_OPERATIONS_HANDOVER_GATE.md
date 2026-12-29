@@ -11,6 +11,9 @@
 - Reconciliation, refund, privacy and record-retention procedures.
 - Release checklist with evidence links, reviewer identity, date, decision and rollback trigger.
 
+## Boundary
+This checklist does not provision production access, approve providers, change secrets, enable money movement or constitute release authorisation.
+
 ## Release governance
 - Every financial capability remains disabled until its own acceptance evidence is complete.
 - A website deployment or passing CI is not a payment, supplier, refund or payout approval.
