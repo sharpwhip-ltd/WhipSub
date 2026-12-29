@@ -1108,7 +1108,7 @@
       let supportResult;
       try {
         supportResult = await client.from("support_tickets")
-          .select("subject,message,status,created_at")
+          .select("id,subject,message,status,created_at")
           .order("created_at", { ascending: false }).limit(30);
       } catch {
         if (requestId !== ownerRequest) return;
