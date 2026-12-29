@@ -16,6 +16,7 @@ on:
   pull_request:
     branches:
       - main
+      - run-7-trusted-receipt-referral-eligibility
 
 permissions:
   contents: read
