@@ -253,6 +253,13 @@ revoke insert, update, delete on public.referral_rewards
 
 grant select on public.referral_rewards to authenticated;
 
+-- Wallet balances and ledger entries are never writable from browser roles.
+-- Trusted server functions remain the only supported mutation path.
+revoke insert, update, delete on public.wallets
+  from public, anon, authenticated;
+revoke insert, update, delete on public.wallet_ledger
+  from public, anon, authenticated;
+
 comment on function public.qualify_referral_reward(uuid, uuid) is
   'Service-role-only eligibility marker. Requires the referred customer own a successful order with verified payment and supplier delivery evidence. Never credits a wallet.';
 comment on function public.credit_referral_reward(uuid, uuid) is
