@@ -25,5 +25,5 @@ assert.match(html, /cannot submit an order, charge an account or collect sensiti
 assert.match(css, /\.service-detail-panel\[hidden\]\{display:none\}/);
 assert.match(css, /\.service-detail-button:focus-visible/);
 assert.match(worker, /whipsub-shell-v17/);
-assert.match(html, /app\.js\?v=run17-support-tracking-1/);
+assert.match(html, /app\.js\?v=runs41-45-support-replies-1/);
 console.log("Run 16 service-interface contract passed: all 16 services have accessible information panels and no checkout/data-collection controls.");
