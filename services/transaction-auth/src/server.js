@@ -189,6 +189,10 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
   async function handle(req, res) {
     const origin = req.headers.origin;
     if (origin && origin !== config.origin) return json(res, 403, { error: 'Origin not allowed' });
+    if (origin === config.origin) {
+      res.setHeader('access-control-allow-origin', config.origin);
+      res.setHeader('vary', 'Origin');
+    }
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
         ...JSON_HEADERS,
@@ -288,13 +292,19 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
         const challenge = rows?.[0];
         if (!challenge || Date.parse(challenge.expires_at) <= now()) return json(res, 409, { error: 'Registration challenge expired' });
         if (!(await rateAllowed(userId, 'passkey-register'))) return json(res, 429, { error: 'Try again later' });
-        const verification = await verifyRegistrationResponse({
-          response: body.response,
-          expectedChallenge: challenge.challenge,
-          expectedOrigin: config.origin,
-          expectedRPID: config.rpId,
-          requireUserVerification: true,
-        });
+        let verification;
+        try {
+          verification = await verifyRegistrationResponse({
+            response: body.response,
+            expectedChallenge: challenge.challenge,
+            expectedOrigin: config.origin,
+            expectedRPID: config.rpId,
+            requireUserVerification: true,
+          });
+        } catch {
+          await failed(userId, 'passkey-register');
+          return json(res, 401, { error: 'Passkey registration failed' });
+        }
         if (!verification.verified || !verification.registrationInfo) {
           await failed(userId, 'passkey-register');
           return json(res, 401, { error: 'Passkey registration failed' });
@@ -364,19 +374,25 @@ export function createAuthService({ store, auth, crypto = { argon2 }, config, no
           await failed(userId, 'passkey-verify');
           return json(res, 401, { error: 'Transaction confirmation failed' });
         }
-        const verification = await verifyAuthenticationResponse({
-          response: body.response,
-          expectedChallenge: challenge.challenge,
-          expectedOrigin: config.origin,
-          expectedRPID: config.rpId,
-          credential: {
-            id: saved.webauthn_credential_id,
-            publicKey: Buffer.from(saved.webauthn_public_key, 'base64'),
-            counter: Number(saved.webauthn_sign_count),
-            transports: saved.webauthn_transports || [],
-          },
-          requireUserVerification: true,
-        });
+        let verification;
+        try {
+          verification = await verifyAuthenticationResponse({
+            response: body.response,
+            expectedChallenge: challenge.challenge,
+            expectedOrigin: config.origin,
+            expectedRPID: config.rpId,
+            credential: {
+              id: saved.webauthn_credential_id,
+              publicKey: Buffer.from(saved.webauthn_public_key, 'base64'),
+              counter: Number(saved.webauthn_sign_count),
+              transports: saved.webauthn_transports || [],
+            },
+            requireUserVerification: true,
+          });
+        } catch {
+          await failed(userId, 'passkey-verify');
+          return json(res, 401, { error: 'Transaction confirmation failed' });
+        }
         if (!verification.verified) {
           await failed(userId, 'passkey-verify');
           return json(res, 401, { error: 'Transaction confirmation failed' });
