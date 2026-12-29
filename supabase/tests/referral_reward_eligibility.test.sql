@@ -41,7 +41,7 @@ select ok(to_regprocedure('public.qualify_referral_reward(uuid,uuid)') is not nu
   'trusted referral qualification function exists');
 select ok((select prosecdef from pg_proc where oid='public.qualify_referral_reward(uuid,uuid)'::regprocedure),
   'qualification function is SECURITY DEFINER');
-select ok((select proconfig @> array['search_path=pg_catalog, public'] from pg_proc
+select ok((select proconfig @> array['search_path=""'] from pg_proc
   where oid='public.qualify_referral_reward(uuid,uuid)'::regprocedure),
   'qualification function uses an empty trusted search_path');
 select ok(has_function_privilege('service_role','public.qualify_referral_reward(uuid,uuid)','EXECUTE'),
