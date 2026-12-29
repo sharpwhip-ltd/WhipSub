@@ -492,3 +492,15 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 .referral-reward-item strong{color:var(--gold-light);font-size:11px;white-space:nowrap}
 .referral-reward-item span{color:var(--muted);font-size:10px;text-align:right;line-height:1.4}
 @media(max-width:560px){.referral-reward-item{align-items:flex-start;flex-direction:column;gap:3px}.referral-reward-item span{text-align:left}}
+
+
+/* Runs 8–10: consistent keyboard focus and touch-target sizing across devices. */
+:where(a,button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:3px solid var(--gold-light);
+  outline-offset:3px;
+}
+.filter-chip{min-height:44px}
+.mobile-nav a{min-width:44px;min-height:44px;justify-content:center;padding:4px 8px}
+@media(max-width:360px){
+  .mobile-nav a{font-size:9px;padding-inline:4px}
+}
