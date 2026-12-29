@@ -643,9 +643,10 @@
   }
 
   async function loadReceipts(session, { append = false } = {}) {
-    if (receiptLoading) return;
+    if (receiptLoading && session) return;
     const requestId = ++receiptRequest;
     if (!session || !client) {
+      receiptLoading = false;
       receiptOffset = 0;
       receiptHasMore = false;
       renderReceipts([]);
