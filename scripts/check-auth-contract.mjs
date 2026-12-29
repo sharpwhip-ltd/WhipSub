@@ -103,6 +103,8 @@ assert.match(app, /escapeHtml\(receipt\.supplier_reference/, "supplier reference
 
 assert.match(app, /client\.auth\.resetPasswordForEmail\(email,\s*\{\s*redirectTo: window\.location\.origin \+ window\.location\.pathname/,
   "password-reset email must use the current approved site URL as its recovery redirect");
+assert.match(app, /client\.auth\.signUp\(\{[\s\S]*?emailRedirectTo: window\.location\.origin \+ window\.location\.pathname/,
+  "signup confirmation email must return to the current WhipSub site path");
 assert.match(app, /event === "PASSWORD_RECOVERY"[\s\S]*?openAuth\("updatePassword"\)/,
   "a recovery callback must open the new-password form");
 assert.match(app, /client\.auth\.updateUser\(\{ password \}\)/,
