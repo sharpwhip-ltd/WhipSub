@@ -10,7 +10,7 @@ create or replace function public.validate_customer_receipt_order()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = ''
 as $$
 declare
   linked_order public.orders%rowtype;
@@ -61,15 +61,15 @@ revoke all on function public.validate_customer_receipt_order()
 
 -- Direct DML is blocked even for the API service role. The SECURITY DEFINER
 -- function below is the sole supported receipt-writing entry point.
-revoke insert, update, delete on public.customer_receipts
+revoke all on table public.customer_receipts
   from public, anon, authenticated, service_role;
-grant select on public.customer_receipts to authenticated;
+grant select on table public.customer_receipts to authenticated, service_role;
 
 create or replace function public.create_customer_receipt(p_order_id uuid)
 returns uuid
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = ''
 as $$
 declare
   linked_order public.orders%rowtype;
@@ -156,7 +156,7 @@ create or replace function public.qualify_referral_reward(
 returns boolean
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = ''
 as $$
 declare
   reward_row public.referral_rewards%rowtype;
@@ -248,17 +248,16 @@ grant execute on function public.qualify_referral_reward(uuid, uuid)
 revoke all on function public.credit_referral_reward(uuid, uuid)
   from public, anon, authenticated, service_role;
 
-revoke insert, update, delete on public.referral_rewards
+revoke all on table public.referral_rewards
   from public, anon, authenticated, service_role;
-
-grant select on public.referral_rewards to authenticated;
+grant select on table public.referral_rewards to authenticated, service_role;
 
 -- Wallet balances and ledger entries are never writable from browser roles.
 -- Trusted server functions remain the only supported mutation path.
-revoke insert, update, delete on public.wallets
-  from public, anon, authenticated;
-revoke insert, update, delete on public.wallet_ledger
-  from public, anon, authenticated;
+revoke all on table public.wallets, public.wallet_ledger
+  from public, anon, authenticated, service_role;
+grant select on table public.wallets, public.wallet_ledger
+  to authenticated, service_role;
 
 comment on function public.qualify_referral_reward(uuid, uuid) is
   'Service-role-only eligibility marker. Requires the referred customer own a successful order with verified payment and supplier delivery evidence. Never credits a wallet.';
