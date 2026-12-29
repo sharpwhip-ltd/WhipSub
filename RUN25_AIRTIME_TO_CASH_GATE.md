@@ -12,6 +12,6 @@
 - Keep payouts disabled until verified provider settlement, reconciliation and separate adult-owner approval.
 
 ## Current evidence
-The website labels the service Not activated and does not request phone, bank or payout details. The admin update endpoint returns `ADMIN_FLOW_NOT_CONFIGURED`; payout-account browser access is revoked. The proposed 5–15% fee range is not an approved price.
+The website labels the service Not activated and does not request phone, bank or payout details. The admin update endpoint returns `ADMIN_FLOW_NOT_CONFIGURED`; payout-account browser access is revoked. The 5–15% fee range is a proposal only; it is not an approved price or configured tariff.
 
 **Release decision: no airtime-to-cash intake, no conversion, no payout and no customer money movement.**
