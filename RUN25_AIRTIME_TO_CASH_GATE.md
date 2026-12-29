@@ -1,22 +1,17 @@
-# Run 25 — airtime-to-cash risk and settlement gate
+# Run 25 — airtime-to-cash safety gate
 
-**Status: NOT ACTIVATED; NO AIRTIME-TO-CASH SUPPLIER, CASHOUT OR BANK-PAYOUT WORKFLOW.**
+**Status: NOT ACTIVATED.** The customer catalogue may describe the service, but no airtime-to-cash intake, conversion, settlement or payout operation is available.
 
-## Proposed workflow
-1. Confirm the adult-owned provider is legally and contractually authorised to accept airtime conversion and pay out funds in the supported Nigerian networks.
-2. Show the customer the exact network, airtime amount, proposed fee, net payout, limits, expected processing state and cancellation/reversal rules before any submission.
-3. Verify the source airtime transfer with the provider; never treat a customer screenshot, SMS text or self-reported transfer as proof.
-4. Create an immutable request and provider reference; reconcile provider confirmation and settlement independently.
-5. Record fees, supplier costs, reversals, disputes and payout obligations in the financial ledger. Only report completion after authoritative settlement evidence.
-6. Route exceptions to an authorised adult operator; do not auto-retry ambiguous transfers or pay out twice.
+## Required controls before any future launch
+- Confirm legal and provider eligibility with the adult account holder and the selected network/provider.
+- Verify the source airtime transaction independently with the provider; never trust screenshots, SMS text or customer-supplied claims as settlement evidence.
+- Bind every request to a unique server-generated reference and idempotency key.
+- Define transparent fees, limits, reversals, complaint handling and settlement timing only after provider contracts and legal review.
+- Detect duplicate claims, recycled references, account takeover and inconsistent ownership; retain auditable evidence without exposing sensitive identifiers.
+- Do not accept bank details in the browser until an approved encrypted server-side storage and key lifecycle exist.
+- Keep payouts disabled until verified provider settlement, reconciliation and separate adult-owner approval.
 
-## Fee and risk controls
-- The previously discussed **5–15% fee range is a proposal only**, not a configured tariff or guaranteed quote. Any actual rate must be approved by the adult business owner and confirmed against provider charges, taxes and applicable Nigerian rules.
-- Set provider-backed minimum/maximum limits and per-customer/network velocity limits only after official terms are verified.
-- Detect self-funded loops, repeated phone/account identities, suspicious transfer patterns, chargebacks, reversals and mule-account indicators; retain a review and appeal path.
-- Require transaction authentication, server-side idempotency, provider lookup, audit events and independently verified settlement.
-- Do not collect bank details until payout-account encryption, key rotation, access controls and recovery have been independently implemented and reviewed.
-- Keep airtime-to-cash, wallet funding, refunds and withdrawals disabled until provider approval, legal review, payout security and end-to-end sandbox tests pass.
+## Current evidence
+The website labels the service Not activated and does not request phone, bank or payout details. The admin update endpoint returns `ADMIN_FLOW_NOT_CONFIGURED`; payout-account browser access is revoked. The proposed 5–15% fee range is not an approved price.
 
-## Evidence and boundary
-The current public service description says airtime-to-cash is not activated and collects no phone or bank details. No provider, fee, payout route or settlement guarantee is configured. This run records the complete safe workflow and release gate; it does not transfer airtime or money.
+**Release decision: no airtime-to-cash intake, no conversion, no payout and no customer money movement.**
