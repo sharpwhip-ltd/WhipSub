@@ -2,15 +2,17 @@
 -- Ordinary SELECT/INSERT/UPDATE grants and RLS policies are unchanged.
 -- service_role is deliberately unchanged and must remain server-only.
 --
--- PostgreSQL 17 adds MAINTAIN to the table privilege set. Supabase's current
--- defaults grant it to browser roles on existing and newly created public tables.
+-- PostgreSQL 17 introduced MAINTAIN. Keep this migration compatible with
+-- PostgreSQL 15 local Supabase test stacks while revoking it on PostgreSQL 17+.
 
-REVOKE MAINTAIN, TRUNCATE, TRIGGER, REFERENCES
-ON ALL TABLES IN SCHEMA public
-FROM PUBLIC, anon, authenticated;
+DO $$
+BEGIN
+  EXECUTE 'REVOKE TRUNCATE, TRIGGER, REFERENCES ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon, authenticated';
+  EXECUTE 'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE TRUNCATE, TRIGGER, REFERENCES ON TABLES FROM PUBLIC, anon, authenticated';
 
--- All current public tables are owned by postgres. Keep future tables created
--- by that role from inheriting these unnecessary browser-role privileges.
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-REVOKE MAINTAIN, TRUNCATE, TRIGGER, REFERENCES ON TABLES
-FROM PUBLIC, anon, authenticated;
+  IF current_setting('server_version_num')::integer >= 170000 THEN
+    EXECUTE 'REVOKE MAINTAIN ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon, authenticated';
+    EXECUTE 'ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE MAINTAIN ON TABLES FROM PUBLIC, anon, authenticated';
+  END IF;
+END
+$$;
