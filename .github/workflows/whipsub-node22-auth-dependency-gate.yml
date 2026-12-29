@@ -9,7 +9,7 @@ on:
       - runs-41-45-verified-check
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify-auth-dependencies:
@@ -18,8 +18,6 @@ jobs:
     steps:
       - name: Checkout development branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js 22
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -31,7 +29,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm ls --all --json > dependency-tree.json
           node --input-type=commonjs <<'NODE'
           const fs = require('node:fs');
@@ -60,25 +58,6 @@ jobs:
       - name: Run authentication security and cryptographic tests
         working-directory: services/transaction-auth
         run: npm test
-
-      - name: Commit the generated lockfile on the same-repository PR branch
-        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
-        env:
-          PR_HEAD_REF: ${{ github.head_ref }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git add services/transaction-auth/package-lock.json
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "build(auth): add verified Node 22 dependency lockfile"
-            target_branch="${GITHUB_REF_NAME}"
-            if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-              target_branch="$PR_HEAD_REF"
-            fi
-            git push origin "HEAD:$target_branch"
-          fi
 
       - name: Upload genuine lockfile and complete dependency tree
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
