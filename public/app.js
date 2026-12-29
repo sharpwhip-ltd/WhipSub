@@ -33,6 +33,10 @@
   const client = configured ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   let mode = "login";
   let receiptRequest = 0;
+  let receiptOffset = 0;
+  let receiptHasMore = false;
+  let receiptLoading = false;
+  const receiptPageSize = 20;
   let accountActivityRequest = 0;
   let ownerRequest = 0;
   let sessionRequest = 0;
@@ -581,11 +585,11 @@
       </head><body>${receiptMarkup(receipt)}</body></html>`);
     printWindow.document.close();
   }
-  function renderReceipts(receipts) {
+  function renderReceipts(receipts, { append = false } = {}) {
     const list = $("transactionList");
-    list.replaceChildren();
-    $("transactionEmpty").hidden = receipts.length > 0;
-    list.hidden = receipts.length === 0;
+    if (!append) list.replaceChildren();
+    $("transactionEmpty").hidden = list.children.length + receipts.length > 0;
+    list.hidden = list.children.length + receipts.length === 0;
 
     receipts.forEach(receipt => {
       const service = serviceLabels[receipt.service_type] || "Digital service";
@@ -638,41 +642,67 @@
     });
   }
 
-  async function loadReceipts(session) {
+  async function loadReceipts(session, { append = false } = {}) {
+    if (receiptLoading) return;
     const requestId = ++receiptRequest;
     if (!session || !client) {
+      receiptOffset = 0;
+      receiptHasMore = false;
       renderReceipts([]);
+      $("receiptHistoryMore").hidden = true;
+      $("receiptHistoryMore").disabled = false;
       $("transactionStatus").textContent = session
         ? "Receipt history is not connected."
         : "Sign in to view your delivered-service receipts.";
       return;
     }
-    $("transactionStatus").textContent = "Loading verified delivery receipts…";
-    let result;
+
+    receiptLoading = true;
+    const offset = append ? receiptOffset : 0;
+    const moreButton = $("receiptHistoryMore");
+    moreButton.disabled = true;
+    moreButton.textContent = append ? "Loading…" : "Load more receipts";
+    $("transactionStatus").textContent = append
+      ? "Loading more verified delivery receipts…"
+      : "Loading verified delivery receipts…";
     try {
-      result = await client.from("customer_receipts")
+      const { data, error } = await client.from("customer_receipts")
         .select("receipt_number,service_type,amount_kobo,customer_reference,supplier_reference,delivered_at")
-        .order("delivered_at", { ascending: false }).limit(20);
+        .order("delivered_at", { ascending: false })
+        .order("receipt_number", { ascending: false })
+        .range(offset, offset + receiptPageSize);
+
+      if (requestId !== receiptRequest) return;
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      const page = rows.slice(0, receiptPageSize);
+      receiptHasMore = rows.length > receiptPageSize;
+      receiptOffset = offset + page.length;
+      renderReceipts(page, { append });
+      moreButton.hidden = !receiptHasMore;
+      moreButton.disabled = false;
+      moreButton.textContent = "Load more receipts";
+      const shown = receiptOffset;
+      $("transactionStatus").textContent = shown
+        ? "Showing " + shown + " verified delivery receipt" + (shown === 1 ? "" : "s") + (receiptHasMore ? ". More receipts are available." : ". You are viewing the latest available receipts.")
+        : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
     } catch {
       if (requestId !== receiptRequest) return;
-      renderReceipts([]);
-      $("transactionStatus").textContent = "Receipt history could not be reached. Please try refreshing.";
-      return;
+      if (!append) {
+        receiptOffset = 0;
+        receiptHasMore = false;
+        renderReceipts([]);
+      }
+      moreButton.hidden = !receiptHasMore;
+      moreButton.disabled = false;
+      moreButton.textContent = "Load more receipts";
+      $("transactionStatus").textContent = append
+        ? "More receipts could not be loaded. Your displayed history is unchanged; try again."
+        : "Receipt history could not be reached. Please try refreshing.";
+    } finally {
+      if (requestId === receiptRequest) receiptLoading = false;
     }
-    const { data, error } = result;
-    if (requestId !== receiptRequest) return;
-    if (error) {
-      renderReceipts([]);
-      $("transactionStatus").textContent =
-        "Receipt history is awaiting the database migration and verified delivery integration.";
-      return;
-    }
-    renderReceipts(data || []);
-    $("transactionStatus").textContent = data?.length
-      ? "Showing your latest verified supplier deliveries."
-      : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
   }
-
 
   async function loadAccountActivity(session, verified = false) {
     const requestId = ++accountActivityRequest;
@@ -1708,6 +1738,19 @@
     } finally {
       $("refreshReceipts").disabled = false;
       $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
+
+  $("receiptHistoryMore").addEventListener("click", async () => {
+    if (!client || receiptLoading || !receiptHasMore) return;
+    $("receiptHistoryMore").disabled = true;
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      await loadReceipts(session, { append: true });
+    } catch {
+      $("receiptHistoryMore").disabled = false;
+      $("transactionStatus").textContent = "Could not load more receipt history. Please try again.";
     }
   });
 
