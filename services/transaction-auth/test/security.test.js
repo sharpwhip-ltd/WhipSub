@@ -6,14 +6,25 @@ import argon2 from 'argon2';
 const userId = '11111111-1111-4111-8111-111111111111';
 const otherUserId = '22222222-2222-4222-8222-222222222222';
 const challengeId = '33333333-3333-4333-8333-333333333333';
+const webChallengeId = '55555555-5555-4555-8555-555555555555';
 
 function token(authTime = Math.floor(Date.now() / 1000)) {
   const payload = Buffer.from(JSON.stringify({ sub: userId, auth_time: authTime, aud: 'authenticated' })).toString('base64url');
   return 'header.' + payload + '.signature';
 }
 
-function harness({ challengeOwner = userId, expired = false, verified = false, locked = false, rpcResult = true } = {}) {
-  const state = { calls: [], challengeOwner, rpcResult, pinHash: null };
+function harness({
+  challengeOwner = userId,
+  expired = false,
+  verified = false,
+  locked = false,
+  rpcResult = true,
+  webChallengePurpose = 'transaction',
+  webChallengeExpired = false,
+  passkeyCredentialOwner = userId,
+  webauthn = {},
+} = {}) {
+  const state = { calls: [], challengeOwner, rpcResult, pinHash: null, passkeyCredentialOwner, webauthnCalls: [] };
   const store = {
     async select(table, query) {
       state.calls.push({ op: 'select', table, query });
@@ -25,15 +36,39 @@ function harness({ challengeOwner = userId, expired = false, verified = false, l
         return [{
           id: challengeId,
           user_id: challengeOwner,
-          method: 'pin',
+          method: query.method?.slice(3) || 'pin',
           challenge: 'unused-test-challenge',
           expires_at: new Date(Date.now() + (expired ? -60_000 : 60_000)).toISOString(),
           verified_at: verified ? new Date().toISOString() : null,
           consumed_at: null,
         }];
       }
+      if (table === 'customer_webauthn_challenges') {
+        if (query.user_id !== 'eq.' + userId || query.id !== 'eq.' + webChallengeId
+          || query.purpose !== 'eq.' + webChallengePurpose) return [];
+        return [{
+          id: webChallengeId,
+          user_id: userId,
+          purpose: webChallengePurpose,
+          challenge: 'webauthn-challenge-unique-value',
+          transaction_challenge_id: challengeId,
+          expires_at: new Date(Date.now() + (webChallengeExpired ? -60_000 : 60_000)).toISOString(),
+          consumed_at: null,
+        }];
+      }
       if (table === 'customer_transaction_credentials') {
-        return state.pinHash ? [{ id: '44444444-4444-4444-8444-444444444444', pin_hash: state.pinHash }] : [];
+        if (query.method === 'eq.pin') {
+          return state.pinHash ? [{ id: '44444444-4444-4444-8444-444444444444', pin_hash: state.pinHash }] : [];
+        }
+        if (query.method === 'eq.passkey' && query.user_id === 'eq.' + passkeyCredentialOwner) {
+          return [{
+            id: '66666666-6666-4666-8666-666666666666',
+            webauthn_credential_id: 'credential-id-1',
+            webauthn_public_key: Buffer.from('public-key-fixture').toString('base64'),
+            webauthn_sign_count: 1,
+            webauthn_transports: ['internal'],
+          }];
+        }
       }
       return [];
     },
@@ -51,13 +86,41 @@ function harness({ challengeOwner = userId, expired = false, verified = false, l
     },
     async rpc(name, body) {
       state.calls.push({ op: 'rpc', name, body });
-      if (name === 'mark_customer_confirmation_verified') return state.rpcResult;
+      if (['mark_customer_confirmation_verified', 'complete_customer_webauthn_registration', 'complete_customer_webauthn_authentication'].includes(name)) {
+        return state.rpcResult;
+      }
       return true;
     },
   };
   const auth = { async getUser() { return { id: userId, email: 'ci-user@example.invalid' }; } };
+  const defaultWebauthn = {
+    async generateRegistrationOptions(options) {
+      state.webauthnCalls.push({ name: 'generateRegistrationOptions', options });
+      return { challenge: 'generated-registration-challenge', rp: { id: 'localhost', name: 'WhipSub Test' } };
+    },
+    async generateAuthenticationOptions(options) {
+      state.webauthnCalls.push({ name: 'generateAuthenticationOptions', options });
+      return { challenge: 'generated-authentication-challenge', rpId: 'localhost' };
+    },
+    async verifyRegistrationResponse(options) {
+      state.webauthnCalls.push({ name: 'verifyRegistrationResponse', options });
+      return {
+        verified: true,
+        registrationInfo: {
+          credential: { id: 'new-credential-id', publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ['internal'] },
+          credentialDeviceType: 'singleDevice',
+          credentialBackedUp: false,
+        },
+      };
+    },
+    async verifyAuthenticationResponse(options) {
+      state.webauthnCalls.push({ name: 'verifyAuthenticationResponse', options });
+      return { verified: true, authenticationInfo: { newCounter: 2 } };
+    },
+    ...webauthn,
+  };
   const server = createServer({
-    store, auth,
+    store, auth, webauthn: defaultWebauthn,
     config: { rpId: 'localhost', rpName: 'WhipSub Test', origin: 'http://localhost' },
   });
   return new Promise(resolve => {
@@ -151,6 +214,76 @@ test('PIN enrolment requires a recent authenticated sign-in', async () => {
     const response = await request(h, '/v1/pin/enrol', { pin: '739152' }, token(Math.floor(Date.now() / 1000) - 600));
     assert.equal(response.status, 403);
     assert.equal(h.state.calls.some(c => c.op === 'insert'), false);
+  } finally { await h.close(); }
+});
+
+test('passkey registration challenge is persisted and verified against the configured RP and origin', async () => {
+  const h = await harness({ webChallengePurpose: 'registration' });
+  try {
+    const options = await request(h, '/v1/passkey/registration/options', {});
+    assert.equal(options.status, 200);
+    assert.ok(h.state.calls.some(c => c.op === 'insert' && c.table === 'customer_webauthn_challenges'));
+    const response = await request(h, '/v1/passkey/registration/verify', {
+      challengeId: webChallengeId,
+      response: { id: 'new-credential-id', rawId: 'new-credential-id', type: 'public-key', response: {} },
+    });
+    assert.equal(response.status, 201);
+    const verify = h.state.webauthnCalls.find(c => c.name === 'verifyRegistrationResponse').options;
+    assert.equal(verify.expectedChallenge, 'webauthn-challenge-unique-value');
+    assert.equal(verify.expectedOrigin, 'http://localhost');
+    assert.equal(verify.expectedRPID, 'localhost');
+    assert.equal(verify.requireUserVerification, true);
+    const completion = h.state.calls.find(c => c.op === 'rpc' && c.name === 'complete_customer_webauthn_registration');
+    assert.equal(completion.body.p_user_id, userId);
+    assert.equal(completion.body.p_challenge_id, webChallengeId);
+  } finally { await h.close(); }
+});
+
+test('passkey transaction verification is user-bound and atomically consumes its challenge', async () => {
+  const h = await harness();
+  const options = await request(h, '/v1/passkey/authentication/options', { transactionChallengeId: challengeId });
+  assert.equal(options.status, 200);
+  try {
+    const response = await request(h, '/v1/passkey/authentication/verify', {
+      challengeId: webChallengeId,
+      response: { id: 'credential-id-1', rawId: 'credential-id-1', type: 'public-key', response: {} },
+    });
+    assert.equal(response.status, 200);
+    const verify = h.state.webauthnCalls.find(c => c.name === 'verifyAuthenticationResponse').options;
+    assert.equal(verify.expectedChallenge, 'webauthn-challenge-unique-value');
+    assert.equal(verify.expectedOrigin, 'http://localhost');
+    assert.equal(verify.expectedRPID, 'localhost');
+    assert.equal(verify.requireUserVerification, true);
+    assert.equal(verify.credential.id, 'credential-id-1');
+    const completion = h.state.calls.find(c => c.op === 'rpc' && c.name === 'complete_customer_webauthn_authentication');
+    assert.equal(completion.body.p_user_id, userId);
+    assert.equal(completion.body.p_challenge_id, webChallengeId);
+    assert.equal(completion.body.p_new_sign_count, 2);
+  } finally { await h.close(); }
+});
+
+test('passkey authentication cannot load a credential belonging to another user', async () => {
+  const h = await harness({ passkeyCredentialOwner: otherUserId });
+  try {
+    const options = await request(h, '/v1/passkey/authentication/options', { transactionChallengeId: challengeId });
+    assert.equal(options.status, 200);
+    const response = await request(h, '/v1/passkey/authentication/verify', {
+      challengeId: webChallengeId,
+      response: { id: 'credential-id-1', rawId: 'credential-id-1', type: 'public-key', response: {} },
+    });
+    assert.equal(response.status, 401);
+    assert.equal(h.state.webauthnCalls.some(c => c.name === 'verifyAuthenticationResponse'), false);
+  } finally { await h.close(); }
+});
+
+test('expired WebAuthn challenges are rejected', async () => {
+  const h = await harness({ webChallengeExpired: true });
+  try {
+    const response = await request(h, '/v1/passkey/authentication/verify', {
+      challengeId: webChallengeId,
+      response: { id: 'credential-id-1', response: {} },
+    });
+    assert.equal(response.status, 409);
   } finally { await h.close(); }
 });
 
