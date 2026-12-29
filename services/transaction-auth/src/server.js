@@ -174,6 +174,20 @@ export function createAuthService({
     });
   }
 
+  async function ensureChallengeCapacity(userId, purpose) {
+    const active = await store.select('customer_webauthn_challenges', {
+      user_id: 'eq.' + userId,
+      purpose: 'eq.' + purpose,
+      consumed_at: 'is.null',
+      expires_at: 'gt.' + new Date(now()).toISOString(),
+      select: 'id',
+      limit: '5',
+    });
+    if (active?.length >= 5) {
+      throw Object.assign(new Error('Too many pending authentication challenges'), { status: 429 });
+    }
+  }
+
   async function transactionChallenge(userId, id, method) {
     assertUuid(id, 'challengeId');
     const rows = await store.select('customer_confirmation_challenges', {
@@ -268,6 +282,7 @@ export function createAuthService({
       if (path === '/v1/passkey/registration/options') {
         if (!isFreshAuth(token)) return json(res, 403, { error: 'Fresh sign-in required' });
         if (!(await rateAllowed(userId, 'passkey-register'))) return json(res, 429, { error: 'Try again later' });
+        await ensureChallengeCapacity(userId, 'registration');
         const rows = await store.select('customer_transaction_credentials', {
           user_id: 'eq.' + userId, method: 'eq.passkey', revoked_at: 'is.null',
           select: 'webauthn_credential_id,webauthn_transports',
@@ -341,6 +356,7 @@ export function createAuthService({
       if (path === '/v1/passkey/authentication/options') {
         const tx = await transactionChallenge(userId, body.transactionChallengeId, 'passkey');
         if (!(await rateAllowed(userId, 'passkey-verify'))) return json(res, 429, { error: 'Try again later' });
+        await ensureChallengeCapacity(userId, 'transaction');
         const rows = await store.select('customer_transaction_credentials', {
           user_id: 'eq.' + userId, method: 'eq.passkey', revoked_at: 'is.null',
           select: 'webauthn_credential_id,webauthn_transports',
