@@ -33,6 +33,11 @@
   const client = configured ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   let mode = "login";
   let receiptRequest = 0;
+  let receiptOffset = 0;
+  let receiptHasMore = false;
+  let receiptLoading = false;
+  let referralRewardsRequest = 0;
+  const receiptPageSize = 20;
   let accountActivityRequest = 0;
   let ownerRequest = 0;
   let sessionRequest = 0;
@@ -364,7 +369,7 @@
         const item = document.createElement("article");
         item.className = "data-plan-item";
         item.dataset.network = network;
-        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, network].filter(Boolean).join(" ").toLocaleLowerCase();
+        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, plan.validity, plan.price, network].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ").toLocaleLowerCase();
         const details = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = String(plan.plan_name || plan.name || "Data plan");
@@ -581,11 +586,11 @@
       </head><body>${receiptMarkup(receipt)}</body></html>`);
     printWindow.document.close();
   }
-  function renderReceipts(receipts) {
+  function renderReceipts(receipts, { append = false } = {}) {
     const list = $("transactionList");
-    list.replaceChildren();
-    $("transactionEmpty").hidden = receipts.length > 0;
-    list.hidden = receipts.length === 0;
+    if (!append) list.replaceChildren();
+    $("transactionEmpty").hidden = list.children.length + receipts.length > 0;
+    list.hidden = list.children.length + receipts.length === 0;
 
     receipts.forEach(receipt => {
       const service = serviceLabels[receipt.service_type] || "Digital service";
@@ -638,41 +643,114 @@
     });
   }
 
-  async function loadReceipts(session) {
+  async function loadReceipts(session, { append = false } = {}) {
+    if (receiptLoading && session) return;
     const requestId = ++receiptRequest;
     if (!session || !client) {
+      receiptLoading = false;
+      receiptOffset = 0;
+      receiptHasMore = false;
       renderReceipts([]);
+      $("receiptHistoryMore").hidden = true;
+      $("receiptHistoryMore").disabled = false;
       $("transactionStatus").textContent = session
         ? "Receipt history is not connected."
         : "Sign in to view your delivered-service receipts.";
       return;
     }
-    $("transactionStatus").textContent = "Loading verified delivery receipts…";
-    let result;
+
+    receiptLoading = true;
+    const offset = append ? receiptOffset : 0;
+    const moreButton = $("receiptHistoryMore");
+    moreButton.disabled = true;
+    moreButton.textContent = append ? "Loading…" : "Load more receipts";
+    $("transactionStatus").textContent = append
+      ? "Loading more verified delivery receipts…"
+      : "Loading verified delivery receipts…";
     try {
-      result = await client.from("customer_receipts")
+      const { data, error } = await client.from("customer_receipts")
         .select("receipt_number,service_type,amount_kobo,customer_reference,supplier_reference,delivered_at")
-        .order("delivered_at", { ascending: false }).limit(20);
+        .order("delivered_at", { ascending: false })
+        .order("receipt_number", { ascending: false })
+        .range(offset, offset + receiptPageSize);
+
+      if (requestId !== receiptRequest) return;
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      const page = rows.slice(0, receiptPageSize);
+      receiptHasMore = rows.length > receiptPageSize;
+      receiptOffset = offset + page.length;
+      renderReceipts(page, { append });
+      moreButton.hidden = !receiptHasMore;
+      moreButton.disabled = false;
+      moreButton.textContent = "Load more receipts";
+      const shown = receiptOffset;
+      $("transactionStatus").textContent = shown
+        ? "Showing " + shown + " verified delivery receipt" + (shown === 1 ? "" : "s") + (receiptHasMore ? ". More receipts are available." : ". You are viewing the latest available receipts.")
+        : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
     } catch {
       if (requestId !== receiptRequest) return;
-      renderReceipts([]);
-      $("transactionStatus").textContent = "Receipt history could not be reached. Please try refreshing.";
-      return;
+      if (!append) {
+        receiptOffset = 0;
+        receiptHasMore = false;
+        renderReceipts([]);
+      }
+      moreButton.hidden = !receiptHasMore;
+      moreButton.disabled = false;
+      moreButton.textContent = "Load more receipts";
+      $("transactionStatus").textContent = append
+        ? "More receipts could not be loaded. Your displayed history is unchanged; try again."
+        : "Receipt history could not be reached. Please try refreshing.";
+    } finally {
+      if (requestId === receiptRequest) receiptLoading = false;
     }
-    const { data, error } = result;
-    if (requestId !== receiptRequest) return;
-    if (error) {
-      renderReceipts([]);
-      $("transactionStatus").textContent =
-        "Receipt history is awaiting the database migration and verified delivery integration.";
-      return;
-    }
-    renderReceipts(data || []);
-    $("transactionStatus").textContent = data?.length
-      ? "Showing your latest verified supplier deliveries."
-      : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
   }
 
+  async function loadReferralRewards(session) {
+    const requestId = ++referralRewardsRequest;
+    const list = $("referralRewardList");
+    const status = $("referralRewardsStatus");
+    if (!session || !client) {
+      list.replaceChildren();
+      status.textContent = "Sign in with a verified email to view referral records.";
+      return;
+    }
+    list.replaceChildren();
+    status.textContent = "Loading your referral records…";
+    try {
+      const { data, error } = await client.from("referral_rewards")
+        .select("amount_kobo,status,created_at")
+        .eq("referrer_user_id", session.user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (requestId !== referralRewardsRequest) return;
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      const labels = {
+        pending: "Pending qualification",
+        eligible: "Eligible · awaiting owner review",
+        credited: "Recorded as credited",
+        reversed: "Reversed"
+      };
+      rows.forEach(reward => {
+        const item = document.createElement("article");
+        item.className = "referral-reward-item";
+        const amount = document.createElement("strong");
+        amount.textContent = moneyFromKobo(reward.amount_kobo);
+        const detail = document.createElement("span");
+        detail.textContent = (labels[reward.status] || "Status unavailable") + " · " + displayDate(reward.created_at);
+        item.append(amount, detail);
+        list.append(item);
+      });
+      status.textContent = rows.length
+        ? "Showing your latest " + rows.length + " referral record" + (rows.length === 1 ? "." : "s.")
+        : "No referral rewards have been recorded yet. Sign-up alone does not qualify for a reward.";
+    } catch {
+      if (requestId !== referralRewardsRequest) return;
+      list.replaceChildren();
+      status.textContent = "Referral records could not be loaded. No reward or wallet balance has been changed.";
+    }
+  }
 
   async function loadAccountActivity(session, verified = false) {
     const requestId = ++accountActivityRequest;
@@ -1346,6 +1424,7 @@
       $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
@@ -1376,6 +1455,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1403,6 +1483,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1469,6 +1550,7 @@
       else if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
+      await loadReferralRewards(verified ? session : null);
       await loadSupportTickets(session, verified);
       await loadAccountActivity(session, verified);
       await loadOwnerDashboard(session);
@@ -1495,6 +1577,7 @@
       $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
@@ -1708,6 +1791,19 @@
     } finally {
       $("refreshReceipts").disabled = false;
       $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
+
+  $("receiptHistoryMore").addEventListener("click", async () => {
+    if (!client || receiptLoading || !receiptHasMore) return;
+    $("receiptHistoryMore").disabled = true;
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      await loadReceipts(session, { append: true });
+    } catch {
+      $("receiptHistoryMore").disabled = false;
+      $("transactionStatus").textContent = "Could not load more receipt history. Please try again.";
     }
   });
 
