@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout development branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js 22
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -59,8 +61,10 @@ jobs:
         working-directory: services/transaction-auth
         run: npm test
 
-      - name: Commit the generated lockfile on direct branch pushes
-        if: github.event_name == 'push'
+      - name: Commit the generated lockfile on the same-repository PR branch
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          PR_HEAD_REF: ${{ github.head_ref }}
         shell: bash
         run: |
           set -euo pipefail
@@ -69,7 +73,11 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "build(auth): add verified Node 22 dependency lockfile"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            target_branch="${GITHUB_REF_NAME}"
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+              target_branch="$PR_HEAD_REF"
+            fi
+            git push origin "HEAD:$target_branch"
           fi
 
       - name: Upload genuine lockfile and complete dependency tree
