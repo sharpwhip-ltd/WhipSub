@@ -143,6 +143,8 @@ jobs:
 
       - name: Check private customer activity timeline
         run: node scripts/check-customer-activity-contract.mjs
+      - name: Check private customer receipt history and pagination
+        run: node scripts/check-customer-receipt-history.mjs
 
       - name: Check support form limits, accessible counters and duplicate-submit guard
         run: node scripts/check-support-form-contract.mjs

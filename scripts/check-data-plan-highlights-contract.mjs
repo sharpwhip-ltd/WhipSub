@@ -15,6 +15,8 @@ assert.match(app, /const groups = new Map\(\)/);
 assert.match(app, /groups\.forEach\(\(networkPlans, network\) =>/);
 assert.match(app, /item\.className = "data-plan-item"/);
 assert.match(app, /item\.dataset\.network = network/);
+assert.match(app, /plan\.plan_id, plan\.validity, plan\.price, network/, "catalogue search must include plan ID, supplier-provided validity and price");
+assert.match(app, /value !== null && value !== undefined && String\(value\)\.trim\(\) !== ""/, "catalogue search must safely omit missing optional values");
 assert.match(app, /Validity not supplied by VTUAgent/);
 assert.match(app, /currentDataPlans\.length\} active plans retrieved/);
 assert.match(app, /Number\.isInteger\(diagnostics\.validitySuppliedCount\)/);
@@ -22,5 +24,5 @@ assert.doesNotMatch(app, /innerHTML\s*=\s*plan\.(name|plan_name|validity)/);
 for (const token of [".data-plan-list", ".data-plan-item", ".data-plan-network[hidden]"]) {
   assert.ok(css.includes(token), "Missing unified catalogue style: " + token);
 }
-assert.match(worker, /whipsub-shell-v17/);
+assert.match(worker, /whipsub-shell-v19/);
 console.log("Unified data catalogue contract passed: all supplier networks use the same plan-card layout, with network filters, search, truthful supplier validity and no separate MTN/Airtel highlight block.");
