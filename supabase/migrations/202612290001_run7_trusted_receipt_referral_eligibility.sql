@@ -10,7 +10,7 @@ create or replace function public.validate_customer_receipt_order()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, public
 as $$
 declare
   linked_order public.orders%rowtype;
@@ -69,7 +69,7 @@ create or replace function public.create_customer_receipt(p_order_id uuid)
 returns uuid
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, public
 as $$
 declare
   linked_order public.orders%rowtype;
@@ -156,7 +156,7 @@ create or replace function public.qualify_referral_reward(
 returns boolean
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, public
 as $$
 declare
   reward_row public.referral_rewards%rowtype;
