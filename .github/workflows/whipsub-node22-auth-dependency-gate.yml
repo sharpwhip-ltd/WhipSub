@@ -1,0 +1,69 @@
+name: WhipSub Node 22 authentication dependency gate
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - runs-41-45-verified-check
+
+permissions:
+  contents: read
+
+jobs:
+  verify-auth-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .github/workflows/whipsub-node22-auth-dependency-gate.yml
+
+      - name: Install exact packages in an isolated temporary directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/whipsub-auth-dependency-check"
+          cd "$RUNNER_TEMP/whipsub-auth-dependency-check"
+          npm init -y
+          npm install --save-exact --no-audit --no-fund @simplewebauthn/server@14.2.1 argon2@0.45.3
+          npm ls --all --json > dependency-tree.json
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          const tree = JSON.parse(fs.readFileSync('dependency-tree.json', 'utf8'));
+          const expected = {
+            '@simplewebauthn/server': '14.2.1',
+            argon2: '0.45.3'
+          };
+          if (lock.lockfileVersion !== 3) throw new Error('Expected npm lockfileVersion 3');
+          for (const [name, version] of Object.entries(expected)) {
+            if (pkg.dependencies?.[name] !== version) throw new Error('package.json version mismatch: ' + name);
+            const entry = lock.packages?.['node_modules/' + name];
+            if (entry?.version !== version || !entry.resolved || !entry.integrity) {
+              throw new Error('Missing verified lock metadata for ' + name);
+            }
+            if (tree.dependencies?.[name]?.version !== version) {
+              throw new Error('Installed dependency tree mismatch: ' + name);
+            }
+          }
+          console.log('Exact direct versions, installed dependency tree, lockfile v3, resolved URLs and integrity fields verified.');
+          NODE
+          npm ls --all
+          cp package.json package-lock.json dependency-tree.json "$GITHUB_WORKSPACE"/
+
+      - name: Upload genuine npm lockfile and dependency tree
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: whipsub-node22-auth-dependency-evidence
+          path: |
+            package.json
+            package-lock.json
+            dependency-tree.json
+          if-no-files-found: error
+          retention-days: 7
