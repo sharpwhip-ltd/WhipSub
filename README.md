@@ -289,3 +289,12 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - No order creation, confirmation challenge consumption, payment intent, supplier request, migration, production Supabase change or provider configuration was performed.
 
 **Run 18 boundary:** this is a security gate and regression-verification run, not checkout activation. Server-side PIN/passkey verification, eligible adult-owned provider approval and full sandbox evidence remain mandatory. Payments, wallet funding, purchases, refunds, successful receipts and payouts remain disabled.
+
+
+## Runs 41–45 — support replies and transaction-auth runtime gate (2026-12-29)
+
+- Added append-only customer support replies in a new repository migration. Customers can read replies only for their own support tickets. Authenticated owner/admin/support staff can read and insert replies only when the existing role helper confirms AAL2; author identity must match the signed-in user.
+- Added customer-visible reply history and an AAL2-checked staff reply form. Text is rendered with DOM text nodes; browser roles cannot update or delete reply history.
+- Added an eight-assertion pgTAP contract and a frontend/SQL source contract in CI.
+- PIN/passkey verification was **not** implemented: the documented local Edge Runtime v1.80.0 embeds Deno 2.1.4, below the reviewed requirements for SimpleWebAuthn 14.2.x and built-in Argon2id. The hosted runtime remains unverified, and no compatible maintained cryptographic package has passed review. No weak substitute or homemade cryptography was introduced.
+- No production Supabase migration or Edge Function deployment, provider configuration, payment operation or money movement was performed.
