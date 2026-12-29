@@ -9,26 +9,27 @@ on:
       - runs-41-45-verified-check
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify-auth-dependencies:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
+      - name: Checkout development branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Set up Node.js 22
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
-      - name: Install exact packages in an isolated temporary directory
+      - name: Install and verify pinned authentication dependencies
+        working-directory: services/transaction-auth
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/whipsub-auth-dependency-check"
-          cd "$RUNNER_TEMP/whipsub-auth-dependency-check"
-          npm init -y
-          npm install --save-exact --no-audit --no-fund @simplewebauthn/server@14.2.1 argon2@0.45.3
+          npm install --no-audit --no-fund
           npm ls --all --json > dependency-tree.json
           node --input-type=commonjs <<'NODE'
           const fs = require('node:fs');
@@ -50,49 +51,34 @@ jobs:
               throw new Error('Installed dependency tree mismatch: ' + name);
             }
           }
-          console.log('Exact direct versions, installed dependency tree, lockfile v3, resolved URLs and integrity fields verified.');
+          console.log('Exact versions, installed tree, lockfile v3, registry URLs and integrity hashes verified.');
           NODE
           npm ls --all
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import argon2 from 'argon2';
-          import {
-            generateAuthenticationOptions,
-            generateRegistrationOptions
-          } from '@simplewebauthn/server';
 
-          const encoded = await argon2.hash('WhipSub-test-only-PIN-7391', {
-            type: argon2.argon2id,
-            memoryCost: 19456,
-            timeCost: 2,
-            parallelism: 1
-          });
-          assert.equal(await argon2.verify(encoded, 'WhipSub-test-only-PIN-7391'), true);
-          assert.equal(await argon2.verify(encoded, 'wrong-test-PIN'), false);
+      - name: Run authentication security and cryptographic tests
+        working-directory: services/transaction-auth
+        run: npm test
 
-          const registration = await generateRegistrationOptions({
-            rpName: 'WhipSub Test',
-            rpID: 'localhost',
-            userName: 'ci-test-user',
-            userID: new Uint8Array([1, 2, 3, 4])
-          });
-          const authentication = await generateAuthenticationOptions({
-            rpID: 'localhost',
-            userVerification: 'required'
-          });
-          assert.ok(registration.challenge && registration.challenge.length >= 32);
-          assert.ok(authentication.challenge && authentication.challenge.length >= 32);
-          console.log('Argon2id native hash/verify and SimpleWebAuthn registration/authentication option generation passed.');
-          NODE
-          cp package.json package-lock.json dependency-tree.json "$GITHUB_WORKSPACE"/
+      - name: Commit the generated lockfile on direct branch pushes
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add services/transaction-auth/package-lock.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build(auth): add verified Node 22 dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
-      - name: Upload genuine npm lockfile and dependency tree
+      - name: Upload genuine lockfile and complete dependency tree
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: whipsub-node22-auth-dependency-evidence
           path: |
-            package.json
-            package-lock.json
-            dependency-tree.json
+            services/transaction-auth/package.json
+            services/transaction-auth/package-lock.json
+            services/transaction-auth/dependency-tree.json
           if-no-files-found: error
           retention-days: 7
