@@ -13,6 +13,7 @@ on:
       - codex/whipsub-vtuagent-catalogue-hardening
       - codex/whipsub-pr18-release-status
       - codex/whipsub-transaction-credential-db-tests
+      - runs-41-45-support-replies-auth-runtime-gate
   pull_request:
     branches:
       - main
