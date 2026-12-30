@@ -545,8 +545,14 @@ export function startFromEnvironment({ env = process.env, fetchImpl = fetch } = 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const server = startFromEnvironment();
-    const address = server.address();
-    console.log('WhipSub transaction-auth listening on ' + address.address + ':' + address.port);
+    server.once('listening', () => {
+      const address = server.address();
+      if (address && typeof address === 'object') {
+        console.log('WhipSub transaction-auth listening on ' + address.address + ':' + address.port);
+      } else {
+        console.log('WhipSub transaction-auth listening');
+      }
+    });
     const shutdown = () => server.close(() => process.exit(0));
     process.once('SIGINT', shutdown);
     process.once('SIGTERM', shutdown);

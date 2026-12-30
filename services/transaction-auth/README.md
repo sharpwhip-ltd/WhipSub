@@ -48,3 +48,8 @@ npm run test:security
 ```
 
 The Supabase migration and pgTAP test live in the repository's standard migration/test directories. Apply them only to an isolated local or test database until reviewed and explicitly approved. The `npm start` command validates the required environment and starts the HTTP server. The service has no production deployment workflow.
+
+
+## Production-readiness boundary
+
+The current Node service still uses the Supabase service-role key for server-side PostgREST storage access. This is a development-only arrangement and is not approved for production. See the repository-level `TRANSACTION_AUTH_PRODUCTION_OPERATIONS.md` for the required dedicated database role, TLS/ingress, readiness, monitoring, secret-rotation and rollback design. The current `/health` route is liveness only; it is not a dependency readiness check.

@@ -67,3 +67,4 @@ jobs:
           export TRANSACTION_AUTH_RP_ID=localhost
           export TRANSACTION_AUTH_ORIGIN=http://localhost
           WHIPSUB_SUPABASE_INTEGRATION=1 node --test services/transaction-auth/test/supabase.integration.test.js
+          WHIPSUB_STARTUP_SMOKE=1 node --test services/transaction-auth/test/startup.test.js
