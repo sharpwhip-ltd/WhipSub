@@ -146,11 +146,18 @@ test('genuine signed assertion verifies and returns the authenticator counter', 
   assert.equal(result.authenticationInfo.newCounter, 1);
 });
 
+async function assertAuthenticationRejected(promise) {
+  await assert.rejects(async () => {
+    const result = await promise;
+    assert.equal(result.verified, true, 'invalid authenticator response must not verify');
+  });
+}
+
 test('assertion rejects a tampered signature, wrong challenge, origin and RP ID', async () => {
-  await assert.rejects(authenticate(assertion({ tamper: true })));
-  await assert.rejects(authenticate(assertion({ challengeValue: b64u(randomBytes(32)) })));
-  await assert.rejects(authenticate(assertion({ requestOrigin: 'https://attacker.invalid' })));
-  await assert.rejects(authenticate(assertion(), { expectedRPID: 'attacker.invalid' }));
+  await assertAuthenticationRejected(authenticate(assertion({ tamper: true })));
+  await assertAuthenticationRejected(authenticate(assertion({ challengeValue: b64u(randomBytes(32)) })));
+  await assertAuthenticationRejected(authenticate(assertion({ requestOrigin: 'https://attacker.invalid' })));
+  await assertAuthenticationRejected(authenticate(assertion(), { expectedRPID: 'attacker.invalid' }));
 });
 
 test('assertion counter rollback is rejected by the real verifier', async () => {
