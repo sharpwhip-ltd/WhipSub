@@ -509,7 +509,7 @@ export function createRuntimeConfig(env = process.env) {
   const port = Number(env.PORT || 8787);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be an integer from 1 to 65535');
   return {
-    supabaseUrl: parsedUrl.toString().replace(/\\/$/, ''),
+    supabaseUrl: parsedUrl.toString().replace(/\/$/, ''),
     serviceKey, rpId, origin,
     rpName: env.TRANSACTION_AUTH_RP_NAME?.trim() || 'WhipSub',
     port, host: env.HOST?.trim() || '0.0.0.0',
@@ -517,7 +517,7 @@ export function createRuntimeConfig(env = process.env) {
 }
 
 export function createSupabaseAuth(supabaseUrl, serviceKey, fetchImpl = fetch) {
-  const base = supabaseUrl.replace(/\\/$/, '');
+  const base = supabaseUrl.replace(/\/$/, '');
   return {
     async getUser(token) {
       const response = await fetchImpl(base + '/auth/v1/user', {
