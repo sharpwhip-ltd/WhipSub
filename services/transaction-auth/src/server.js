@@ -67,9 +67,20 @@ function tokenClaims(token) {
 
 function isFreshAuth(token, nowSeconds = Math.floor(Date.now() / 1000)) {
   const claims = tokenClaims(token);
-  return Number.isInteger(claims.auth_time)
-    && claims.auth_time <= nowSeconds
-    && nowSeconds - claims.auth_time <= freshAuthSeconds;
+  // Supabase GoTrue access tokens expose recent authentication in the signed
+  // AMR claim. Keep auth_time support for providers that emit the OIDC claim.
+  const amrTimes = Array.isArray(claims.amr)
+    ? claims.amr
+      .filter(entry => entry && typeof entry === 'object'
+        && Number.isInteger(entry.timestamp) && entry.timestamp >= 0)
+      .map(entry => entry.timestamp)
+    : [];
+  const authTime = Number.isInteger(claims.auth_time)
+    ? claims.auth_time
+    : (amrTimes.length ? Math.max(...amrTimes) : null);
+  return Number.isInteger(authTime)
+    && authTime <= nowSeconds
+    && nowSeconds - authTime <= freshAuthSeconds;
 }
 
 function assertUuid(value, field) {
