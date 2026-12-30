@@ -227,7 +227,7 @@ test('disposable Supabase Auth + transaction-auth persistence, replay, expiry, i
     user_id: 'eq.' + first.id, method: 'eq.passkey',
     webauthn_credential_id: 'eq.' + credentialId,
   });
-  assert.equal(updatedPasskeys[0].webauthn_sign_count, 1);
+  assert.equal(Number(updatedPasskeys[0].webauthn_sign_count), 1);
   assert.equal(await store.rpc('complete_customer_webauthn_authentication', {
     p_user_id: second.id, p_challenge_id: webChallengeId,
     p_credential_id: credentialId, p_new_sign_count: 2,
