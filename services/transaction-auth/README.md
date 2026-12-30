@@ -24,7 +24,7 @@ Required server-only variables:
 Optional:
 
 - `TRANSACTION_AUTH_RP_NAME` (defaults to WhipSub)
-- `PORT` (defaults to 8787)
+- `PORT` (defaults to 8787)\n- `HOST` (defaults to 0.0.0.0; restrict ingress at the deployment/network layer)
 
 Use a dedicated non-production Supabase project for local integration tests. Do not use production credentials.
 
@@ -47,4 +47,4 @@ npm test
 npm run test:security
 ```
 
-The Supabase migration and pgTAP test live in the repository's standard migration/test directories. Apply them only to an isolated local or test database until reviewed and explicitly approved. The service has no production deployment workflow.
+The Supabase migration and pgTAP test live in the repository's standard migration/test directories. Apply them only to an isolated local or test database until reviewed and explicitly approved. The `npm start` command validates the required environment and starts the HTTP server. The service has no production deployment workflow.

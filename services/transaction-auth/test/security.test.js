@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from '../src/server.js';
+import { createServer, createRuntimeConfig, createSupabaseAuth } from '../src/server.js';
 import argon2 from 'argon2';
 
 const userId = '11111111-1111-4111-8111-111111111111';
@@ -316,8 +316,39 @@ test('recovery revokes only the authenticated user credentials and pending chall
   try {
     const response = await request(h, '/v1/recovery/revoke-credentials', {});
     assert.equal(response.status, 200);
-    const patches = h.state.calls.filter(c => c.op === 'patch');
-    assert.equal(patches.length, 3);
-    assert.ok(patches.every(c => c.query.user_id === 'eq.' + userId));
+    const revocation = h.state.calls.find(c => c.op === 'rpc' && c.name === 'revoke_customer_transaction_credentials');
+    assert.deepEqual(revocation.body, { p_user_id: userId });
+    assert.equal(h.state.calls.some(c => c.op === 'patch'), false);
   } finally { await h.close(); }
+});
+
+test('runtime configuration requires server-only Supabase and WebAuthn settings', () => {
+  assert.throws(() => createRuntimeConfig({}), /SUPABASE_URL/);
+  const config = createRuntimeConfig({
+    SUPABASE_URL: 'http://127.0.0.1:54321',
+    SUPABASE_SERVICE_ROLE_KEY: 'local-service-role-test-key',
+    TRANSACTION_AUTH_RP_ID: 'localhost',
+    TRANSACTION_AUTH_ORIGIN: 'http://localhost',
+    PORT: '8787',
+  });
+  assert.equal(config.port, 8787);
+  assert.equal(config.rpId, 'localhost');
+  assert.throws(() => createRuntimeConfig({
+    SUPABASE_URL: 'http://127.0.0.1:54321',
+    SUPABASE_SERVICE_ROLE_KEY: 'test',
+    TRANSACTION_AUTH_RP_ID: 'localhost',
+    TRANSACTION_AUTH_ORIGIN: 'http://localhost/path',
+  }), /only an HTTP\(S\) origin/);
+});
+
+test('Supabase Auth adapter validates the supplied bearer token through Auth API', async () => {
+  let seen;
+  const auth = createSupabaseAuth('http://127.0.0.1:54321', 'server-only-key', async (url, options) => {
+    seen = { url, options };
+    return new Response(JSON.stringify({ id: userId, email: 'ci@example.invalid' }), { status: 200 });
+  });
+  assert.equal((await auth.getUser('opaque-user-access-token')).id, userId);
+  assert.equal(seen.url, 'http://127.0.0.1:54321/auth/v1/user');
+  assert.equal(seen.options.headers.apikey, 'server-only-key');
+  assert.equal(seen.options.headers.authorization, 'Bearer opaque-user-access-token');
 });

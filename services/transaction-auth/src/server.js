@@ -1,5 +1,7 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import argon2 from 'argon2';
 import {
   generateAuthenticationOptions,
@@ -451,15 +453,10 @@ export function createAuthService({
         if (!isFreshAuth(token)) return json(res, 403, { error: 'Fresh sign-in required' });
         if (!(await rateAllowed(userId, 'recovery'))) return json(res, 429, { error: 'Try again later' });
         const stamp = new Date(now()).toISOString();
-        await store.patch('customer_transaction_credentials', {
-          user_id: 'eq.' + userId, revoked_at: 'is.null',
-        }, { revoked_at: stamp, updated_at: stamp });
-        await store.patch('customer_confirmation_challenges', {
-          user_id: 'eq.' + userId, consumed_at: 'is.null',
-        }, { consumed_at: stamp });
-        await store.patch('customer_webauthn_challenges', {
-          user_id: 'eq.' + userId, consumed_at: 'is.null',
-        }, { consumed_at: stamp });
+        const revoked = await store.rpc('revoke_customer_transaction_credentials', {
+          p_user_id: userId,
+        });
+        if (revoked !== true) throw new Error('Credential recovery revocation failed');
         await succeeded(userId, 'recovery');
         return json(res, 200, {
           revoked: true,
@@ -488,38 +485,77 @@ export function createServer(options) {
   });
 }
 
-async function main() {
-  const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'TRANSACTION_AUTH_RP_ID', 'TRANSACTION_AUTH_ORIGIN'];
-  for (const name of required) if (!process.env[name]) throw new Error('Missing required configuration: ' + name);
-  const store = new SupabaseStore(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-  const auth = {
+export function createRuntimeConfig(env = process.env) {
+  const required = name => {
+    const value = env[name]?.trim();
+    if (!value) throw new Error('Missing required environment variable: ' + name);
+    return value;
+  };
+  const supabaseUrl = required('SUPABASE_URL');
+  const serviceKey = required('SUPABASE_SERVICE_ROLE_KEY');
+  const rpId = required('TRANSACTION_AUTH_RP_ID');
+  const origin = required('TRANSACTION_AUTH_ORIGIN');
+  let parsedUrl, parsedOrigin;
+  try { parsedUrl = new URL(supabaseUrl); } catch { throw new Error('SUPABASE_URL must be a valid URL'); }
+  try { parsedOrigin = new URL(origin); } catch { throw new Error('TRANSACTION_AUTH_ORIGIN must be a valid origin'); }
+  if (!['https:', 'http:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+    throw new Error('SUPABASE_URL must use HTTP(S) without embedded credentials');
+  }
+  if (!['https:', 'http:'].includes(parsedOrigin.protocol)
+      || parsedOrigin.origin !== origin || parsedOrigin.username || parsedOrigin.password) {
+    throw new Error('TRANSACTION_AUTH_ORIGIN must contain only an HTTP(S) origin');
+  }
+  if (!/^[a-zA-Z0-9.-]{1,253}$/.test(rpId)) throw new Error('TRANSACTION_AUTH_RP_ID is invalid');
+  const port = Number(env.PORT || 8787);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be an integer from 1 to 65535');
+  return {
+    supabaseUrl: parsedUrl.toString().replace(/\\/$/, ''),
+    serviceKey, rpId, origin,
+    rpName: env.TRANSACTION_AUTH_RP_NAME?.trim() || 'WhipSub',
+    port, host: env.HOST?.trim() || '0.0.0.0',
+  };
+}
+
+export function createSupabaseAuth(supabaseUrl, serviceKey, fetchImpl = fetch) {
+  const base = supabaseUrl.replace(/\\/$/, '');
+  return {
     async getUser(token) {
-      const response = await fetch(process.env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user', {
-        headers: {
-          apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-          authorization: 'Bearer ' + token,
-        },
+      const response = await fetchImpl(base + '/auth/v1/user', {
+        headers: { apikey: serviceKey, authorization: 'Bearer ' + token },
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) return null;
-      return response.json();
+      const user = await response.json();
+      return typeof user?.id === 'string' ? user : null;
     },
   };
-  const server = createServer({
-    store,
-    auth,
-    config: {
-      rpId: process.env.TRANSACTION_AUTH_RP_ID,
-      rpName: process.env.TRANSACTION_AUTH_RP_NAME || 'WhipSub',
-      origin: process.env.TRANSACTION_AUTH_ORIGIN,
-    },
-  });
-  server.listen(Number(process.env.PORT || 8787), '0.0.0.0');
 }
 
-if (import.meta.url === 'file://' + process.argv[1]) {
-  main().catch(() => {
-    process.stderr.write('Transaction authentication service failed to start: configuration or initialization error.\n');
-    process.exitCode = 1;
+export function startFromEnvironment({ env = process.env, fetchImpl = fetch } = {}) {
+  const runtime = createRuntimeConfig(env);
+  const server = createServer({
+    store: new SupabaseStore(runtime.supabaseUrl, runtime.serviceKey),
+    auth: createSupabaseAuth(runtime.supabaseUrl, runtime.serviceKey, fetchImpl),
+    config: { rpId: runtime.rpId, rpName: runtime.rpName, origin: runtime.origin },
   });
+  server.listen(runtime.port, runtime.host);
+  return server;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const server = startFromEnvironment();
+    const address = server.address();
+    console.log('WhipSub transaction-auth listening on ' + address.address + ':' + address.port);
+    const shutdown = () => server.close(() => process.exit(0));
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
+    server.on('error', () => {
+      console.error('WhipSub transaction-auth server error');
+      process.exitCode = 1;
+    });
+  } catch (error) {
+    console.error('WhipSub transaction-auth failed to start: ' + error.message);
+    process.exitCode = 1;
+  }
 }
