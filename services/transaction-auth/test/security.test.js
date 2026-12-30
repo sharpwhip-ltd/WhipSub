@@ -13,6 +13,15 @@ function token(authTime = Math.floor(Date.now() / 1000)) {
   return 'header.' + payload + '.signature';
 }
 
+function supabaseToken(amrTimestamp) {
+  const payload = Buffer.from(JSON.stringify({
+    sub: userId,
+    aud: 'authenticated',
+    amr: [{ method: 'password', timestamp: amrTimestamp }],
+  })).toString('base64url');
+  return 'header.' + payload + '.signature';
+}
+
 function harness({
   challengeOwner = userId,
   expired = false,
@@ -205,6 +214,23 @@ test('invalid PIN increments the persistent failure counter', async () => {
     const response = await request(h, '/v1/pin/verify', { challengeId, pin: '000000' });
     assert.equal(response.status, 401);
     assert.ok(h.state.calls.some(c => c.op === 'rpc' && c.name === 'record_customer_transaction_auth_failure'));
+  } finally { await h.close(); }
+});
+
+test('Supabase AMR timestamp permits PIN enrolment after a recent password sign-in', async () => {
+  const h = await harness();
+  try {
+    const response = await request(h, '/v1/pin/enrol', { pin: '739152' }, supabaseToken(Math.floor(Date.now() / 1000)));
+    assert.equal(response.status, 201);
+  } finally { await h.close(); }
+});
+
+test('stale Supabase AMR timestamp cannot enrol a transaction PIN', async () => {
+  const h = await harness();
+  try {
+    const response = await request(h, '/v1/pin/enrol', { pin: '739152' }, supabaseToken(Math.floor(Date.now() / 1000) - 600));
+    assert.equal(response.status, 403);
+    assert.equal(h.state.calls.some(c => c.op === 'insert'), false);
   } finally { await h.close(); }
 });
 
