@@ -118,7 +118,7 @@ async function authenticate(response, options = {}) {
     expectedRPID: rpId,
     credential: {
       id: b64u(credentialId),
-      publicKey: Buffer.from(publicKey.export({ format: 'der', type: 'spki' })),
+      publicKey: Buffer.from(cbor(coseKey)),
       counter: 0,
       transports: ['internal'],
     },
@@ -157,7 +157,7 @@ test('assertion counter rollback is rejected by the real verifier', async () => 
   await assert.rejects(authenticate(assertion({ counter: 1 }), {
     credential: {
       id: b64u(credentialId),
-      publicKey: Buffer.from(publicKey.export({ format: 'der', type: 'spki' })),
+      publicKey: Buffer.from(cbor(coseKey)),
       counter: 1,
       transports: ['internal'],
     },
