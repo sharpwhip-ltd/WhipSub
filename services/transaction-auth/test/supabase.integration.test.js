@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from '../src/server.js';
 
 const enabled = process.env.WHIPSUB_SUPABASE_INTEGRATION === '1';
@@ -46,6 +46,21 @@ async function adminRequest(path, method, body) {
   const text = await response.text();
   if (!response.ok) throw new Error('Local Supabase Auth admin request failed: ' + response.status + ' ' + text);
   return text ? JSON.parse(text) : null;
+}
+
+function confirmationChallenge(userId, method, challenge, expiresAt, extra = {}) {
+  const orderSnapshot = { purpose: 'run1-disposable-integration', user_id: userId, method };
+  return {
+    id: randomUUID(),
+    user_id: userId,
+    method,
+    challenge,
+    order_snapshot: orderSnapshot,
+    snapshot_hash: createHash('sha256').update(JSON.stringify(orderSnapshot)).digest('hex'),
+    idempotency_key: 'run1-' + randomUUID(),
+    expires_at: expiresAt,
+    ...extra,
+  };
 }
 
 async function createUser(label) {
@@ -114,11 +129,10 @@ test('disposable Supabase Auth + transaction-auth persistence, replay, expiry, i
   assert.ok(pinRows[0].pin_hash && !pinRows[0].pin_hash.includes('739152'));
 
   const pinChallengeId = randomUUID();
-  await store.insert('customer_confirmation_challenges', {
-    id: pinChallengeId, user_id: first.id, method: 'pin',
-    challenge: 'run1-pin-' + randomUUID(),
-    expires_at: new Date(Date.now() + 120000).toISOString(),
-  });
+  await store.insert('customer_confirmation_challenges', confirmationChallenge(
+    first.id, 'pin', 'run1-pin-' + randomUUID(),
+    new Date(Date.now() + 120000).toISOString(), { id: pinChallengeId },
+  ));
   const verified = await call(first, '/v1/pin/verify', {
     challengeId: pinChallengeId, pin: '739152',
   });
@@ -134,20 +148,18 @@ test('disposable Supabase Auth + transaction-auth persistence, replay, expiry, i
 
   const expiredId = randomUUID();
   const old = new Date(Date.now() - 120000).toISOString();
-  await store.insert('customer_confirmation_challenges', {
-    id: expiredId, user_id: first.id, method: 'pin',
-    challenge: 'run1-expired-' + randomUUID(),
-    created_at: old, expires_at: new Date(Date.now() - 60000).toISOString(),
-  });
+  await store.insert('customer_confirmation_challenges', confirmationChallenge(
+    first.id, 'pin', 'run1-expired-' + randomUUID(),
+    new Date(Date.now() - 60000).toISOString(), { id: expiredId, created_at: old },
+  ));
   const expired = await call(first, '/v1/pin/verify', { challengeId: expiredId, pin: '739152' });
   assert.equal(expired.status, 409);
 
   const badPinId = randomUUID();
-  await store.insert('customer_confirmation_challenges', {
-    id: badPinId, user_id: first.id, method: 'pin',
-    challenge: 'run1-bad-pin-' + randomUUID(),
-    expires_at: new Date(Date.now() + 120000).toISOString(),
-  });
+  await store.insert('customer_confirmation_challenges', confirmationChallenge(
+    first.id, 'pin', 'run1-bad-pin-' + randomUUID(),
+    new Date(Date.now() + 120000).toISOString(), { id: badPinId },
+  ));
   const badPin = await call(first, '/v1/pin/verify', { challengeId: badPinId, pin: '000000' });
   assert.equal(badPin.status, 401);
   const limitRows = await store.select('customer_transaction_auth_limits', {
@@ -203,11 +215,10 @@ test('disposable Supabase Auth + transaction-auth persistence, replay, expiry, i
   }), false);
 
   const transactionId = randomUUID();
-  await store.insert('customer_confirmation_challenges', {
-    id: transactionId, user_id: first.id, method: 'passkey',
-    challenge: 'run1-passkey-transaction-' + randomUUID(),
-    expires_at: new Date(Date.now() + 120000).toISOString(),
-  });
+  await store.insert('customer_confirmation_challenges', confirmationChallenge(
+    first.id, 'passkey', 'run1-passkey-transaction-' + randomUUID(),
+    new Date(Date.now() + 120000).toISOString(), { id: transactionId },
+  ));
   const webChallengeId = randomUUID();
   await store.insert('customer_webauthn_challenges', {
     id: webChallengeId, user_id: first.id, purpose: 'transaction',
@@ -247,11 +258,10 @@ test('disposable Supabase Auth + transaction-auth persistence, replay, expiry, i
   }), false);
 
   const recoveryChallengeId = randomUUID();
-  await store.insert('customer_confirmation_challenges', {
-    id: recoveryChallengeId, user_id: first.id, method: 'pin',
-    challenge: 'run1-recovery-' + randomUUID(),
-    expires_at: new Date(Date.now() + 120000).toISOString(),
-  });
+  await store.insert('customer_confirmation_challenges', confirmationChallenge(
+    first.id, 'pin', 'run1-recovery-' + randomUUID(),
+    new Date(Date.now() + 120000).toISOString(), { id: recoveryChallengeId },
+  ));
   const recovered = await call(first, '/v1/recovery/revoke-credentials', {});
   assert.equal(recovered.status, 200);
   const revoked = await store.select('customer_transaction_credentials', {
