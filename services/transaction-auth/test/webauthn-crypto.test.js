@@ -60,14 +60,22 @@ const registrationAuthData = Buffer.concat([
 const clientData = (type, value, requestOrigin = origin) => Buffer.from(JSON.stringify({
   type, challenge: value, origin: requestOrigin, crossOrigin: false,
 }));
+const registrationClientData = clientData('webauthn.create', challenge);
+const registrationAttestationSignature = sign(
+  'sha256',
+  Buffer.concat([registrationAuthData, sha256(registrationClientData)]),
+  privateKey,
+);
 const registrationResponse = {
   id: b64u(credentialId),
   rawId: b64u(credentialId),
   type: 'public-key',
   response: {
-    clientDataJSON: b64u(clientData('webauthn.create', challenge)),
+    clientDataJSON: b64u(registrationClientData),
     attestationObject: b64u(cbor(new Map([
-      ['fmt', 'none'], ['attStmt', new Map()], ['authData', registrationAuthData],
+      ['fmt', 'packed'],
+      ['attStmt', new Map([['alg', -7], ['sig', registrationAttestationSignature]])],
+      ['authData', registrationAuthData],
     ]))),
     transports: ['internal'],
   },
@@ -75,9 +83,10 @@ const registrationResponse = {
   authenticatorAttachment: 'platform',
 };
 
-async function register(overrides = {}) {
+async function register(options = {}) {
+  const { response = registrationResponse, ...overrides } = options;
   return verifyRegistrationResponse({
-    response: registrationResponse,
+    response,
     expectedChallenge: challenge,
     expectedOrigin: origin,
     expectedRPID: rpId,
@@ -134,7 +143,17 @@ test('real CBOR none-attestation registration verifies with SimpleWebAuthn', asy
   assert.equal(result.registrationInfo.credential.counter, 0);
 });
 
-test('registration rejects a wrong challenge, origin and RP ID', async () => {
+test('registration rejects tampered attestation signature, wrong challenge, origin and RP ID', async () => {
+  const attestationObject = Buffer.from(registrationResponse.response.attestationObject, 'base64url');
+  attestationObject[attestationObject.length - 1] ^= 0x01;
+  const tampered = {
+    ...registrationResponse,
+    response: { ...registrationResponse.response, attestationObject: b64u(attestationObject) },
+  };
+  await assert.rejects(async () => {
+    const result = await register({ response: tampered });
+    assert.equal(result.verified, true, 'tampered attestation must not verify');
+  });
   await assert.rejects(register({ expectedChallenge: b64u(randomBytes(32)) }));
   await assert.rejects(register({ expectedOrigin: 'https://attacker.invalid' }));
   await assert.rejects(register({ expectedRPID: 'attacker.invalid' }));
