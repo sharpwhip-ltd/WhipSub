@@ -1108,7 +1108,7 @@
       let supportResult;
       try {
         supportResult = await client.from("support_tickets")
-          .select("subject,message,status,created_at")
+          .select("id,subject,message,status,created_at")
           .order("created_at", { ascending: false }).limit(30);
       } catch {
         if (requestId !== ownerRequest) return;
@@ -1122,10 +1122,18 @@
       } else {
         const tickets = supportResult.data || [];
         $("ownerSupportQueueStatus").textContent = tickets.length
-          ? tickets.length + " recent support request(s). This queue is read-only."
+          ? tickets.length + " recent support request(s). Staff replies are available to authorised AAL2 staff."
           : "No customer support requests have been submitted.";
         const list = $("ownerSupportQueueList");
         list.replaceChildren();
+        let replies = [];
+        if (tickets.length) {
+          const replyResult = await client.from("support_ticket_replies")
+            .select("ticket_id,message,created_at")
+            .in("ticket_id", tickets.map(ticket => ticket.id))
+            .order("created_at", { ascending: true });
+          if (!replyResult.error) replies = replyResult.data || [];
+        }
         tickets.forEach(ticket => {
           const card = document.createElement("article");
           card.className = "owner-notification";
@@ -1139,6 +1147,38 @@
           const date = document.createElement("small");
           date.textContent = "Submitted " + displayDate(ticket.created_at);
           card.append(title, state, body, date);
+          const ticketReplies = replies.filter(reply => reply.ticket_id === ticket.id);
+          const replyList = document.createElement("div");
+          replyList.className = "support-ticket-replies";
+          const replyHeading = document.createElement("strong");
+          replyHeading.textContent = ticketReplies.length ? "Reply history" : "No replies sent";
+          replyList.append(replyHeading);
+          ticketReplies.forEach(reply => {
+            const replyItem = document.createElement("article");
+            replyItem.className = "support-ticket-reply";
+            const replyText = document.createElement("p");
+            replyText.textContent = reply.message;
+            const replyDate = document.createElement("small");
+            replyDate.textContent = "Staff · " + displayDate(reply.created_at);
+            replyItem.append(replyText, replyDate);
+            replyList.append(replyItem);
+          });
+          const replyForm = document.createElement("form");
+          replyForm.className = "support-staff-reply-form";
+          replyForm.dataset.ticketId = ticket.id;
+          const replyInput = document.createElement("textarea");
+          replyInput.name = "reply";
+          replyInput.rows = 3;
+          replyInput.maxLength = 4000;
+          replyInput.required = true;
+          replyInput.setAttribute("aria-label", "Reply to " + ticket.subject);
+          replyInput.placeholder = "Write a customer-safe reply (10–4,000 characters)";
+          const replyButton = document.createElement("button");
+          replyButton.className = "btn btn-outline";
+          replyButton.type = "submit";
+          replyButton.textContent = "Send staff reply";
+          replyForm.append(replyInput, replyButton);
+          card.append(replyList, replyForm);
           list.append(card);
         });
       }
@@ -1165,11 +1205,49 @@
     renderOwnerNotifications(notifications || []);
   }
 
+  $("ownerSupportQueueList").addEventListener("submit", async event => {
+    const form = event.target.closest("form.support-staff-reply-form");
+    if (!form) return;
+    event.preventDefault();
+    const ticketId = form.dataset.ticketId;
+    const input = form.elements.reply;
+    const message = String(input?.value || "").trim();
+    const button = form.querySelector("button[type=submit]");
+    if (!ticketId || message.length < 10 || message.length > 4000 || !client) {
+      $("ownerSupportQueueStatus").textContent = "Enter a reply of 10–4,000 characters.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw new Error("Sign in again before replying.");
+      const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.error || assurance.data?.currentLevel !== "aal2") {
+        throw new Error("Verified staff multi-factor authentication is required.");
+      }
+      const { error } = await client.from("support_ticket_replies").insert({
+        ticket_id: ticketId,
+        author_user_id: session.user.id,
+        message
+      });
+      if (error) throw new Error("The reply could not be sent. Check staff access and try again.");
+      input.value = "";
+      $("ownerSupportQueueStatus").textContent = "Staff reply sent and saved.";
+      await loadOwnerDashboard(session);
+    } catch (error) {
+      $("ownerSupportQueueStatus").textContent = error.message || "The reply could not be sent.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send staff reply";
+    }
+  });
+
   let supportTicketRequest = 0;
   let supportTicketSession = null;
   let supportTicketVerified = false;
 
-  function renderSupportTickets(tickets) {
+  function renderSupportTickets(tickets, replies = []) {
     const list = $("supportTicketList");
     const history = $("supportTicketHistory");
     list.replaceChildren();
@@ -1211,6 +1289,23 @@
       date.textContent = "Submitted " + displayDate(ticket.created_at);
       meta.append(reference, date);
       card.append(heading, body, meta);
+      const ticketReplies = replies.filter(reply => reply.ticket_id === ticket.id);
+      const replyPanel = document.createElement("div");
+      replyPanel.className = "support-ticket-replies";
+      const replyHeading = document.createElement("strong");
+      replyHeading.textContent = ticketReplies.length ? "Staff replies" : "No staff replies yet";
+      replyPanel.append(replyHeading);
+      ticketReplies.forEach(reply => {
+        const replyItem = document.createElement("article");
+        replyItem.className = "support-ticket-reply";
+        const replyText = document.createElement("p");
+        replyText.textContent = reply.message;
+        const replyDate = document.createElement("small");
+        replyDate.textContent = "Staff reply · " + displayDate(reply.created_at);
+        replyItem.append(replyText, replyDate);
+        replyPanel.append(replyItem);
+      });
+      card.append(replyPanel);
       list.append(card);
     });
     history.hidden = false;
@@ -1261,8 +1356,17 @@
       status.textContent = "Your support history is temporarily unavailable. Please try again later.";
       return;
     }
-    renderSupportTickets(result.data || []);
-    status.textContent = "Your support requests are private to your account. Showing up to 10 recent requests.";
+    const tickets = result.data || [];
+    let replies = [];
+    if (tickets.length) {
+      const replyResult = await client.from("support_ticket_replies")
+        .select("ticket_id,message,created_at")
+        .in("ticket_id", tickets.map(ticket => ticket.id))
+        .order("created_at", { ascending: true });
+      if (!replyResult.error) replies = replyResult.data || [];
+    }
+    renderSupportTickets(tickets, replies);
+    status.textContent = "Your support requests and staff replies are private to your account. Showing up to 10 recent requests.";
   }
 
   $("refreshSupportTickets").addEventListener("click", () => {

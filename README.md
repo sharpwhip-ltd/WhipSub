@@ -289,3 +289,16 @@ Checkout does not exist yet. The first implementation must require a server-veri
 - No order creation, confirmation challenge consumption, payment intent, supplier request, migration, production Supabase change or provider configuration was performed.
 
 **Run 18 boundary:** this is a security gate and regression-verification run, not checkout activation. Server-side PIN/passkey verification, eligible adult-owned provider approval and full sandbox evidence remain mandatory. Payments, wallet funding, purchases, refunds, successful receipts and payouts remain disabled.
+
+
+## Runs 41–45 — support replies and isolated Node.js 22 transaction authentication (2026-12-29)
+
+- Added append-only customer support replies in a repository migration. Customers can read replies only for their own tickets. Authenticated owner/admin/support staff can read and insert replies only when the existing role helper confirms AAL2; author identity must match the signed-in user.
+- Added customer-visible reply history and an AAL2-checked staff reply form. Text is rendered with DOM text nodes; browser roles cannot update or delete reply history.
+- Added a separate Node.js 22 transaction-authentication service using exact pinned `@simplewebauthn/server@14.2.1` and `argon2@0.45.3` dependencies, a genuine npm lockfile and a verified complete dependency tree.
+- Implemented Argon2id PIN enrollment/verification, WebAuthn registration and transaction-authentication routes, user-bound expiring challenges, atomic one-time completion, persistent per-user throttling, pending-challenge caps and a recovery route that revokes credentials without authorizing transactions.
+- Node.js 22 CI passed native Argon2id hash/verify, SimpleWebAuthn option generation and 13 service tests. WebAuthn route tests use injected verifier fixtures; genuine authenticator-signed known-answer/integration testing remains required before production approval.
+- Added private authentication tables and service-only RPCs. The new 14-assertion pgTAP test passed in the complete 174-test local database suite. Full branch validation and fail-closed Edge Function smoke tests also passed.
+- The Node.js service is not deployed or connected to production. The local Supabase Edge Runtime remains Deno 2.1.4 and was not modified. No production migration or Edge Function deployment, provider activation, payment, supplier purchase or money movement was performed. Existing financial endpoints remain fail-closed.
+
+- Updated the existing support-form regression assertion to reflect the newly available staff reply history.

@@ -1,7 +1,7 @@
 # Transaction-authentication runtime compatibility review
 
 **Review date:** 2026-12-10  
-**Decision:** PARTIALLY VERIFIED; cryptographic compatibility remains BLOCKED. Customer checkout remains disabled.
+**Decision:** PARTIALLY VERIFIED; cryptographic compatibility remains BLOCKED. Customer checkout remains disabled. Runs 41–45 did not bypass this gate.
 
 ## Verified local runtime
 
@@ -24,7 +24,7 @@
 - Third-party Argon2 candidates surfaced during research either rely on Deno FFI/native downloads or have not yet passed a pinned-version compatibility, maintenance, memory-budget and known-answer test review. None has been approved for WhipSub.
 - Hosted runtime version must be confirmed from the actual project's Edge Function logs (`served_by`) by an authorised adult project owner. Do not assume hosted and local versions match.
 
-## Why implementation remains paused
+## Why Edge Runtime implementation remains paused
 
 Adding an unverified cryptographic dependency could break authentication or weaken transaction approval. Do not:
 - implement password/PIN hashing or WebAuthn signature checks from scratch;
@@ -45,4 +45,14 @@ Adding an unverified cryptographic dependency could break authentication or weak
 
 ## Current safe state
 
-The database-only atomic approval-consumption boundary remains implemented and tested. CI local Edge Runtime smoke tests pass for existing fail-closed endpoints. No PIN/passkey verification endpoint has been added, and no customer purchase can be confirmed.
+The database-only atomic approval-consumption boundary remains implemented and tested. CI local Edge Runtime smoke tests pass for existing fail-closed endpoints. No PIN/passkey verifier has been added to the Supabase Edge Runtime, and no customer purchase can be confirmed. A separate Node.js 22 service is now present on the development PR but is not deployed or connected to production.
+
+
+## Runs 41–45 compatibility outcome
+
+- The repository's pinned local Supabase Edge Runtime remains Edge Runtime v1.80.0 / Deno 2.1.4. The reviewed SimpleWebAuthn 14.2.x and built-in Deno Argon2id requirements remain incompatible with that Edge Runtime.
+- To avoid weakening the Edge Runtime, a separate Node.js 22 service was added under `services/transaction-auth`. It uses pinned `@simplewebauthn/server@14.2.1` and `argon2@0.45.3`, with a genuine npm v3 lockfile and 38-package dependency tree generated and verified on a GitHub-hosted runner.
+- The service implements Argon2id PIN enrollment/verification, WebAuthn registration and transaction authentication, user-scoped short-lived challenges, atomic one-time database completion, persistent per-user throttling, challenge-count caps and a recovery path that revokes credentials rather than authorizing purchases.
+- Node.js 22 CI verified native Argon2id hash/verify, SimpleWebAuthn option generation and 13 service tests. WebAuthn route tests inject verifier results to exercise the service boundary; they are not a substitute for a genuine authenticator-signed WebAuthn known-answer/integration test. That remains outstanding before production approval.
+- The new migration and 14-assertion pgTAP file passed in local CI as part of the full 174-test database suite. No production migration was applied.
+- The service is not deployed and is not wired into production or the Supabase Edge Runtime. The existing order, payment and admin financial endpoints remain fail-closed; no purchase can be confirmed.
