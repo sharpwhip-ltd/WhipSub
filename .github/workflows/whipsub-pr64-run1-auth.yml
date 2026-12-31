@@ -62,8 +62,22 @@ jobs:
           eval "$(supabase status -o env)"
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
           grant transaction_auth_runtime to postgres;
-          grant usage on schema extensions to transaction_auth_runtime;
-          grant execute on all functions in schema extensions to transaction_auth_runtime;
+          create extension if not exists pgtap with schema extensions;
+          do $grant$
+          declare
+            v_schema text;
+          begin
+            select n.nspname into v_schema
+            from pg_catalog.pg_extension e
+            join pg_catalog.pg_namespace n on n.oid = e.extnamespace
+            where e.extname = 'pgtap';
+            if v_schema is null then
+              raise exception 'pgTAP extension schema was not found';
+            end if;
+            execute format('grant usage on schema %I to transaction_auth_runtime', v_schema);
+            execute format('grant execute on all functions in schema %I to transaction_auth_runtime', v_schema);
+          end
+          $grant$;
           SQL
       - name: Apply migrations and run all pgTAP tests
         run: supabase test db
