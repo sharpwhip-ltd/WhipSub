@@ -327,15 +327,25 @@ test('runtime configuration requires server-only Supabase and WebAuthn settings'
   const config = createRuntimeConfig({
     SUPABASE_URL: 'http://127.0.0.1:54321',
     SUPABASE_SERVICE_ROLE_KEY: 'local-service-role-test-key',
+    SUPABASE_ANON_KEY: 'local-anon-test-key',
     TRANSACTION_AUTH_RP_ID: 'localhost',
     TRANSACTION_AUTH_ORIGIN: 'http://localhost',
     PORT: '8787',
   });
   assert.equal(config.port, 8787);
   assert.equal(config.rpId, 'localhost');
+  assert.equal(config.serviceKey, 'local-service-role-test-key');
+  assert.equal(config.anonKey, 'local-anon-test-key');
+  assert.throws(() => createRuntimeConfig({
+    SUPABASE_URL: 'http://127.0.0.1:54321',
+    SUPABASE_SERVICE_ROLE_KEY: 'local-service-role-test-key',
+    TRANSACTION_AUTH_RP_ID: 'localhost',
+    TRANSACTION_AUTH_ORIGIN: 'http://localhost',
+  }), /SUPABASE_ANON_KEY/);
   assert.throws(() => createRuntimeConfig({
     SUPABASE_URL: 'http://127.0.0.1:54321',
     SUPABASE_SERVICE_ROLE_KEY: 'test',
+    SUPABASE_ANON_KEY: 'anon-test',
     TRANSACTION_AUTH_RP_ID: 'localhost',
     TRANSACTION_AUTH_ORIGIN: 'http://localhost/path',
   }), /only an HTTP\(S\) origin/);
@@ -343,12 +353,12 @@ test('runtime configuration requires server-only Supabase and WebAuthn settings'
 
 test('Supabase Auth adapter validates the supplied bearer token through Auth API', async () => {
   let seen;
-  const auth = createSupabaseAuth('http://127.0.0.1:54321', 'server-only-key', async (url, options) => {
+  const auth = createSupabaseAuth('http://127.0.0.1:54321', 'public-anon-test-key', async (url, options) => {
     seen = { url, options };
     return new Response(JSON.stringify({ id: userId, email: 'ci@example.invalid' }), { status: 200 });
   });
   assert.equal((await auth.getUser('opaque-user-access-token')).id, userId);
   assert.equal(seen.url, 'http://127.0.0.1:54321/auth/v1/user');
-  assert.equal(seen.options.headers.apikey, 'server-only-key');
+  assert.equal(seen.options.headers.apikey, 'public-anon-test-key');
   assert.equal(seen.options.headers.authorization, 'Bearer opaque-user-access-token');
 });

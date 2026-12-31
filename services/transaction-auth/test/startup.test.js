@@ -25,6 +25,7 @@ test('npm start serves HTTP health with disposable Supabase configuration', {
   for (const name of [
     'SUPABASE_URL',
     'SUPABASE_SERVICE_ROLE_KEY',
+    'SUPABASE_ANON_KEY',
     'TRANSACTION_AUTH_RP_ID',
     'TRANSACTION_AUTH_ORIGIN',
   ]) {
