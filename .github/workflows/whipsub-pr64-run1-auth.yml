@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - runs-41-45-verified-check
+      - whipsub-pr64-security-validation
   pull_request:
     branches:
       - main
