@@ -26,11 +26,11 @@ alter role transaction_auth_runtime
 -- The Supabase migration executor is not necessarily a member of newly
 -- created roles. Grant its current migration identity temporary-in-practice
 -- membership so it can assign schema ownership; runtime remains NOLOGIN.
-do $
+do $whipsub$
 begin
   execute format('grant transaction_auth_owner to %I', current_user);
 end
-$;
+$whipsub$;
 
 create schema whipsub_private authorization transaction_auth_owner;
 revoke all on schema whipsub_private from public, anon, authenticated, service_role;
