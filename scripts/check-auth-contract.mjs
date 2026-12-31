@@ -84,7 +84,7 @@ assert.match(app, /displayReportPeriod\(day\.business_date \+ "T00:00:00", \{ da
 assert.match(app, /displayReportPeriod\(month\.business_month \+ "T00:00:00", \{ month: "long", year: "numeric" \}, "Month unavailable"\)/, "invalid monthly report dates must show a safe fallback");
 
 
-const receiptRendererStart = app.indexOf("function renderReceipts(receipts)");
+const receiptRendererStart = app.indexOf("function renderReceipts(receipts, { append = false } = {})");
 const receiptRendererEnd = app.indexOf("async function loadReceipts", receiptRendererStart);
 assert.ok(receiptRendererStart >= 0 && receiptRendererEnd > receiptRendererStart, "customer receipt renderer must exist");
 const receiptRenderer = app.slice(receiptRendererStart, receiptRendererEnd);

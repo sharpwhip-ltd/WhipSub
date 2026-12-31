@@ -36,8 +36,8 @@ assert.ok(privileged.length > 0, "Expected to find SECURITY DEFINER functions in
 
 for (const [name, value] of privileged) {
   assert.ok(value.path, `${name} in ${value.file} must declare or inherit an explicit search_path`);
-  assert.equal(value.path.split(",")[0].trim().toLowerCase(), "pg_catalog",
-    `${name} in ${value.file} must put pg_catalog first in search_path (found: ${value.path})`);
+  assert.ok(value.path === "''" || value.path.split(",")[0].trim().toLowerCase() === "pg_catalog",
+    `${name} in ${value.file} must use an empty search_path or put pg_catalog first (found: ${value.path})`);
 }
 
 console.log(`WhipSub SECURITY DEFINER search-path contract passed for ${privileged.length} functions.`);

@@ -48,7 +48,7 @@ assert.ok(app.includes("sessionStorage.removeItem(guestSessionKey"));
 assert.ok(app.includes("clearGuestBrowse("));
 assert.match(html, /does not unlock supplier plans, account data, saved orders, wallet functions or purchases/i);
 assert.ok(compatCss.includes(".guest-browse-panel"));
-assert.match(read("public/sw.js"), /whipsub-shell-v17/);
+assert.match(read("public/sw.js"), /whipsub-shell-v21/);
 assert.match(compatCss, /@media\s*\(max-width:\s*680px\)[\s\S]*?\.mobile-nav\{display:flex\}/i);
 for (const id of ["authOpen", "heroAuth", "accountSignIn", "authDialog", "authForm"]) {
   assert.match(html, new RegExp(`id="${id}"`));
@@ -88,8 +88,8 @@ assert.match(readiness, /atomic, service-role-only function now consumes a serve
 assert.ok(html.includes('<dialog id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmDescription"'));
 assert.ok(html.includes('id="actionConfirmCancel" type="button" autofocus'));
 assert.ok(html.includes('id="actionConfirmAccept"'));
-assert.ok(html.includes('href="./whipsub-compat.css?v=runs41-45-support-replies-1"'));
-assert.ok(html.includes('src="./app.js?v=runs41-45-support-replies-1"'));
+assert.ok(html.includes('href="./whipsub-compat.css?v=run17-support-tracking-1"'));
+assert.ok(html.includes('src="./app.js?v=run20-referral-reward-history-1"'));
 assert.ok(html.includes('id="dataPlanControls"'));
 assert.ok(html.includes('id="dataPlanSearch"'));
 assert.ok(html.includes('id="dataPlanFilters"'));
@@ -136,7 +136,7 @@ assert.ok(app.includes("window.location.reload()"));
 assert.ok(app.includes("const hadController = Boolean(navigator.serviceWorker.controller)"));
 assert.ok(html.includes("A WhipSub update is ready."));
 const pwaWorkerSource = read("public/sw.js");
-assert.ok(pwaWorkerSource.includes("whipsub-shell-v17"));
+assert.ok(pwaWorkerSource.includes("whipsub-shell-v21"));
 assert.ok(pwaWorkerSource.includes("Dynamic same-origin pages and API responses may contain private data: never cache them"));
 
 console.log("WhipSub dashboard, mobile navigation, transaction approval consumption and production release-boundary contracts passed; financial operations remain disabled.");
