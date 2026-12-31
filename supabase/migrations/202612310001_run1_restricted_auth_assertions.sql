@@ -175,7 +175,7 @@ returns void
 language plpgsql
 security definer
 set search_path = pg_catalog, whipsub_private
-as $provision$
+as $$
 begin
   if p_key_id is null or p_key_id !~ '^[a-zA-Z0-9_-]{1,64}$'
      or p_secret is null or octet_length(p_secret) < 32 then
@@ -187,7 +187,7 @@ begin
   on conflict (key_id) do update
     set secret = excluded.secret, active = true;
 end;
-$provision$;
+$$;
 alter function whipsub_private.provision_identity_assertion_key(text,bytea)
   owner to transaction_auth_owner;
 revoke all on function whipsub_private.provision_identity_assertion_key(text,bytea)
