@@ -165,8 +165,8 @@ grant execute on function whipsub_private.verify_identity_assertion(text,text,te
   to transaction_auth_runtime;
 
 -- The migration executor still has temporary owner membership here, so it
--- can complete owner-only comments and grants before that membership is
--- revoked. No owner-only DDL follows the revoke.
+-- can assign the SECURITY DEFINER owner and grant administrator-only key
+-- provisioning before revoking its temporary membership.
 create or replace function whipsub_private.provision_identity_assertion_key(
   p_key_id text,
   p_secret bytea
@@ -175,19 +175,9 @@ returns void
 language plpgsql
 security definer
 set search_path = pg_catalog, whipsub_private
-as $
+as $provision$
 begin
-  if p_key_id is null or p_key_id !~ '^[a-zA-Z0-9_-]{1,64}comment on function whipsub_private.verify_identity_assertion(text,text,text,text) is
-  'Verifies an exact signed user/operation/payload assertion, enforces a 30-second lifetime and atomically consumes its nonce. The HMAC key is readable only by the non-login procedure owner.';
-
--- Ownership assignments and owner-only metadata are complete. Remove the
--- migration executor's temporary membership as the final migration action.
-do $whipsub$
-begin
-  execute format('revoke transaction_auth_owner from %I', current_user);
-end
-$whipsub$;
-
+  if p_key_id is null or p_key_id !~ '^[a-zA-Z0-9_-]{1,64}$'
      or p_secret is null or octet_length(p_secret) < 32 then
     raise exception using errcode = '22023', message = 'Invalid assertion key material';
   end if;
@@ -197,7 +187,7 @@ $whipsub$;
   on conflict (key_id) do update
     set secret = excluded.secret, active = true;
 end;
-$;
+$provision$;
 alter function whipsub_private.provision_identity_assertion_key(text,bytea)
   owner to transaction_auth_owner;
 revoke all on function whipsub_private.provision_identity_assertion_key(text,bytea)
