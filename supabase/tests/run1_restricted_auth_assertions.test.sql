@@ -53,7 +53,20 @@ from claims;
 
 grant select on assertion_fixture to transaction_auth_runtime;
 set local role transaction_auth_runtime;
-set local search_path = extensions, public;
+do $pgtap_path$
+declare
+  v_schema text;
+begin
+  select n.nspname into v_schema
+  from pg_catalog.pg_extension e
+  join pg_catalog.pg_namespace n on n.oid = e.extnamespace
+  where e.extname = 'pgtap';
+  if v_schema is null then
+    raise exception 'pgTAP extension schema was not found';
+  end if;
+  perform pg_catalog.set_config('search_path', format('%I,extensions,public', v_schema), true);
+end
+$pgtap_path$;
 select plan(18);
 
 
