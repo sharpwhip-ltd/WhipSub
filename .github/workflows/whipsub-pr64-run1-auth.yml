@@ -78,12 +78,11 @@ jobs:
         image: public.ecr.aws/supabase/postgres:15.20.0.006
         env:
           POSTGRES_DB: postgres
-          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-cmd "pg_isready -U supabase_admin -d postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
@@ -98,7 +97,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           create schema if not exists extensions;
           create role anon nologin;
           create role authenticated nologin;
@@ -111,12 +110,12 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/migrations/202612310001_run1_restricted_auth_assertions.sql
       - name: Run restricted identity pgTAP assertions
         env:
           PGPASSWORD: postgres
           PGOPTIONS: "-c search_path=extensions,public"
         run: |
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/tests/run1_restricted_auth_assertions.test.sql
