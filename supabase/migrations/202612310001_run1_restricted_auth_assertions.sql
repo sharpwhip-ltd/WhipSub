@@ -87,6 +87,9 @@ declare
   v_now bigint;
   v_secret bytea;
   v_expected_signature bytea;
+  v_supplied_signature bytea;
+  v_difference integer := 0;
+  v_index integer;
   v_inserted integer;
 begin
   if p_assertion is null or length(p_assertion) > 4096
@@ -128,8 +131,16 @@ begin
   end if;
 
   v_expected_signature := extensions.hmac(convert_to(p_assertion, 'UTF8'), v_secret, 'sha256');
-  if extensions.digest(v_expected_signature || v_secret, 'sha256')
-     <> extensions.digest(decode(p_signature_hex, 'hex') || v_secret, 'sha256') then
+  v_supplied_signature := decode(p_signature_hex, 'hex');
+
+  -- Compare every byte even after a mismatch; never return early based on
+  -- the first differing byte. This is a fixed-iteration comparison rather
+  -- than PostgreSQL's ordinary bytea equality operator.
+  for v_index in 0..31 loop
+    v_difference := v_difference
+      | (get_byte(v_expected_signature, v_index) # get_byte(v_supplied_signature, v_index));
+  end loop;
+  if v_difference <> 0 then
     raise exception using errcode = '28000', message = 'Identity assertion rejected';
   end if;
 

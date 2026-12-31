@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(17);
 
 -- Fixture provisioning must run as the non-login procedure owner. The
 -- migration executor intentionally has no continuing membership after DDL.
@@ -80,6 +80,18 @@ select ok(has_schema_privilege('transaction_auth_runtime','whipsub_private','USA
   and not has_table_privilege('transaction_auth_runtime','whipsub_private.assertion_keys','SELECT')
   and not has_table_privilege('transaction_auth_runtime','whipsub_private.consumed_assertions','SELECT'),
   'runtime can use the private schema but cannot read keys or replay state');
+select ok(not has_table_privilege('service_role','whipsub_private.assertion_keys','SELECT,INSERT,UPDATE,DELETE')
+  and not has_table_privilege('authenticated','whipsub_private.assertion_keys','SELECT,INSERT,UPDATE,DELETE'),
+  'service and browser roles cannot read or provision assertion keys');
+select ok(
+  pg_get_functiondef('whipsub_private.verify_identity_assertion(text,text,text,text)'::regprocedure)
+    like '%for v_index in 0..31 loop%'
+    and pg_get_functiondef('whipsub_private.verify_identity_assertion(text,text,text,text)'::regprocedure)
+      like '%get_byte(v_expected_signature, v_index)%'
+    and pg_get_functiondef('whipsub_private.verify_identity_assertion(text,text,text,text)'::regprocedure)
+      like '%get_byte(v_supplied_signature, v_index)%',
+  'signature comparison processes all 32 bytes without early exit'
+);
 select ok(not has_table_privilege('transaction_auth_runtime','public.customer_transaction_credentials','SELECT,INSERT,UPDATE,DELETE'),
   'runtime has no direct transaction credential table access');
 select ok(to_regclass('public.wallets') is null
