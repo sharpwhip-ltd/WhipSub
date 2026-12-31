@@ -71,6 +71,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          grant usage on schema extensions to transaction_auth_runtime;
+          grant execute on all functions in schema extensions to transaction_auth_runtime;
+          SQL
           if ! test_output="$(psql -XAt -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/tests/run1_restricted_auth_assertions.test.sql 2>&1)"; then
             printf '%s\n' "$test_output"

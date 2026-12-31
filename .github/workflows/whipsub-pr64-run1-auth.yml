@@ -55,6 +55,16 @@ jobs:
           version: 3.5.0
       - name: Start disposable local Supabase stack
         run: supabase start --exclude studio,logflare,vector,imgproxy,supavisor
+      - name: Grant test-only runtime permissions in disposable Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          grant transaction_auth_runtime to postgres;
+          grant usage on schema extensions to transaction_auth_runtime;
+          grant execute on all functions in schema extensions to transaction_auth_runtime;
+          SQL
       - name: Apply migrations and run all pgTAP tests
         run: supabase test db
       - name: Run Node service against disposable Supabase Auth and database
