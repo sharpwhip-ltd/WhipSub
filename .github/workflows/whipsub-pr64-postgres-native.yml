@@ -27,14 +27,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-15 postgresql-client-15 postgresql-15-pgtap
           sudo pg_createcluster 15 main --start
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres PASSWORD 'postgres';"
-          pg_isready -h 127.0.0.1 -p 5432 -U postgres
+          PGPORT="$(sudo pg_lsclusters --no-header | awk '$1 == "15" && $2 == "main" {print $3}')"
+          test -n "$PGPORT"
+          echo "PGPORT=$PGPORT" >> "$GITHUB_ENV"
+          sudo -u postgres psql -p "$PGPORT" -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres PASSWORD 'postgres';"
+          pg_isready -h 127.0.0.1 -p "$PGPORT" -U postgres
 
       - name: Bootstrap disposable Supabase-shaped roles and tables
         env:
           PGPASSWORD: postgres
         run: |
-          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          psql -X -h 127.0.0.1 -p "$PGPORT" -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           create schema if not exists extensions;
           do $bootstrap$
           begin
@@ -58,7 +61,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+          psql -X -h 127.0.0.1 -p "$PGPORT" -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/migrations/202612310001_run1_restricted_auth_assertions.sql
 
       - name: Run all 15 restricted identity pgTAP assertions

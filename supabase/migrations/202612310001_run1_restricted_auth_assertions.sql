@@ -148,19 +148,23 @@ $$;
 alter function whipsub_private.verify_identity_assertion(text,text,text,text)
   owner to transaction_auth_owner;
 
--- Ownership is now assigned. Remove the migration executor's temporary
--- membership so it cannot continue acting as the private procedure owner.
-do $whipsub$
-begin
-  execute format('revoke transaction_auth_owner from %I', current_user);
-end
-$whipsub$;
 revoke all on function whipsub_private.verify_identity_assertion(text,text,text,text)
   from public, anon, authenticated, service_role;
 grant execute on function whipsub_private.verify_identity_assertion(text,text,text,text)
   to transaction_auth_runtime;
 
+-- The migration executor still has temporary owner membership here, so it
+-- can complete owner-only comments and grants before that membership is
+-- revoked. No owner-only DDL follows the revoke.
 comment on schema whipsub_private is
   'Private transaction-auth identity verification state. Runtime receives no direct table privileges.';
 comment on function whipsub_private.verify_identity_assertion(text,text,text,text) is
   'Verifies an exact signed user/operation/payload assertion, enforces a 30-second lifetime and atomically consumes its nonce. The HMAC key is readable only by the non-login procedure owner.';
+
+-- Ownership assignments and owner-only metadata are complete. Remove the
+-- migration executor's temporary membership as the final migration action.
+do $whipsub$
+begin
+  execute format('revoke transaction_auth_owner from %I', current_user);
+end
+$whipsub$;
