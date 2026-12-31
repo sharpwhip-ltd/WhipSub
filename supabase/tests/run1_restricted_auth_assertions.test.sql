@@ -1,7 +1,5 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
-
 -- Provision a disposable test key through the administrator-only function.
 -- The test never receives direct INSERT/UPDATE access to the private key table.
 select whipsub_private.provision_identity_assertion_key(
@@ -52,6 +50,11 @@ select 'expired', value::text,
     convert_to('run1-test-hmac-secret-with-at-least-32-bytes', 'UTF8'), 'sha256'), 'hex'),
   repeat('c', 64), 'a2100000-0000-4000-8000-000000000001'::uuid
 from claims;
+
+grant select on assertion_fixture to transaction_auth_runtime;
+set local role transaction_auth_runtime;
+select plan(18);
+
 
 select ok(
   exists(select 1 from pg_roles where rolname='transaction_auth_owner'
@@ -151,4 +154,5 @@ select throws_ok(
 );
 
 select * from finish();
+reset role;
 rollback;
