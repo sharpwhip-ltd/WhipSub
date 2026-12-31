@@ -13,9 +13,13 @@ on:
       - codex/whipsub-vtuagent-catalogue-hardening
       - codex/whipsub-pr18-release-status
       - codex/whipsub-transaction-credential-db-tests
+      - runs-8-10-mobile-security-regression
+      - runs-41-45-support-replies-auth-runtime-gate
+      - runs-41-45-support-replies-final
   pull_request:
     branches:
       - main
+      - run-7-trusted-receipt-referral-eligibility
 
 permissions:
   contents: read
@@ -70,6 +74,13 @@ jobs:
           grep -q 'Authentication required' /tmp/catalogue-response.json
           echo "Edge Runtime smoke tests passed; order creation rejects non-POST and unauthenticated requests, the catalogue remains authenticated, and all financial endpoints remain fail-closed."
 
+      - name: Grant test-only transaction-auth role membership in disposable Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "grant transaction_auth_runtime to postgres;"
+
       - name: Execute migrations and pgTAP database tests
         run: supabase test db
 
@@ -83,6 +94,20 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+
+      - name: Set up Node.js 22 for transaction authentication tests
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install and test isolated transaction authentication service
+        working-directory: services/transaction-auth
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Check transaction authentication isolation contract
+        run: node scripts/check-run45-node22-auth-contract.mjs
 
       - name: Check PWA manifest and icon contract
         run: node scripts/check-pwa-manifest.mjs
@@ -135,6 +160,9 @@ jobs:
       - name: Check customer transaction confirmation security contract
         run: node scripts/check-customer-transaction-confirmation.mjs
 
+      - name: Check Run 5 purchase-protection and security gate
+        run: node scripts/check-run5-purchase-security.mjs
+
       - name: Check customer-facing trust and availability
         run: node scripts/check-customer-trust-contract.mjs
 
@@ -143,9 +171,17 @@ jobs:
 
       - name: Check private customer activity timeline
         run: node scripts/check-customer-activity-contract.mjs
+      - name: Check private customer receipt history and pagination
+        run: node scripts/check-customer-receipt-history.mjs
+
+      - name: Check Run 6 receipt and referral reward safety
+        run: node scripts/check-run6-receipts-referrals.mjs
 
       - name: Check support form limits, accessible counters and duplicate-submit guard
         run: node scripts/check-support-form-contract.mjs
+
+      - name: Check private customer support replies
+        run: node scripts/check-support-replies-contract.mjs
 
       - name: Check supplier adapter safety contract
         run: node scripts/check-supplier-adapter-contract.mjs
@@ -191,6 +227,9 @@ jobs:
 
       - name: Check Runs 31–40 operational assurance gates
         run: node scripts/check-runs-31-40.mjs
+
+      - name: Check Runs 8–10 mobile, database and handover safeguards
+        run: node scripts/check-runs-8-10.mjs
 
       - name: Check PR #18 release documentation status
         run: node scripts/check-pr18-release-status.mjs

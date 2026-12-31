@@ -20,7 +20,7 @@ console.log("WhipSub support-form accessibility, length and duplicate-submit con
 assert.match(html, /id="supportTicketHistory"/);
 assert.match(html, /id="supportTicketList" aria-live="polite"/);
 assert.match(html, /id="refreshSupportTickets"[^>]*type="button"/);
-assert.match(html, /staff replies are not available in this view yet/);
+assert.match(html, /any replies from authorised support staff/);
 assert.match(app, /\.select\("id,subject,message,status,created_at"\)/);
 assert.match(app, /Reference WS-/);
 assert.match(app, /statusLabels = \{/);

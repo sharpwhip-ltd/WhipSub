@@ -76,6 +76,14 @@
 .receipt-actions .btn{font-size:11px;padding:9px 12px}
 
 
+/* Run 4: accessible receipt history pagination. */
+.receipt-history-controls{display:flex;justify-content:center;margin:16px 0 4px}
+.receipt-history-controls[hidden]{display:none}
+.receipt-history-controls .btn{min-height:44px;min-width:190px}
+.receipt-history-controls .btn:disabled{cursor:wait;opacity:.65}
+@media(max-width:560px){.receipt-history-controls .btn{width:100%}}
+
+
 .owner-section{padding:28px;margin:10px 0 48px;border:1px solid #78613b;border-radius:16px;background:linear-gradient(145deg,#1a1a19,#111318)}
 .owner-section[hidden],.owner-financial-area[hidden]{display:none}
 .owner-section .section-heading{margin-bottom:12px}
@@ -474,3 +482,35 @@ body{background:radial-gradient(ellipse at 78% 8%,#1c6f7d22,transparent 31rem),r
 .service-detail-panel>#serviceDetailNote{margin:6px 0;color:var(--muted,#aab0ba)}
 .service-detail-safety{padding:10px 12px;border-left:3px solid #63b9a8;background:#63b9a80d;color:#c7eee5;font-size:11px}
 @media(max-width:560px){.service-detail-panel{padding:14px}.service-detail-heading{align-items:flex-start;flex-direction:column}.service-detail-heading .btn{min-height:38px}}
+
+
+/* Run 6: private, read-only referral reward history. */
+.referral-reward-history{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff14}
+.referral-reward-history h4{margin:0;color:var(--text);font-size:11px}
+.referral-reward-list{display:grid;gap:7px;margin-top:8px}
+.referral-reward-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05}
+.referral-reward-item strong{color:var(--gold-light);font-size:11px;white-space:nowrap}
+.referral-reward-item span{color:var(--muted);font-size:10px;text-align:right;line-height:1.4}
+@media(max-width:560px){.referral-reward-item{align-items:flex-start;flex-direction:column;gap:3px}.referral-reward-item span{text-align:left}}
+
+
+/* Runs 8–10: consistent keyboard focus and touch-target sizing across devices. */
+:where(a,button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:3px solid var(--gold-light);
+  outline-offset:3px;
+}
+.filter-chip{min-height:44px}
+.mobile-nav a{min-width:44px;min-height:44px;justify-content:center;padding:4px 8px}
+@media(max-width:360px){
+  .mobile-nav a{font-size:9px;padding-inline:4px}
+}
+
+/* Runs 41–45: customer support replies */
+.support-ticket-replies{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#ffffff22)}
+.support-ticket-replies>strong{font-size:12px;color:var(--gold-light,#e7c77f)}
+.support-ticket-reply{padding:10px 12px;border:1px solid var(--line,#ffffff22);border-radius:10px;background:#0b1119}
+.support-ticket-reply p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.support-ticket-reply small{display:block;margin-top:6px;color:var(--muted,#aab0ba);font-size:10px}
+.support-staff-reply-form{display:grid;gap:8px;margin-top:12px}
+.support-staff-reply-form textarea{width:100%;min-height:76px;resize:vertical}
+.support-staff-reply-form button{justify-self:start}

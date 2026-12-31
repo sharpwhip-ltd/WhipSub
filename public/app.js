@@ -33,6 +33,11 @@
   const client = configured ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
   let mode = "login";
   let receiptRequest = 0;
+  let receiptOffset = 0;
+  let receiptHasMore = false;
+  let receiptLoading = false;
+  let referralRewardsRequest = 0;
+  const receiptPageSize = 20;
   let accountActivityRequest = 0;
   let ownerRequest = 0;
   let sessionRequest = 0;
@@ -364,7 +369,7 @@
         const item = document.createElement("article");
         item.className = "data-plan-item";
         item.dataset.network = network;
-        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, network].filter(Boolean).join(" ").toLocaleLowerCase();
+        item.dataset.search = [plan.plan_name, plan.name, plan.plan_id, plan.validity, plan.price, network].filter(value => value !== null && value !== undefined && String(value).trim() !== "").join(" ").toLocaleLowerCase();
         const details = document.createElement("div");
         const name = document.createElement("strong");
         name.textContent = String(plan.plan_name || plan.name || "Data plan");
@@ -581,11 +586,11 @@
       </head><body>${receiptMarkup(receipt)}</body></html>`);
     printWindow.document.close();
   }
-  function renderReceipts(receipts) {
+  function renderReceipts(receipts, { append = false } = {}) {
     const list = $("transactionList");
-    list.replaceChildren();
-    $("transactionEmpty").hidden = receipts.length > 0;
-    list.hidden = receipts.length === 0;
+    if (!append) list.replaceChildren();
+    $("transactionEmpty").hidden = list.children.length + receipts.length > 0;
+    list.hidden = list.children.length + receipts.length === 0;
 
     receipts.forEach(receipt => {
       const service = serviceLabels[receipt.service_type] || "Digital service";
@@ -638,41 +643,114 @@
     });
   }
 
-  async function loadReceipts(session) {
+  async function loadReceipts(session, { append = false } = {}) {
+    if (receiptLoading && session) return;
     const requestId = ++receiptRequest;
     if (!session || !client) {
+      receiptLoading = false;
+      receiptOffset = 0;
+      receiptHasMore = false;
       renderReceipts([]);
+      $("receiptHistoryMore").hidden = true;
+      $("receiptHistoryMore").disabled = false;
       $("transactionStatus").textContent = session
         ? "Receipt history is not connected."
         : "Sign in to view your delivered-service receipts.";
       return;
     }
-    $("transactionStatus").textContent = "Loading verified delivery receipts…";
-    let result;
+
+    receiptLoading = true;
+    const offset = append ? receiptOffset : 0;
+    const moreButton = $("receiptHistoryMore");
+    moreButton.disabled = true;
+    moreButton.textContent = append ? "Loading…" : "Load more receipts";
+    $("transactionStatus").textContent = append
+      ? "Loading more verified delivery receipts…"
+      : "Loading verified delivery receipts…";
     try {
-      result = await client.from("customer_receipts")
+      const { data, error } = await client.from("customer_receipts")
         .select("receipt_number,service_type,amount_kobo,customer_reference,supplier_reference,delivered_at")
-        .order("delivered_at", { ascending: false }).limit(20);
+        .order("delivered_at", { ascending: false })
+        .order("receipt_number", { ascending: false })
+        .range(offset, offset + receiptPageSize);
+
+      if (requestId !== receiptRequest) return;
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      const page = rows.slice(0, receiptPageSize);
+      receiptHasMore = rows.length > receiptPageSize;
+      receiptOffset = offset + page.length;
+      renderReceipts(page, { append });
+      moreButton.hidden = !receiptHasMore;
+      moreButton.disabled = false;
+      moreButton.textContent = "Load more receipts";
+      const shown = receiptOffset;
+      $("transactionStatus").textContent = shown
+        ? "Showing " + shown + " verified delivery receipt" + (shown === 1 ? "" : "s") + (receiptHasMore ? ". More receipts are available." : ". You are viewing the latest available receipts.")
+        : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
     } catch {
       if (requestId !== receiptRequest) return;
-      renderReceipts([]);
-      $("transactionStatus").textContent = "Receipt history could not be reached. Please try refreshing.";
-      return;
+      if (!append) {
+        receiptOffset = 0;
+        receiptHasMore = false;
+        renderReceipts([]);
+      }
+      moreButton.hidden = !receiptHasMore;
+      moreButton.disabled = false;
+      moreButton.textContent = "Load more receipts";
+      $("transactionStatus").textContent = append
+        ? "More receipts could not be loaded. Your displayed history is unchanged; try again."
+        : "Receipt history could not be reached. Please try refreshing.";
+    } finally {
+      if (requestId === receiptRequest) receiptLoading = false;
     }
-    const { data, error } = result;
-    if (requestId !== receiptRequest) return;
-    if (error) {
-      renderReceipts([]);
-      $("transactionStatus").textContent =
-        "Receipt history is awaiting the database migration and verified delivery integration.";
-      return;
-    }
-    renderReceipts(data || []);
-    $("transactionStatus").textContent = data?.length
-      ? "Showing your latest verified supplier deliveries."
-      : "No verified delivery receipts yet. Pending or failed orders will not appear as successful receipts.";
   }
 
+  async function loadReferralRewards(session) {
+    const requestId = ++referralRewardsRequest;
+    const list = $("referralRewardList");
+    const status = $("referralRewardsStatus");
+    if (!session || !client) {
+      list.replaceChildren();
+      status.textContent = "Sign in with a verified email to view referral records.";
+      return;
+    }
+    list.replaceChildren();
+    status.textContent = "Loading your referral records…";
+    try {
+      const { data, error } = await client.from("referral_rewards")
+        .select("amount_kobo,status,created_at")
+        .eq("referrer_user_id", session.user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (requestId !== referralRewardsRequest) return;
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      const labels = {
+        pending: "Pending qualification",
+        eligible: "Eligible · awaiting owner review",
+        credited: "Recorded as credited",
+        reversed: "Reversed"
+      };
+      rows.forEach(reward => {
+        const item = document.createElement("article");
+        item.className = "referral-reward-item";
+        const amount = document.createElement("strong");
+        amount.textContent = moneyFromKobo(reward.amount_kobo);
+        const detail = document.createElement("span");
+        detail.textContent = (labels[reward.status] || "Status unavailable") + " · " + displayDate(reward.created_at);
+        item.append(amount, detail);
+        list.append(item);
+      });
+      status.textContent = rows.length
+        ? "Showing your latest " + rows.length + " referral record" + (rows.length === 1 ? "." : "s.")
+        : "No referral rewards have been recorded yet. Sign-up alone does not qualify for a reward.";
+    } catch {
+      if (requestId !== referralRewardsRequest) return;
+      list.replaceChildren();
+      status.textContent = "Referral records could not be loaded. No reward or wallet balance has been changed.";
+    }
+  }
 
   async function loadAccountActivity(session, verified = false) {
     const requestId = ++accountActivityRequest;
@@ -1108,7 +1186,7 @@
       let supportResult;
       try {
         supportResult = await client.from("support_tickets")
-          .select("subject,message,status,created_at")
+          .select("id,subject,message,status,created_at")
           .order("created_at", { ascending: false }).limit(30);
       } catch {
         if (requestId !== ownerRequest) return;
@@ -1122,10 +1200,18 @@
       } else {
         const tickets = supportResult.data || [];
         $("ownerSupportQueueStatus").textContent = tickets.length
-          ? tickets.length + " recent support request(s). This queue is read-only."
+          ? tickets.length + " recent support request(s). Staff replies are available to authorised AAL2 staff."
           : "No customer support requests have been submitted.";
         const list = $("ownerSupportQueueList");
         list.replaceChildren();
+        let replies = [];
+        if (tickets.length) {
+          const replyResult = await client.from("support_ticket_replies")
+            .select("ticket_id,message,created_at")
+            .in("ticket_id", tickets.map(ticket => ticket.id))
+            .order("created_at", { ascending: true });
+          if (!replyResult.error) replies = replyResult.data || [];
+        }
         tickets.forEach(ticket => {
           const card = document.createElement("article");
           card.className = "owner-notification";
@@ -1139,6 +1225,38 @@
           const date = document.createElement("small");
           date.textContent = "Submitted " + displayDate(ticket.created_at);
           card.append(title, state, body, date);
+          const ticketReplies = replies.filter(reply => reply.ticket_id === ticket.id);
+          const replyList = document.createElement("div");
+          replyList.className = "support-ticket-replies";
+          const replyHeading = document.createElement("strong");
+          replyHeading.textContent = ticketReplies.length ? "Reply history" : "No replies sent";
+          replyList.append(replyHeading);
+          ticketReplies.forEach(reply => {
+            const replyItem = document.createElement("article");
+            replyItem.className = "support-ticket-reply";
+            const replyText = document.createElement("p");
+            replyText.textContent = reply.message;
+            const replyDate = document.createElement("small");
+            replyDate.textContent = "Staff · " + displayDate(reply.created_at);
+            replyItem.append(replyText, replyDate);
+            replyList.append(replyItem);
+          });
+          const replyForm = document.createElement("form");
+          replyForm.className = "support-staff-reply-form";
+          replyForm.dataset.ticketId = ticket.id;
+          const replyInput = document.createElement("textarea");
+          replyInput.name = "reply";
+          replyInput.rows = 3;
+          replyInput.maxLength = 4000;
+          replyInput.required = true;
+          replyInput.setAttribute("aria-label", "Reply to " + ticket.subject);
+          replyInput.placeholder = "Write a customer-safe reply (10–4,000 characters)";
+          const replyButton = document.createElement("button");
+          replyButton.className = "btn btn-outline";
+          replyButton.type = "submit";
+          replyButton.textContent = "Send staff reply";
+          replyForm.append(replyInput, replyButton);
+          card.append(replyList, replyForm);
           list.append(card);
         });
       }
@@ -1165,11 +1283,49 @@
     renderOwnerNotifications(notifications || []);
   }
 
+  $("ownerSupportQueueList").addEventListener("submit", async event => {
+    const form = event.target.closest("form.support-staff-reply-form");
+    if (!form) return;
+    event.preventDefault();
+    const ticketId = form.dataset.ticketId;
+    const input = form.elements.reply;
+    const message = String(input?.value || "").trim();
+    const button = form.querySelector("button[type=submit]");
+    if (!ticketId || message.length < 10 || message.length > 4000 || !client) {
+      $("ownerSupportQueueStatus").textContent = "Enter a reply of 10–4,000 characters.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    try {
+      const { data: { session }, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !session) throw new Error("Sign in again before replying.");
+      const assurance = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance.error || assurance.data?.currentLevel !== "aal2") {
+        throw new Error("Verified staff multi-factor authentication is required.");
+      }
+      const { error } = await client.from("support_ticket_replies").insert({
+        ticket_id: ticketId,
+        author_user_id: session.user.id,
+        message
+      });
+      if (error) throw new Error("The reply could not be sent. Check staff access and try again.");
+      input.value = "";
+      $("ownerSupportQueueStatus").textContent = "Staff reply sent and saved.";
+      await loadOwnerDashboard(session);
+    } catch (error) {
+      $("ownerSupportQueueStatus").textContent = error.message || "The reply could not be sent.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send staff reply";
+    }
+  });
+
   let supportTicketRequest = 0;
   let supportTicketSession = null;
   let supportTicketVerified = false;
 
-  function renderSupportTickets(tickets) {
+  function renderSupportTickets(tickets, replies = []) {
     const list = $("supportTicketList");
     const history = $("supportTicketHistory");
     list.replaceChildren();
@@ -1211,6 +1367,23 @@
       date.textContent = "Submitted " + displayDate(ticket.created_at);
       meta.append(reference, date);
       card.append(heading, body, meta);
+      const ticketReplies = replies.filter(reply => reply.ticket_id === ticket.id);
+      const replyPanel = document.createElement("div");
+      replyPanel.className = "support-ticket-replies";
+      const replyHeading = document.createElement("strong");
+      replyHeading.textContent = ticketReplies.length ? "Staff replies" : "No staff replies yet";
+      replyPanel.append(replyHeading);
+      ticketReplies.forEach(reply => {
+        const replyItem = document.createElement("article");
+        replyItem.className = "support-ticket-reply";
+        const replyText = document.createElement("p");
+        replyText.textContent = reply.message;
+        const replyDate = document.createElement("small");
+        replyDate.textContent = "Staff reply · " + displayDate(reply.created_at);
+        replyItem.append(replyText, replyDate);
+        replyPanel.append(replyItem);
+      });
+      card.append(replyPanel);
       list.append(card);
     });
     history.hidden = false;
@@ -1261,8 +1434,17 @@
       status.textContent = "Your support history is temporarily unavailable. Please try again later.";
       return;
     }
-    renderSupportTickets(result.data || []);
-    status.textContent = "Your support requests are private to your account. Showing up to 10 recent requests.";
+    const tickets = result.data || [];
+    let replies = [];
+    if (tickets.length) {
+      const replyResult = await client.from("support_ticket_replies")
+        .select("ticket_id,message,created_at")
+        .in("ticket_id", tickets.map(ticket => ticket.id))
+        .order("created_at", { ascending: true });
+      if (!replyResult.error) replies = replyResult.data || [];
+    }
+    renderSupportTickets(tickets, replies);
+    status.textContent = "Your support requests and staff replies are private to your account. Showing up to 10 recent requests.";
   }
 
   $("refreshSupportTickets").addEventListener("click", () => {
@@ -1346,6 +1528,7 @@
       $("accountMessage").textContent = "Add your Supabase URL and publishable key in public/config.js, then configure authentication.";
       $("walletBalance").textContent = "Not connected";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
@@ -1376,6 +1559,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1403,6 +1587,7 @@
       $("walletBalance").textContent = "Unavailable";
       $("accountMessage").textContent = "Your private account and receipt information has been hidden. Please refresh and try again.";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadOwnerDashboard(null);
       return;
@@ -1469,6 +1654,7 @@
       else if (!profileResult || profileResult.error) $("accountMessage").textContent = "Your sign-in is active; profile details could not be loaded.";
       else $("accountMessage").textContent = "You can update your profile name here. Wallet funding and withdrawals remain disabled.";
       await loadReceipts(session);
+      await loadReferralRewards(verified ? session : null);
       await loadSupportTickets(session, verified);
       await loadAccountActivity(session, verified);
       await loadOwnerDashboard(session);
@@ -1495,6 +1681,7 @@
       $("accountDeletionStatus").textContent = "";
       $("walletBalance").textContent = "Not activated";
       await loadReceipts(null);
+      await loadReferralRewards(null);
       await loadAccountActivity(null, false);
       await loadSupportTickets(null, false);
       await loadOwnerDashboard(null);
@@ -1708,6 +1895,19 @@
     } finally {
       $("refreshReceipts").disabled = false;
       $("refreshReceipts").textContent = "Refresh history";
+    }
+  });
+
+  $("receiptHistoryMore").addEventListener("click", async () => {
+    if (!client || receiptLoading || !receiptHasMore) return;
+    $("receiptHistoryMore").disabled = true;
+    try {
+      const { data: { session }, error } = await client.auth.getSession();
+      if (error) throw error;
+      await loadReceipts(session, { append: true });
+    } catch {
+      $("receiptHistoryMore").disabled = false;
+      $("transactionStatus").textContent = "Could not load more receipt history. Please try again.";
     }
   });
 

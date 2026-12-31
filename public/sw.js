@@ -1,4 +1,4 @@
-const CACHE = "whipsub-shell-v17";
+const CACHE = "whipsub-shell-v21";
 const BASE = self.registration.scope;
 const SHELL_PATHS = [
   "", "styles.css", "whipsub-compat.css", "app.js",
@@ -34,15 +34,18 @@ self.addEventListener("fetch", event => {
   const isShellAsset = SHELL_URLS.has(url.pathname);
 
   if (isShellNavigation || isShellAsset) {
+    // Normalize query strings so versioned HTML asset URLs can use the
+    // unversioned shell entries populated during install.
+    const cacheKey = new URL(url.pathname, self.location.origin).toString();
     // Only the public application shell is cached. Always prefer the network.
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
         const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
+        if (response.ok) await cache.put(cacheKey, response.clone());
         return response;
       } catch {
-        return (await cache.match(request)) ||
+        return (await cache.match(cacheKey)) ||
           (isShellNavigation ? await cache.match(new URL("", BASE).toString()) : undefined) ||
           Promise.reject(new Error("WhipSub application shell is unavailable offline."));
       }

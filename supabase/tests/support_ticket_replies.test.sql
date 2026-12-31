@@ -1,0 +1,13 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(8);
+select ok((select relrowsecurity from pg_class where oid='public.support_ticket_replies'::regclass),'support replies have row-level security enabled');
+select ok(has_table_privilege('authenticated','public.support_ticket_replies','SELECT') and has_table_privilege('authenticated','public.support_ticket_replies','INSERT'),'authenticated users have read and insert operations needed by RLS');
+select ok(not has_table_privilege('anon','public.support_ticket_replies','SELECT') and not has_table_privilege('anon','public.support_ticket_replies','INSERT'),'anonymous users cannot read or create replies');
+select ok(not has_table_privilege('authenticated','public.support_ticket_replies','UPDATE') and not has_table_privilege('authenticated','public.support_ticket_replies','DELETE'),'browser users cannot edit or delete reply history');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_ticket_replies' and policyname='customers read replies on own support tickets' and cmd='SELECT' and qual like '%support_tickets%' and qual like '%auth.uid()%'),'customers can read replies only through their own support ticket');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_ticket_replies' and policyname='aal2 staff read support ticket replies' and cmd='SELECT' and qual like '%has_admin_role%'),'staff reply visibility uses the MFA-gated staff role helper');
+select ok(exists(select 1 from pg_policies where schemaname='public' and tablename='support_ticket_replies' and policyname='aal2 support staff insert replies' and cmd='INSERT' and with_check like '%author_user_id%' and with_check like '%has_admin_role%'),'only authenticated MFA-gated staff can create replies as themselves');
+select ok(not exists(select 1 from pg_policies where schemaname='public' and tablename='support_ticket_replies' and cmd in ('UPDATE','DELETE','ALL')),'reply history is append-only for browser roles');
+select * from finish();
+rollback;
