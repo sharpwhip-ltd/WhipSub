@@ -135,8 +135,25 @@ jobs:
           PGPASSWORD: postgres
           PGOPTIONS: "-c search_path=extensions,public"
         run: |
-          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
-            -f supabase/tests/run1_restricted_auth_assertions.test.sql
+          set -euo pipefail
+          if ! test_output="$(psql -XAt -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/run1_restricted_auth_assertions.test.sql 2>&1)"; then
+            printf '%s\\n' "$test_output"
+            exit 1
+          fi
+          printf '%s\\n' "$test_output"
+          if grep -Eq '^[[:space:]]*not ok ' <<< "$test_output"; then
+            echo "pgTAP reported one or more failed assertions."
+            exit 1
+          fi
+          if ! grep -Eq '^1\\.\\.15
+      - name: Stop disposable PostgreSQL
+        if: always()
+        run: docker rm -f whipsub-postgres-pgtap || true
+ <<< "$test_output"; then
+            echo "pgTAP did not emit the expected 15-test plan."
+            exit 1
+          fi
       - name: Stop disposable PostgreSQL
         if: always()
         run: docker rm -f whipsub-postgres-pgtap || true
