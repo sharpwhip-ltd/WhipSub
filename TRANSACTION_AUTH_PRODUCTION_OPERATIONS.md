@@ -14,12 +14,13 @@ The preferred target is a dedicated PostgreSQL connection from the Node service,
 
 ### Roles
 
-Create two non-public roles through a reviewed migration and secret provisioning process:
+Create three non-public roles through a reviewed migration and secret provisioning process:
 
 - `transaction_auth_owner`: `NOLOGIN`, `NOINHERIT`, no superuser, no `BYPASSRLS`, no role creation, no database creation. Owns only the narrowly scoped transaction-auth stored procedures.
-- `transaction_auth_runtime`: login role used only by the Node service, `NOINHERIT`, no superuser, no `BYPASSRLS`, no schema/table ownership, and no membership in privileged roles.
+- `transaction_auth_runtime`: `NOLOGIN`, `NOINHERIT` capability/group role. It receives schema USAGE and EXECUTE only on individually reviewed transaction-auth procedures; it owns no tables and has no direct application-table privileges.
+- `transaction_auth_login`: the dedicated `LOGIN` role used by the Node service, `NOINHERIT`, no superuser, no `BYPASSRLS`, no ownership, no broad role memberships. Grant it membership only in `transaction_auth_runtime`. The connection pool must execute `SET ROLE transaction_auth_runtime` after connecting; the login role must have no additional table or function privileges of its own.
 
-Grant the runtime role database CONNECT and USAGE on a dedicated non-exposed schema only. Grant EXECUTE only on individually reviewed transaction-auth procedures. Do not grant direct SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES or TRIGGER on application tables.
+Grant database CONNECT to the dedicated login role and schema USAGE / procedure EXECUTE to the non-login runtime capability role only. Do not grant direct SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES or TRIGGER on application tables to either runtime role.
 
 The function-owner role receives only the minimum privileges on:
 - `customer_transaction_credentials`
