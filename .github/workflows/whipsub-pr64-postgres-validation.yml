@@ -1,0 +1,106 @@
+name: WhipSub isolated PostgreSQL 15 pgTAP validation
+
+on:
+  push:
+    branches:
+      - whipsub-pr64-security-validation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres15-pgtap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated validation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build disposable PostgreSQL 15 image with pgTAP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/Dockerfile.whipsub-pgtap" <<'DOCKER'
+          FROM postgres:15
+          RUN apt-get update \
+            && apt-get install -y --no-install-recommends postgresql-15-pgtap \
+            && rm -rf /var/lib/apt/lists/*
+          DOCKER
+          docker build -f "$RUNNER_TEMP/Dockerfile.whipsub-pgtap" -t whipsub-postgres-pgtap:ci "$RUNNER_TEMP"
+          docker run -d --name whipsub-postgres-pgtap \
+            -e POSTGRES_PASSWORD=postgres -p 5432:5432 whipsub-postgres-pgtap:ci
+          for attempt in $(seq 1 45); do
+            if docker exec whipsub-postgres-pgtap pg_isready -U postgres -d postgres; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs whipsub-postgres-pgtap
+          exit 1
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Bootstrap disposable Supabase-shaped roles and tables
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists extensions;
+          do $bootstrap$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'service_role') then
+              create role service_role nologin;
+            end if;
+          end
+          $bootstrap$;
+          create table if not exists public.customer_transaction_credentials (id uuid);
+          create table if not exists public.wallets (id uuid);
+          create table if not exists public.orders (id uuid);
+          SQL
+
+      - name: Apply restricted identity migration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/202612310001_run1_restricted_auth_assertions.sql
+
+      - name: Run all 18 restricted identity pgTAP assertions
+        env:
+          PGPASSWORD: postgres
+          PGOPTIONS: "-c search_path=extensions,public"
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! test_output="$(psql -XAt -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/run1_restricted_auth_assertions.test.sql 2>&1)"; then
+            printf '%s\n' "$test_output"
+            exit 1
+          fi
+          printf '%s\n' "$test_output"
+          if grep -Eq '^[[:space:]]*not ok ' <<< "$test_output"; then
+            echo "pgTAP reported one or more failed assertions."
+            exit 1
+          fi
+          if ! grep -Fxq '1..18' <<< "$test_output"; then
+            echo "pgTAP did not emit the expected 18-test plan."
+            exit 1
+          fi
+          if [[ "$(grep -Ec '^[[:space:]]*ok [0-9]+' <<< "$test_output")" -ne 18 ]]; then
+            echo "Expected exactly 18 successful pgTAP assertions."
+            exit 1
+          fi
+
+      - name: Stop disposable PostgreSQL
+        if: always()
+        run: docker rm -f whipsub-postgres-pgtap || true

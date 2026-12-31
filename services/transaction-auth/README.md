@@ -17,7 +17,8 @@ This is an isolated Node.js 22 service for transaction PIN and WebAuthn verifica
 Required server-only variables:
 
 - `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY` (server environment only; never expose to browser code)
+- `SUPABASE_SERVICE_ROLE_KEY` (server environment only; storage access only; never expose to browser code)
+- `SUPABASE_ANON_KEY` (used only to validate bearer tokens with Supabase Auth)
 - `TRANSACTION_AUTH_RP_ID`
 - `TRANSACTION_AUTH_ORIGIN`
 

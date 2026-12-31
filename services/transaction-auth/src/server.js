@@ -493,6 +493,7 @@ export function createRuntimeConfig(env = process.env) {
   };
   const supabaseUrl = required('SUPABASE_URL');
   const serviceKey = required('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = required('SUPABASE_ANON_KEY');
   const rpId = required('TRANSACTION_AUTH_RP_ID');
   const origin = required('TRANSACTION_AUTH_ORIGIN');
   let parsedUrl, parsedOrigin;
@@ -510,18 +511,18 @@ export function createRuntimeConfig(env = process.env) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be an integer from 1 to 65535');
   return {
     supabaseUrl: parsedUrl.toString().replace(/\/$/, ''),
-    serviceKey, rpId, origin,
+    serviceKey, anonKey, rpId, origin,
     rpName: env.TRANSACTION_AUTH_RP_NAME?.trim() || 'WhipSub',
     port, host: env.HOST?.trim() || '0.0.0.0',
   };
 }
 
-export function createSupabaseAuth(supabaseUrl, serviceKey, fetchImpl = fetch) {
+export function createSupabaseAuth(supabaseUrl, anonKey, fetchImpl = fetch) {
   const base = supabaseUrl.replace(/\/$/, '');
   return {
     async getUser(token) {
       const response = await fetchImpl(base + '/auth/v1/user', {
-        headers: { apikey: serviceKey, authorization: 'Bearer ' + token },
+        headers: { apikey: anonKey, authorization: 'Bearer ' + token },
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) return null;
@@ -535,7 +536,7 @@ export function startFromEnvironment({ env = process.env, fetchImpl = fetch } = 
   const runtime = createRuntimeConfig(env);
   const server = createServer({
     store: new SupabaseStore(runtime.supabaseUrl, runtime.serviceKey),
-    auth: createSupabaseAuth(runtime.supabaseUrl, runtime.serviceKey, fetchImpl),
+    auth: createSupabaseAuth(runtime.supabaseUrl, runtime.anonKey, fetchImpl),
     config: { rpId: runtime.rpId, rpName: runtime.rpName, origin: runtime.origin },
   });
   server.listen(runtime.port, runtime.host);
