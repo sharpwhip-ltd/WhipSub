@@ -54,14 +54,13 @@ jobs:
         with:
           version: 3.5.0
       - name: Start disposable local Supabase stack
-        run: supabase start --exclude studio,logflare,vector,imgproxy,supavisor
+        run: supabase start --exclude realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Grant test-only runtime permissions in disposable Supabase
         shell: bash
         run: |
           set -euo pipefail
           eval "$(supabase status -o env)"
           psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          grant transaction_auth_runtime to postgres;
           grant transaction_auth_runtime to postgres;
           SQL
       - name: Apply migrations and run all pgTAP tests
