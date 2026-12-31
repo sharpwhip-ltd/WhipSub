@@ -23,6 +23,10 @@ alter role transaction_auth_owner
 alter role transaction_auth_runtime
   nologin noinherit nocreatedb nocreaterole noreplication nobypassrls;
 
+-- SECURITY DEFINER executes as transaction_auth_owner; it needs schema
+-- lookup permission for pgcrypto, while the runtime role receives none.
+grant usage on schema extensions to transaction_auth_owner;
+
 -- The Supabase migration executor is not necessarily a member of newly
 -- created roles. Grant its current migration identity temporary-in-practice
 -- membership so it can assign schema ownership; runtime remains NOLOGIN.
@@ -143,6 +147,14 @@ $$;
 
 alter function whipsub_private.verify_identity_assertion(text,text,text,text)
   owner to transaction_auth_owner;
+
+-- Ownership is now assigned. Remove the migration executor's temporary
+-- membership so it cannot continue acting as the private procedure owner.
+do $whipsub$
+begin
+  execute format('revoke transaction_auth_owner from %I', current_user);
+end
+$whipsub$;
 revoke all on function whipsub_private.verify_identity_assertion(text,text,text,text)
   from public, anon, authenticated, service_role;
 grant execute on function whipsub_private.verify_identity_assertion(text,text,text,text)

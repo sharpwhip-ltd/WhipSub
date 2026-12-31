@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 insert into whipsub_private.assertion_keys(key_id, secret)
 values ('run1-test-v1', convert_to('run1-test-hmac-secret-with-at-least-32-bytes', 'UTF8'))
@@ -55,6 +55,10 @@ select ok(
     and not rolcanlogin and not rolsuper and not rolbypassrls and not rolinherit),
   'procedure owner is non-login, non-superuser, non-inheriting and has no RLS bypass'
 );
+select ok(has_schema_privilege('transaction_auth_owner','extensions','USAGE'),
+  'non-login procedure owner can resolve pgcrypto in the extensions schema');
+select ok(not pg_has_role(current_user,'transaction_auth_owner','MEMBER'),
+  'migration executor no longer has membership in the private procedure owner role');
 select ok(
   exists(select 1 from pg_roles where rolname='transaction_auth_runtime'
     and not rolcanlogin and not rolsuper and not rolbypassrls and not rolinherit),
