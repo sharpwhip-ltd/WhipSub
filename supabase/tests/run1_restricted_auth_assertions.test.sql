@@ -2,9 +2,15 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(15);
 
+-- Fixture provisioning must run as the non-login procedure owner. The
+-- migration executor intentionally has no continuing membership after DDL.
+-- CI's disposable database superuser may SET ROLE for this test transaction;
+-- no browser or runtime role receives key-table write access.
+set local role transaction_auth_owner;
 insert into whipsub_private.assertion_keys(key_id, secret)
 values ('run1-test-v1', convert_to('run1-test-hmac-secret-with-at-least-32-bytes', 'UTF8'))
 on conflict (key_id) do update set secret = excluded.secret, active = true;
+reset role;
 
 create temporary table assertion_fixture (
   label text primary key,
