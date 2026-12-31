@@ -8,18 +8,20 @@ create extension if not exists pgcrypto with schema extensions;
 do $$
 begin
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'transaction_auth_owner') then
-    create role transaction_auth_owner;
+    create role transaction_auth_owner nologin noinherit;
   end if;
   if not exists (select 1 from pg_catalog.pg_roles where rolname = 'transaction_auth_runtime') then
-    create role transaction_auth_runtime;
+    create role transaction_auth_runtime nologin noinherit;
   end if;
 end
 $$;
 
+-- Do not specify NOSUPERUSER here: PostgreSQL requires a superuser even
+-- to repeat that attribute in ALTER ROLE. Newly created roles default to it.
 alter role transaction_auth_owner
-  nologin noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+  nologin noinherit nocreatedb nocreaterole noreplication nobypassrls;
 alter role transaction_auth_runtime
-  nologin noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+  nologin noinherit nocreatedb nocreaterole noreplication nobypassrls;
 
 create schema whipsub_private authorization transaction_auth_owner;
 revoke all on schema whipsub_private from public, anon, authenticated, service_role;
