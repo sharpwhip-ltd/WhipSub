@@ -26,7 +26,7 @@ jobs:
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get update
           sudo apt-get install -y postgresql-15 postgresql-client-15 postgresql-15-pgtap
-          sudo pg_ctlcluster 15 main start
+          sudo pg_createcluster 15 main --start
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres PASSWORD 'postgres';"
           pg_isready -h 127.0.0.1 -p 5432 -U postgres
 
