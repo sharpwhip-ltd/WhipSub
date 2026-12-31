@@ -74,6 +74,13 @@ jobs:
           grep -q 'Authentication required' /tmp/catalogue-response.json
           echo "Edge Runtime smoke tests passed; order creation rejects non-POST and unauthenticated requests, the catalogue remains authenticated, and all financial endpoints remain fail-closed."
 
+      - name: Grant test-only transaction-auth role membership in disposable Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "grant transaction_auth_runtime to postgres;"
+
       - name: Execute migrations and pgTAP database tests
         run: supabase test db
 
