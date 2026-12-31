@@ -53,6 +53,7 @@ from claims;
 
 grant select on assertion_fixture to transaction_auth_runtime;
 set local role transaction_auth_runtime;
+set local search_path = extensions, public;
 select plan(18);
 
 
