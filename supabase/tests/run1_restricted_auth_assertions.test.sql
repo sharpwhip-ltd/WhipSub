@@ -1,16 +1,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
--- Fixture provisioning must run as the non-login procedure owner. The
--- migration executor intentionally has no continuing membership after DDL.
--- CI's disposable database superuser may SET ROLE for this test transaction;
--- no browser or runtime role receives key-table write access.
-set local role transaction_auth_owner;
-insert into whipsub_private.assertion_keys(key_id, secret)
-values ('run1-test-v1', convert_to('run1-test-hmac-secret-with-at-least-32-bytes', 'UTF8'))
-on conflict (key_id) do update set secret = excluded.secret, active = true;
-reset role;
+-- Provision a disposable test key through the administrator-only function.
+-- The test never receives direct INSERT/UPDATE access to the private key table.
+select whipsub_private.provision_identity_assertion_key(
+  'run1-test-v1',
+  convert_to('run1-test-hmac-secret-with-at-least-32-bytes', 'UTF8')
+);
 
 create temporary table assertion_fixture (
   label text primary key,
@@ -83,6 +80,12 @@ select ok(has_schema_privilege('transaction_auth_runtime','whipsub_private','USA
 select ok(not has_table_privilege('service_role','whipsub_private.assertion_keys','SELECT,INSERT,UPDATE,DELETE')
   and not has_table_privilege('authenticated','whipsub_private.assertion_keys','SELECT,INSERT,UPDATE,DELETE'),
   'service and browser roles cannot read or provision assertion keys');
+select ok(
+  has_function_privilege('postgres','whipsub_private.provision_identity_assertion_key(text,bytea)','EXECUTE')
+  and not has_function_privilege('service_role','whipsub_private.provision_identity_assertion_key(text,bytea)','EXECUTE')
+  and not has_function_privilege('authenticated','whipsub_private.provision_identity_assertion_key(text,bytea)','EXECUTE'),
+  'only the database administrator can provision assertion keys'
+);
 select ok(
   pg_get_functiondef('whipsub_private.verify_identity_assertion(text,text,text,text)'::regprocedure)
     like '%for v_index in 0..31 loop%'

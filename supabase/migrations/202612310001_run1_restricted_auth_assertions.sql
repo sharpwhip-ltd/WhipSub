@@ -167,6 +167,46 @@ grant execute on function whipsub_private.verify_identity_assertion(text,text,te
 -- The migration executor still has temporary owner membership here, so it
 -- can complete owner-only comments and grants before that membership is
 -- revoked. No owner-only DDL follows the revoke.
+create or replace function whipsub_private.provision_identity_assertion_key(
+  p_key_id text,
+  p_secret bytea
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, whipsub_private
+as $
+begin
+  if p_key_id is null or p_key_id !~ '^[a-zA-Z0-9_-]{1,64}comment on function whipsub_private.verify_identity_assertion(text,text,text,text) is
+  'Verifies an exact signed user/operation/payload assertion, enforces a 30-second lifetime and atomically consumes its nonce. The HMAC key is readable only by the non-login procedure owner.';
+
+-- Ownership assignments and owner-only metadata are complete. Remove the
+-- migration executor's temporary membership as the final migration action.
+do $whipsub$
+begin
+  execute format('revoke transaction_auth_owner from %I', current_user);
+end
+$whipsub$;
+
+     or p_secret is null or octet_length(p_secret) < 32 then
+    raise exception using errcode = '22023', message = 'Invalid assertion key material';
+  end if;
+
+  insert into whipsub_private.assertion_keys(key_id, secret, active)
+  values (p_key_id, p_secret, true)
+  on conflict (key_id) do update
+    set secret = excluded.secret, active = true;
+end;
+$;
+alter function whipsub_private.provision_identity_assertion_key(text,bytea)
+  owner to transaction_auth_owner;
+revoke all on function whipsub_private.provision_identity_assertion_key(text,bytea)
+  from public, anon, authenticated, service_role, transaction_auth_runtime;
+grant execute on function whipsub_private.provision_identity_assertion_key(text,bytea)
+  to postgres;
+comment on function whipsub_private.provision_identity_assertion_key(text,bytea) is
+  'Database-administrator-only key provisioning. The key is never returned and no application or runtime role can execute this function.';
+
 comment on schema whipsub_private is
   'Private transaction-auth identity verification state. Runtime receives no direct table privileges.';
 comment on function whipsub_private.verify_identity_assertion(text,text,text,text) is
