@@ -23,6 +23,15 @@ alter role transaction_auth_owner
 alter role transaction_auth_runtime
   nologin noinherit nocreatedb nocreaterole noreplication nobypassrls;
 
+-- The Supabase migration executor is not necessarily a member of newly
+-- created roles. Grant its current migration identity temporary-in-practice
+-- membership so it can assign schema ownership; runtime remains NOLOGIN.
+do $
+begin
+  execute format('grant transaction_auth_owner to %I', current_user);
+end
+$;
+
 create schema whipsub_private authorization transaction_auth_owner;
 revoke all on schema whipsub_private from public, anon, authenticated, service_role;
 grant usage on schema whipsub_private to transaction_auth_runtime;
