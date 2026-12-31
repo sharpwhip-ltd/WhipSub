@@ -1,0 +1,88 @@
+name: WhipSub GitHub runner PostgreSQL 15 pgTAP validation
+
+on:
+  push:
+    branches:
+      - whipsub-pr64-security-validation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres15-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated validation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install PostgreSQL 15 and pgTAP from PostgreSQL Apt repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common ca-certificates
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get update
+          sudo apt-get install -y postgresql-15 postgresql-client-15 postgresql-15-pgtap
+          sudo pg_ctlcluster 15 main start
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres PASSWORD 'postgres';"
+          pg_isready -h 127.0.0.1 -p 5432 -U postgres
+
+      - name: Bootstrap disposable Supabase-shaped roles and tables
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists extensions;
+          do $bootstrap$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'service_role') then
+              create role service_role nologin;
+            end if;
+          end
+          $bootstrap$;
+          create table if not exists public.customer_transaction_credentials (id uuid);
+          create table if not exists public.wallets (id uuid);
+          create table if not exists public.orders (id uuid);
+          SQL
+
+      - name: Apply restricted identity migration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/202612310001_run1_restricted_auth_assertions.sql
+
+      - name: Run all 15 restricted identity pgTAP assertions
+        env:
+          PGPASSWORD: postgres
+          PGOPTIONS: "-c search_path=extensions,public"
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! test_output="$(psql -XAt -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/run1_restricted_auth_assertions.test.sql 2>&1)"; then
+            printf '%s\n' "$test_output"
+            exit 1
+          fi
+          printf '%s\n' "$test_output"
+          if grep -Eq '^[[:space:]]*not ok ' <<< "$test_output"; then
+            echo "pgTAP reported one or more failed assertions."
+            exit 1
+          fi
+          if ! grep -Fxq '1..15' <<< "$test_output"; then
+            echo "pgTAP did not emit the expected 15-test plan."
+            exit 1
+          fi
+          if [[ "$(grep -Ec '^[[:space:]]*ok [0-9]+' <<< "$test_output")" -ne 15 ]]; then
+            echo "Expected exactly 15 successful pgTAP assertions."
+            exit 1
+          fi
