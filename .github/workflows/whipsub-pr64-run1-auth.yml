@@ -72,23 +72,31 @@ jobs:
 
   postgres-fallback:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: public.ecr.aws/supabase/postgres:15.20.0.006
-        env:
-          POSTGRES_DB: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U supabase_admin -d postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
+    timeout-minutes: 20
     steps:
       - name: Checkout isolated validation branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build disposable PostgreSQL 15 with pgTAP from Docker Hub
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/Dockerfile.whipsub-pgtap" <<'DOCKER'
+          FROM postgres:15
+          RUN apt-get update \
+            && apt-get install -y --no-install-recommends postgresql-15-pgtap \
+            && rm -rf /var/lib/apt/lists/*
+          DOCKER
+          docker build -f "$RUNNER_TEMP/Dockerfile.whipsub-pgtap" -t whipsub-postgres-pgtap:ci "$RUNNER_TEMP"
+          docker run -d --name whipsub-postgres-pgtap \
+            -e POSTGRES_PASSWORD=postgres -p 5432:5432 whipsub-postgres-pgtap:ci
+          for attempt in $(seq 1 45); do
+            if docker exec whipsub-postgres-pgtap pg_isready -U postgres -d postgres; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs whipsub-postgres-pgtap
+          exit 1
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -97,7 +105,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
           create schema if not exists extensions;
           do $bootstrap$
           begin
@@ -120,12 +128,15 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/migrations/202612310001_run1_restricted_auth_assertions.sql
       - name: Run restricted identity pgTAP assertions
         env:
           PGPASSWORD: postgres
           PGOPTIONS: "-c search_path=extensions,public"
         run: |
-          psql -h 127.0.0.1 -U supabase_admin -d postgres -v ON_ERROR_STOP=1 \
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
             -f supabase/tests/run1_restricted_auth_assertions.test.sql
+      - name: Stop disposable PostgreSQL
+        if: always()
+        run: docker rm -f whipsub-postgres-pgtap || true
